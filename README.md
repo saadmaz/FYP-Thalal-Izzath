@@ -150,8 +150,8 @@ docs/
 | 1     | Data model and realistic seed                      | ✅ Done |
 | 2     | Custody core: state machine, tap endpoint, history | ✅ Done |
 | 3     | Reader simulator and realtime updates              | ✅ Done |
-| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ⏳ Next |
-| 5     | Kits and consumable stock                          | Planned |
+| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ✅ Done |
+| 5     | Kits and consumable stock                          | ⏳ Next |
 | 6     | Maintenance and alerts                             | Planned |
 | 7     | Authentication, roles and admin                    | Planned |
 | 8     | Real NFC hardware and phone tapping                | Planned |
