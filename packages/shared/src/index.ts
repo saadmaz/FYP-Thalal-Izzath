@@ -12,3 +12,4 @@ export * from './kits';
 export * from './alerts';
 export * from './auth';
 export * from './nfc';
+export * from './transfer';

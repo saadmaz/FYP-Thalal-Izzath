@@ -17,6 +17,7 @@ export const Permission = z.enum([
   'maintenance.record',
   'alerts.ack',
   'tags.manage', // attach and retire asset tags
+  'data.import', // import assets and stock from a spreadsheet
   'admin', // users, people and cards, readers
 ]);
 export type Permission = z.infer<typeof Permission>;
