@@ -10,6 +10,7 @@ import { WhoHasWhatPage } from './features/custody/WhoHasWhatPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { MaintenancePage } from './features/maintenance/MaintenancePage';
 import { StockPage } from './features/stock/StockPage';
+import { MobileTapPage } from './features/tap/MobileTapPage';
 import { Layout } from './layout/Layout';
 
 export const router = createBrowserRouter([
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
       { path: 'maintenance', element: <MaintenancePage /> },
       { path: 'alerts', element: <AlertsPage /> },
       { path: 'audit', element: <AuditLogPage /> },
+      { path: 'tap', element: <MobileTapPage /> },
       { path: 'admin', element: <AdminPage /> },
     ],
   },

@@ -12,6 +12,7 @@ const NAV = [
   { to: '/maintenance', label: 'Maintenance' },
   { to: '/alerts', label: 'Alerts' },
   { to: '/audit', label: 'Audit log' },
+  { to: '/tap', label: 'Tap' },
 ];
 
 export interface LayoutContext {
