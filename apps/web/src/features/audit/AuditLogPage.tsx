@@ -1,18 +1,20 @@
 import { CustodyEventType } from '@fyp/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { qs } from '../../api/client';
+import { IS_DEMO, qs } from '../../api/client';
 import { useAuditLog, useReference } from '../../api/queries';
 import {
   Button,
-  Card,
+  buttonClass,
   Empty,
   ErrorNote,
   Loading,
-  SectionTitle,
   inputClass,
+  PageHeader,
+  TableCard,
+  MobileList,
 } from '../../components/ui';
-import { EVENT_LABEL, dateTime } from '../../lib/format';
+import { EVENT_LABEL, SOURCE_LABEL, dateTime } from '../../lib/format';
 import { describeEvent } from '../assets/HistoryTimeline';
 
 export function AuditLogPage() {
@@ -34,14 +36,30 @@ export function AuditLogPage() {
 
   return (
     <section className="space-y-4">
-      <SectionTitle
+      <PageHeader
         title="Audit log"
-        subtitle="Every custody change, newest first. Events can't be edited or deleted."
+        description="Every custody change, newest first. Events can't be edited or deleted."
+        actions={(['csv', 'xlsx'] as const).map((format) =>
+          IS_DEMO ? (
+            <Button key={format} disabled title="Not available in the demo">
+              Export {format.toUpperCase()}
+            </Button>
+          ) : (
+            <a
+              key={format}
+              href={`/v1/events/export${qs({ ...filters, format })}`}
+              download
+              className={buttonClass()}
+            >
+              Export {format.toUpperCase()}
+            </a>
+          ),
+        )}
       />
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <select
           aria-label="Event type"
-          className={`${inputClass} w-48`}
+          className={`${inputClass} sm:w-48`}
           value={type}
           onChange={(e) => setType(e.target.value as CustodyEventType | '')}
         >
@@ -54,7 +72,7 @@ export function AuditLogPage() {
         </select>
         <select
           aria-label="Person"
-          className={`${inputClass} w-56`}
+          className={`${inputClass} sm:w-56`}
           value={personId}
           onChange={(e) => setPersonId(e.target.value)}
         >
@@ -67,7 +85,7 @@ export function AuditLogPage() {
         </select>
         <select
           aria-label="Business"
-          className={`${inputClass} w-56`}
+          className={`${inputClass} sm:w-56`}
           value={businessId}
           onChange={(e) => setBusinessId(e.target.value)}
         >
@@ -78,64 +96,50 @@ export function AuditLogPage() {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-slate-500">
-          From
+        <label className="flex items-center gap-2 text-sm text-slate-500 sm:ml-2">
+          <span className="w-10 sm:w-auto">From</span>
           <input
             type="date"
             aria-label="From date"
-            className={`${inputClass} w-40`}
+            className={`${inputClass} sm:w-40`}
             value={fromDay}
             onChange={(e) => setFromDay(e.target.value)}
           />
         </label>
         <label className="flex items-center gap-2 text-sm text-slate-500">
-          To
+          <span className="w-10 sm:w-auto">To</span>
           <input
             type="date"
             aria-label="To date"
-            className={`${inputClass} w-40`}
+            className={`${inputClass} sm:w-40`}
             value={toDay}
             onChange={(e) => setToDay(e.target.value)}
           />
         </label>
-        <div className="ml-auto flex gap-2">
-          {(['csv', 'xlsx'] as const).map((format) => (
-            <a
-              key={format}
-              href={`/v1/events/export${qs({ ...filters, format })}`}
-              download
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-charcoal hover:bg-slate-50"
-            >
-              Export {format.toUpperCase()}
-            </a>
-          ))}
-        </div>
       </div>
       {log.error && <ErrorNote error={log.error} />}
-      <Card className="overflow-x-auto">
+      <TableCard className="hidden sm:block">
         {log.isPending ? (
           <Loading />
         ) : events.length === 0 ? (
           <Empty>No events match these filters.</Empty>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3">When</th>
-                <th className="px-4 py-3">Event</th>
-                <th className="px-4 py-3">Item</th>
-                <th className="px-4 py-3">Details</th>
-                <th className="px-4 py-3">Source</th>
+                <th>When</th>
+                <th>Event</th>
+                <th>Item</th>
+                <th>Details</th>
+                <th>Source</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {events.map((e) => (
                 <tr key={e.id}>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-500">
-                    {dateTime(e.occurredAt)}
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-charcoal">{EVENT_LABEL[e.type]}</td>
-                  <td className="px-4 py-3">
+                  <td className="text-slate-500 tnum">{dateTime(e.occurredAt)}</td>
+                  <td className="font-medium text-charcoal">{EVENT_LABEL[e.type]}</td>
+                  <td className="min-w-48 whitespace-normal">
                     {e.asset ? (
                       <Link to={`/assets/${e.asset.id}`} className="hover:underline">
                         {e.asset.name}
@@ -146,17 +150,47 @@ export function AuditLogPage() {
                       '—'
                     )}
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
+                  <td className="min-w-64 whitespace-normal text-slate-600">
                     {describeEvent(e)}
-                    {e.note && <span className="text-slate-400"> · “{e.note}”</span>}
+                    {e.note && <span className="text-slate-500"> · “{e.note}”</span>}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-400">{e.reader?.name ?? e.source}</td>
+                  <td className="text-xs text-slate-500">
+                    {e.reader?.name ?? SOURCE_LABEL[e.source]}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-      </Card>
+      </TableCard>
+      {events.length > 0 && (
+        <MobileList>
+          {events.map((e) => (
+            <div key={e.id} className="px-4 py-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="font-medium text-charcoal">{EVENT_LABEL[e.type]}</p>
+                <time className="shrink-0 text-xs text-slate-500 tnum" dateTime={e.occurredAt}>
+                  {dateTime(e.occurredAt)}
+                </time>
+              </div>
+              <p className="text-sm text-charcoal">
+                {e.asset ? (
+                  <Link to={`/assets/${e.asset.id}`} className="hover:underline">
+                    {e.asset.name}
+                  </Link>
+                ) : e.stockItem ? (
+                  `${e.stockItem.name}${e.qty !== null ? ` × ${e.qty}` : ''}`
+                ) : (
+                  '—'
+                )}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {describeEvent(e)} · {e.reader?.name ?? SOURCE_LABEL[e.source]}
+              </p>
+            </div>
+          ))}
+        </MobileList>
+      )}
       {log.hasNextPage && (
         <div className="text-center">
           <Button onClick={() => void log.fetchNextPage()} disabled={log.isFetchingNextPage}>
