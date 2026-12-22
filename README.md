@@ -169,8 +169,8 @@ docs/
 | 6     | Maintenance and alerts                             | ✅ Done                        |
 | 7     | Authentication, roles and admin                    | ✅ Done                        |
 | 8     | Real NFC hardware and phone tapping                | ✅ Built (demo needs hardware) |
-| 9     | CSV / XLSX import and export                       | ⏳ Next                        |
-| 10    | Evaluation                                         | Planned                        |
+| 9     | CSV / XLSX import and export                       | ✅ Done                        |
+| 10    | Evaluation                                         | ⏳ Next                        |
 
 ## Evaluation
 
@@ -189,7 +189,7 @@ Details: [HANDOFF.md §11](HANDOFF.md#11-evaluation-plan).
 
 - [docs/data-model.md](docs/data-model.md): entities, custody log and database rules
 - [HANDOFF.md](HANDOFF.md): scope, domain model, architecture, build plan and open questions
-- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model, sign-in and roles, NFC hardware)
+- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model, sign-in and roles, NFC hardware, import and export)
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Acknowledgements
