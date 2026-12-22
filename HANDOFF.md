@@ -1,6 +1,6 @@
 # HANDOFF — Shared Equipment Tracking for Multi-Site Small Service Businesses
 
-> **Status:** Phases 0–2 done. Next: Phase 3 (reader simulator + realtime). See §10.
+> **Status:** Phases 0–3 done. Next: Phase 4 (dashboard port). See §10.
 > **Last updated:** 2026-12-22
 > **Read this first.** It covers the project's scope, research framing, decisions already made, the existing prototype (and its known defects), the target architecture, the data model, the code layout, the build order, and the open questions.
 
@@ -436,19 +436,19 @@ FYP-Thalal-Izzath/
 
 ## 10. Build Plan (phases, each ending in a demoable state)
 
-| Phase                                  | Deliverable                                                                                                                           | Done when                                                                             |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **0. Scaffold** ✅ 2026-12-22          | Monorepo, docker Postgres, CI, lint/typecheck, README                                                                                 | `pnpm dev` starts api + web + worker; CI green                                        |
-| **1. Data model + seed** ✅ 2026-12-22 | Prisma schema (§6), migrations, STTPS seed ported from `INITIAL_SHELVES` / `EMPLOYEES`                                                | `pnpm db:seed` gives 3 businesses, hub, outlet, 2 vans, 6 shelves, ~20 items, 5 staff |
-| **2. Custody core** ✅ 2026-12-22      | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409                               |
-| **3. Simulator + realtime**            | `reader-agent` with simulator driver; SSE stream                                                                                      | Typing a card+tag in the simulator updates an open browser within 2 s                 |
-| **4. Dashboard port**                  | KPI cards, rack visualiser, shelf panel, who-has-what, asset detail + timeline, audit log                                             | Matches the screenshot layout; all data from the API                                  |
-| **5. Kits + stock**                    | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
-| **6. Maintenance + alerts**            | Plans, due list, fault → repair flow, worker jobs, alert feed                                                                         | Simulated time jump produces correct, de-duplicated alerts                            |
-| **7. Auth + roles + admin**            | Login, roles, scoped views, reader API keys, admin CRUD                                                                               | Staff can't access admin; readers can only POST taps                                  |
-| **8. Real hardware**                   | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
-| **9. Import/export**                   | CSV/XLSX dry-run preview + commit (match by code/barcode, not name)                                                                   | Round-trip export → import yields no changes                                          |
-| **10. Evaluation**                     | Run the §11 studies, write results to `docs/evaluation/`                                                                              | Numbers for RQ1–RQ4 + SUS                                                             |
+| Phase                                     | Deliverable                                                                                                                           | Done when                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **0. Scaffold** ✅ 2026-12-22             | Monorepo, docker Postgres, CI, lint/typecheck, README                                                                                 | `pnpm dev` starts api + web + worker; CI green                                        |
+| **1. Data model + seed** ✅ 2026-12-22    | Prisma schema (§6), migrations, STTPS seed ported from `INITIAL_SHELVES` / `EMPLOYEES`                                                | `pnpm db:seed` gives 3 businesses, hub, outlet, 2 vans, 6 shelves, ~20 items, 5 staff |
+| **2. Custody core** ✅ 2026-12-22         | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409                               |
+| **3. Simulator + realtime** ✅ 2026-12-22 | `reader-agent` with simulator driver; SSE stream                                                                                      | Typing a card+tag in the simulator updates an open browser within 2 s                 |
+| **4. Dashboard port**                     | KPI cards, rack visualiser, shelf panel, who-has-what, asset detail + timeline, audit log                                             | Matches the screenshot layout; all data from the API                                  |
+| **5. Kits + stock**                       | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
+| **6. Maintenance + alerts**               | Plans, due list, fault → repair flow, worker jobs, alert feed                                                                         | Simulated time jump produces correct, de-duplicated alerts                            |
+| **7. Auth + roles + admin**               | Login, roles, scoped views, reader API keys, admin CRUD                                                                               | Staff can't access admin; readers can only POST taps                                  |
+| **8. Real hardware**                      | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
+| **9. Import/export**                      | CSV/XLSX dry-run preview + commit (match by code/barcode, not name)                                                                   | Round-trip export → import yields no changes                                          |
+| **10. Evaluation**                        | Run the §11 studies, write results to `docs/evaluation/`                                                                              | Numbers for RQ1–RQ4 + SUS                                                             |
 
 **Priority if time runs short:** Phases 0–4 and 6 are the minimum viable FYP. Kits, import and Web NFC are nice-to-have.
 

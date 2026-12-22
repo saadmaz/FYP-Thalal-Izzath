@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { HealthResponse } from '@fyp/shared';
 import { fetchHealth } from './api/health';
+import { LiveFeed } from './components/LiveFeed';
 
 type ApiState =
   { kind: 'loading' } | { kind: 'up'; health: HealthResponse } | { kind: 'down'; message: string };
@@ -31,6 +32,7 @@ export function App() {
           </p>
         </div>
         <ApiStatus state={api} />
+        {api.kind === 'up' && <LiveFeed />}
       </div>
     </main>
   );

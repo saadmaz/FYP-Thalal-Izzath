@@ -14,16 +14,20 @@ import type { Config } from './config';
 import { assetRoutes } from './modules/assets/assets.routes';
 import { tapRoutes } from './modules/custody/taps.routes';
 import { HttpError, registerErrorHandler } from './plugins/errors';
+import { RealtimeHub } from './realtime/hub';
+import { realtimeRoutes } from './realtime/realtime.routes';
 import './types';
 
-export const API_VERSION = '0.2.0';
+export const API_VERSION = '0.3.0';
 
 export interface ServerDeps {
   config: Config;
   db: Db;
+  /** Shared with the Postgres listener that feeds it; created here if omitted. */
+  realtime?: RealtimeHub;
 }
 
-export async function buildServer({ config, db }: ServerDeps) {
+export async function buildServer({ config, db, realtime = new RealtimeHub() }: ServerDeps) {
   const app = Fastify({ logger: { level: config.LOG_LEVEL } }).withTypeProvider<ZodTypeProvider>();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
@@ -31,6 +35,9 @@ export async function buildServer({ config, db }: ServerDeps) {
 
   app.decorate('db', db);
   app.decorate('config', config);
+  app.decorate('realtime', realtime);
+  // Open SSE streams would otherwise keep close() waiting forever.
+  app.addHook('preClose', async () => realtime.closeAll());
   let orgId: Promise<string> | undefined;
   app.decorate('resolveOrgId', () => {
     orgId ??= db.organisation
@@ -72,6 +79,7 @@ export async function buildServer({ config, db }: ServerDeps) {
 
   await app.register(tapRoutes);
   await app.register(assetRoutes);
+  await app.register(realtimeRoutes);
 
   return app;
 }
