@@ -100,6 +100,13 @@ curl -X POST localhost:4000/v1/taps \
   -d '{"cardUid":"04C00000000002","tagUid":"04A00000000002","idempotencyKey":"try-1-0001"}'
 ```
 
+Or use the reader simulator, which keeps the card session like a real rack reader. Leave <http://localhost:5173> open to see each change arrive live:
+
+```bash
+pnpm reader:sim                                                  # type: card detail, tag WPM001, end, help
+pnpm reader:sim < apps/reader-agent/scenarios/morning-shift.txt  # replay a scripted shift
+```
+
 Optional DB browser: `docker compose --profile tools up -d adminer`, then <http://localhost:8080>.
 
 ### Scripts
@@ -109,6 +116,7 @@ Optional DB browser: `docker compose --profile tools up -d adminer`, then <http:
 | `pnpm dev`                                                  | Runs api, worker and web in watch mode                |
 | `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm lint` | Build, type-check, test and lint every package        |
 | `pnpm format` / `pnpm format:check`                         | Runs Prettier (write / check)                         |
+| `pnpm reader:sim`                                           | Runs the reader agent with the keyboard simulator     |
 | `pnpm db:up` / `pnpm db:down`                               | Starts / stops the Postgres container                 |
 | `pnpm db:migrate`                                           | Creates and applies a migration after a schema change |
 | `pnpm db:deploy`                                            | Applies pending migrations                            |
@@ -124,7 +132,7 @@ apps/
   api/           Fastify REST API + realtime stream
   worker/        Cron scheduler that raises alerts
   web/           React dashboard
-  reader-agent/  NFC reader bridge + keyboard simulator          (planned)
+  reader-agent/  NFC reader bridge + keyboard simulator
 packages/
   shared/        Zod schemas, domain enums, custody state machine
   db/            Prisma schema, migrations and seed
@@ -141,8 +149,8 @@ docs/
 | 0     | Monorepo scaffold, CI, local Postgres              | ✅ Done |
 | 1     | Data model and realistic seed                      | ✅ Done |
 | 2     | Custody core: state machine, tap endpoint, history | ✅ Done |
-| 3     | Reader simulator and realtime updates              | ⏳ Next |
-| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | Planned |
+| 3     | Reader simulator and realtime updates              | ✅ Done |
+| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ⏳ Next |
 | 5     | Kits and consumable stock                          | Planned |
 | 6     | Maintenance and alerts                             | Planned |
 | 7     | Authentication, roles and admin                    | Planned |
