@@ -1,3 +1,4 @@
+import { useCan } from '../../api/auth';
 import type { StockItemView } from '@fyp/shared';
 import { useState } from 'react';
 import { useStockItems } from '../../api/queries';
@@ -8,6 +9,7 @@ import { StockMovementDialog } from './StockMovementDialog';
 export function StockPage() {
   const stock = useStockItems();
   const [selected, setSelected] = useState<StockItemView>();
+  const canMove = useCan('stock.move');
   const items = [...(stock.data ?? [])].sort(
     (a, b) => rank(a) - rank(b) || a.sku.localeCompare(b.sku),
   );
@@ -54,7 +56,7 @@ export function StockPage() {
                     {item.levels.map((l) => `${l.location.path} (${l.qty})`).join(', ') || '—'}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Button onClick={() => setSelected(item)}>Move</Button>
+                    {canMove && <Button onClick={() => setSelected(item)}>Move</Button>}
                   </td>
                 </tr>
               ))}

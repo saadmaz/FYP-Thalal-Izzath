@@ -1,3 +1,4 @@
+import { useCan } from '../../api/auth';
 import type { MaintenanceDueItem } from '@fyp/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -25,6 +26,7 @@ const STATE: Record<MaintenanceDueItem['state'], [Tone, string]> = {
 export function MaintenancePage() {
   const due = useMaintenanceDue();
   const [selected, setSelected] = useState<MaintenanceDueItem>();
+  const canRecord = useCan('maintenance.record');
   return (
     <section className="space-y-4">
       <SectionTitle title="Maintenance" subtitle="Service plans for every asset, overdue first" />
@@ -83,7 +85,9 @@ export function MaintenancePage() {
                       {row.nextDueAt ? relativeTime(row.nextDueAt) : '—'}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Button onClick={() => setSelected(row)}>Record service</Button>
+                      {canRecord && (
+                        <Button onClick={() => setSelected(row)}>Record service</Button>
+                      )}
                     </td>
                   </tr>
                 );

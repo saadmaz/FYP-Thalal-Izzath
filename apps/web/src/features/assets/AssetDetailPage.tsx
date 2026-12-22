@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { ACTION_PERMISSION, can } from '@fyp/shared';
+import { useMe } from '../../api/auth';
 import { useAsset, useAssetHistory, useReference } from '../../api/queries';
 import { Badge, Button, Card, ErrorNote, Loading } from '../../components/ui';
 import { STATUS_LABEL, STATUS_TONE, dateTime, relativeTime } from '../../lib/format';
@@ -12,11 +14,16 @@ export function AssetDetailPage() {
   const history = useAssetHistory(id);
   const reference = useReference();
   const [action, setAction] = useState<WebAction | null>(null);
+  const role = useMe().data?.role;
 
   if (asset.error) return <ErrorNote error={asset.error} />;
   if (!asset.data) return <Loading />;
   const a = asset.data;
-  const actions = a.availableActions.filter((x): x is WebAction => x in ACTION_LABEL);
+  // Only offer what this role may do; the API checks again, including a lead's business scope.
+  const actions = a.availableActions.filter(
+    (x): x is WebAction =>
+      x in ACTION_LABEL && !!role && can(role, ACTION_PERMISSION[x as WebAction]),
+  );
 
   const facts: [string, string][] = [
     ['Owner', a.owner.name],
