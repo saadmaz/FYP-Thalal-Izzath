@@ -3,7 +3,7 @@ import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import type { Db } from '@fyp/db';
 import { HealthResponse } from '@fyp/shared';
-import Fastify from 'fastify';
+import Fastify, { type FastifyBaseLogger } from 'fastify';
 import {
   jsonSchemaTransform,
   serializerCompiler,
@@ -11,11 +11,13 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import type { Config } from './config';
+import { OutboxMailer, smtpMailer, type Mailer } from './lib/mailer';
 import { adminRoutes } from './modules/admin/admin.routes';
 import { alertRoutes } from './modules/alerts/alerts.routes';
 import { assetRoutes } from './modules/assets/assets.routes';
 import { auditRoutes } from './modules/audit/audit.routes';
 import { authRoutes } from './modules/auth/auth.routes';
+import { passwordResetRoutes } from './modules/auth/password-reset.routes';
 import { tapRoutes } from './modules/custody/taps.routes';
 import { dashboardRoutes } from './modules/dashboard/dashboard.routes';
 import { kitRoutes } from './modules/kits/kits.routes';
@@ -36,9 +38,30 @@ export interface ServerDeps {
   db: Db;
   /** Shared with the Postgres listener that feeds it; created here if omitted. */
   realtime?: RealtimeHub;
+  /** Where emails go; from SMTP_URL if omitted, else the API log. */
+  mailer?: Mailer;
 }
 
-export async function buildServer({ config, db, realtime = new RealtimeHub() }: ServerDeps) {
+/**
+ * SMTP when configured. Otherwise each message goes to the log: in full during development,
+ * so a reset link can be copied from the terminal, but never in production, where a link in
+ * the log would let anyone who reads it take over the account.
+ */
+function defaultMailer(log: FastifyBaseLogger, config: Config): Mailer {
+  if (config.SMTP_URL) return smtpMailer(config.SMTP_URL, config.MAIL_FROM);
+  return new OutboxMailer((m) =>
+    config.NODE_ENV === 'production'
+      ? log.warn({ to: m.to, subject: m.subject }, 'SMTP_URL is not set: email not sent')
+      : log.info(`Email to ${m.to}: ${m.subject}\n${m.text}`),
+  );
+}
+
+export async function buildServer({
+  config,
+  db,
+  realtime = new RealtimeHub(),
+  mailer,
+}: ServerDeps) {
   const app = Fastify({ logger: { level: config.LOG_LEVEL } }).withTypeProvider<ZodTypeProvider>();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
@@ -47,6 +70,7 @@ export async function buildServer({ config, db, realtime = new RealtimeHub() }: 
   app.decorate('db', db);
   app.decorate('config', config);
   app.decorate('realtime', realtime);
+  app.decorate('mailer', mailer ?? defaultMailer(app.log, config));
   // Open SSE streams would otherwise keep close() waiting forever.
   app.addHook('preClose', async () => realtime.closeAll());
   registerSessionAuth(app);
@@ -75,6 +99,7 @@ export async function buildServer({ config, db, realtime = new RealtimeHub() }: 
   );
 
   await app.register(authRoutes);
+  await app.register(passwordResetRoutes);
   await app.register(adminRoutes);
   await app.register(tapRoutes);
   await app.register(assetRoutes);

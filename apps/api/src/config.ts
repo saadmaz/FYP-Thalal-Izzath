@@ -13,6 +13,9 @@ const ConfigSchema = z.object({
     .positive()
     .max(24 * 30)
     .default(12),
+  /** SMTP server for password reset emails. Unset: emails are written to the API log instead. */
+  SMTP_URL: z.string().min(1).optional(),
+  MAIL_FROM: z.string().default('STTPS Equipment <no-reply@localhost>'),
   /** Due-back time for a tap check-out with no explicit due date. */
   DEFAULT_DUE_HOURS: z.coerce
     .number()

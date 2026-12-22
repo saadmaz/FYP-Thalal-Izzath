@@ -1,5 +1,6 @@
 import type { Db } from '@fyp/db';
 import type { Config } from './config';
+import type { Mailer } from './lib/mailer';
 import type { RouteAuth, UserContext } from './plugins/session';
 import type { RealtimeHub } from './realtime/hub';
 
@@ -16,6 +17,7 @@ declare module 'fastify' {
     db: Db;
     config: Config;
     realtime: RealtimeHub;
+    mailer: Mailer;
   }
   interface FastifyRequest {
     reader?: ReaderContext;

@@ -62,6 +62,7 @@ flowchart LR
 | Alerts                   | Overdue returns, maintenance due/overdue, low stock, open faults, offline readers                              |
 | Live dashboard           | KPIs, rack visualiser, who-has-what, per-item history timeline, audit log with CSV/XLSX download               |
 | Import / export          | CSV / XLSX onboarding with dry-run preview                                                                     |
+| Sign-in                  | Roles scoped by business, password reset by email                                                              |
 
 Progress against each phase is tracked in the [roadmap](#roadmap).
 
@@ -195,7 +196,7 @@ Read rate, cost, task time, inventory accuracy and SUS need the hardware and par
 
 - [docs/data-model.md](docs/data-model.md): entities, custody log and database rules
 - [HANDOFF.md](HANDOFF.md): scope, domain model, architecture, build plan and open questions
-- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model, sign-in and roles, NFC hardware, import and export)
+- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model, sign-in and roles, NFC hardware, import and export, password reset and two-factor sign-in)
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Acknowledgements

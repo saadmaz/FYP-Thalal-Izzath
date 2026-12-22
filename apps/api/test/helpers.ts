@@ -3,6 +3,7 @@ import { DEV_READER_KEY, DEV_USER_PASSWORD, cardUid, seedDatabase, tagUid } from
 import type { InjectOptions } from 'fastify';
 import { testDatabaseUrl } from '@fyp/db/testing';
 import { loadConfig } from '../src/config';
+import { OutboxMailer } from '../src/lib/mailer';
 import { buildServer, type App } from '../src/server';
 
 export const TEST_DATABASE_URL = testDatabaseUrl();
@@ -56,6 +57,8 @@ export interface TestApp {
   cookie: string;
   /** Session cookie for one of the seeded users. */
   as: (user: TestUser) => Promise<{ cookie: string }>;
+  /** Every email the API has sent. */
+  outbox: OutboxMailer['sent'];
 }
 
 /**
@@ -66,9 +69,11 @@ export interface TestApp {
 export async function createTestApp(): Promise<TestApp> {
   const db = createPrismaClient(TEST_DATABASE_URL);
   await seedDatabase(db);
+  const mailer = new OutboxMailer();
   const app = await buildServer({
     config: loadConfig({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }),
     db,
+    mailer,
   });
   app.addHook('onClose', async () => {
     await db.$disconnect();
@@ -85,6 +90,7 @@ export async function createTestApp(): Promise<TestApp> {
     app,
     db,
     cookie,
+    outbox: mailer.sent,
     as: async (user) => ({ cookie: await signIn(app, USER[user]) }),
   };
 }

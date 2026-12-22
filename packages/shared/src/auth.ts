@@ -101,6 +101,21 @@ export type UpdateUserRequest = z.infer<typeof UpdateUserRequest>;
 
 export const SetPasswordRequest = z.object({ password: Password });
 
+// ─── Password reset ───
+export const PasswordResetRequest = z.object({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+});
+export type PasswordResetRequest = z.infer<typeof PasswordResetRequest>;
+
+export const PasswordResetConfirm = z.object({
+  token: z.string().min(20).max(200),
+  password: Password,
+});
+export type PasswordResetConfirm = z.infer<typeof PasswordResetConfirm>;
+
+/** How long a reset link works. */
+export const PASSWORD_RESET_MINUTES = 30;
+
 export const AdminPerson = z.object({
   id: z.string(),
   name: z.string(),
