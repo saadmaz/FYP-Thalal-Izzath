@@ -27,24 +27,24 @@ export function TagsPanel({ asset }: { asset: AssetDetail }) {
 
   return (
     <div className="space-y-3 border-t border-slate-100 pt-4">
-      <h2 className="text-xs font-bold uppercase tracking-wide text-slate-400">NFC tags</h2>
+      <h2 className="text-sm font-semibold text-charcoal">NFC tags</h2>
       <ul className="flex flex-wrap gap-2">
-        {asset.tags.length === 0 && <li className="text-sm text-slate-400">No tag yet.</li>}
+        {asset.tags.length === 0 && <li className="text-sm text-slate-500">No tag yet.</li>}
         {asset.tags.map((t) => (
           <li
             key={t.id}
             className={`flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs ${
               t.active
                 ? 'border-slate-200'
-                : 'border-dashed border-slate-200 text-slate-400 line-through'
+                : 'border-dashed border-slate-200 text-slate-500 line-through'
             }`}
           >
             {t.uid}
-            {t.kind === 'QR' && <span className="font-sans text-slate-400">QR</span>}
+            {t.kind === 'QR' && <span className="font-sans text-slate-500">QR</span>}
             {canManage && t.active && (
               <button
                 type="button"
-                className="font-sans text-slate-400 hover:text-coral"
+                className="font-sans text-slate-500 hover:text-coral"
                 aria-label={`Retire tag ${t.uid}`}
                 disabled={retire.isPending}
                 onClick={() => retire.mutate(t.id)}

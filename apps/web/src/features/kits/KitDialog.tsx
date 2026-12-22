@@ -34,7 +34,7 @@ export function KitDialog({ kit, onClose }: { kit: KitView; onClose: () => void 
         </p>
         <ul className="divide-y divide-slate-100 rounded-lg border border-slate-100">
           {kit.lines.length === 0 && (
-            <li className="p-3 text-sm text-slate-400">
+            <li className="p-3 text-sm text-slate-500">
               Empty. Drag items from a shelf onto the crate.
             </li>
           )}
@@ -44,7 +44,7 @@ export function KitDialog({ kit, onClose }: { kit: KitView; onClose: () => void 
                 {line.asset ? (
                   <Link
                     to={`/assets/${line.asset.id}`}
-                    className="font-semibold text-charcoal hover:underline"
+                    className="font-medium text-charcoal hover:underline"
                   >
                     {line.asset.name}
                   </Link>
@@ -63,7 +63,7 @@ export function KitDialog({ kit, onClose }: { kit: KitView; onClose: () => void 
                 {ready && (
                   <button
                     type="button"
-                    className="text-xs text-slate-400 hover:text-coral"
+                    className="text-xs text-slate-500 hover:text-coral"
                     aria-label="Remove from crate"
                     disabled={remove.isPending}
                     onClick={() => remove.mutate({ kitId: kit.id, lineId: line.id })}
@@ -194,13 +194,11 @@ function ReturnForm({ kit, onDone }: { kit: KitView; onDone: () => void }) {
     >
       {stockLines.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Unused consumables coming back
-          </p>
+          <p className="text-sm font-semibold text-charcoal">Unused consumables coming back</p>
           {stockLines.map((line) => (
             <label key={line.id} className="flex items-center justify-between gap-3 text-sm">
               <span>
-                {line.stockItem!.name} <span className="text-slate-400">(sent {line.qty})</span>
+                {line.stockItem!.name} <span className="text-slate-500">(sent {line.qty})</span>
               </span>
               <input
                 type="number"

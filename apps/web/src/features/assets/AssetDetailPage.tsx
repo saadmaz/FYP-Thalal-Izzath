@@ -46,8 +46,8 @@ export function AssetDetailPage() {
         <Card className="space-y-6 p-6">
           <header className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-xs text-slate-400">{a.equipmentCode}</p>
-              <h1 className="text-2xl font-extrabold text-charcoal">{a.name}</h1>
+              <p className="font-mono text-xs text-slate-500">{a.equipmentCode}</p>
+              <h1 className="text-2xl font-semibold text-charcoal">{a.name}</h1>
               {a.description && <p className="text-sm text-slate-500">{a.description}</p>}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -66,14 +66,14 @@ export function AssetDetailPage() {
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
             {facts.map(([label, value]) => (
               <div key={label}>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">{label}</dt>
+                <dt className="text-xs text-slate-500">{label}</dt>
                 <dd className="font-semibold break-words text-slate-700">{value}</dd>
               </div>
             ))}
           </dl>
           <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
             {actions.length === 0 && (
-              <p className="text-sm text-slate-400">No actions available.</p>
+              <p className="text-sm text-slate-500">No actions available.</p>
             )}
             {actions.map((x) => (
               <Button
@@ -89,7 +89,7 @@ export function AssetDetailPage() {
           <TagsPanel asset={a} />
         </Card>
         <Card className="p-6">
-          <h2 className="mb-4 text-xs font-bold uppercase tracking-wide text-slate-400">History</h2>
+          <h2 className="mb-4 text-sm font-semibold text-charcoal">History</h2>
           {history.error ? (
             <ErrorNote error={history.error} />
           ) : history.data ? (

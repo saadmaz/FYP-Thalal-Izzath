@@ -30,13 +30,13 @@ export function HistoryTimeline({ events }: { events: CustodyEventView[] }) {
         <li key={e.id} className="relative">
           <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-mint" />
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-sm font-bold text-charcoal">{EVENT_LABEL[e.type]}</p>
-            <time className="text-xs text-slate-400" dateTime={e.occurredAt}>
+            <p className="text-sm font-semibold text-charcoal">{EVENT_LABEL[e.type]}</p>
+            <time className="text-xs text-slate-500" dateTime={e.occurredAt}>
               {dateTime(e.occurredAt)}
             </time>
           </div>
           <p className="text-sm text-slate-600">{describeEvent(e)}</p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             {SOURCE_LABEL[e.source]}
             {e.reader ? ` · ${e.reader.name}` : ''}
             {e.note ? ` · “${e.note}”` : ''}

@@ -8,8 +8,8 @@ import {
   Empty,
   ErrorNote,
   Loading,
-  SectionTitle,
   inputClass,
+  PageHeader,
 } from '../../components/ui';
 import { relativeTime } from '../../lib/format';
 
@@ -30,13 +30,13 @@ export function WhoHasWhatPage() {
 
   return (
     <section className="space-y-4">
-      <SectionTitle
+      <PageHeader
         title="Who has what"
-        subtitle="Equipment out right now, grouped by the person holding it"
+        description="Equipment out right now, grouped by the person holding it"
         actions={
           <select
             aria-label="Business"
-            className={`${inputClass} w-56`}
+            className={`${inputClass} sm:w-56`}
             value={businessId}
             onChange={(e) => setBusinessId(e.target.value)}
           >
@@ -76,8 +76,8 @@ function HolderCard({ items }: { items: AssetSummary[] }) {
     <Card className="p-5">
       <header className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <p className="font-bold text-charcoal">{first.holder?.name ?? 'No holder'}</p>
-          <p className="text-xs text-slate-400">
+          <p className="font-semibold text-charcoal">{first.holder?.name ?? 'No holder'}</p>
+          <p className="text-xs text-slate-500">
             {items.length} item{items.length === 1 ? '' : 's'} ·{' '}
             {first.site?.name ?? 'unknown site'}
           </p>
@@ -87,7 +87,7 @@ function HolderCard({ items }: { items: AssetSummary[] }) {
       <ul className="divide-y divide-slate-100">
         {items.map((a) => (
           <li key={a.id} className="py-2 text-sm">
-            <Link to={`/assets/${a.id}`} className="font-semibold text-charcoal hover:underline">
+            <Link to={`/assets/${a.id}`} className="font-medium text-charcoal hover:underline">
               {a.name}
             </Link>
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
