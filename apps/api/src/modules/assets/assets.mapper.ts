@@ -26,7 +26,10 @@ export const assetSummaryInclude = {
 
 export const assetDetailInclude = {
   ...assetSummaryInclude,
-  tags: { select: { uid: true, kind: true, active: true }, orderBy: { createdAt: 'asc' } },
+  tags: {
+    select: { id: true, uid: true, kind: true, active: true },
+    orderBy: { createdAt: 'asc' },
+  },
 } satisfies Prisma.AssetInclude;
 
 type AssetWithSummary = Prisma.AssetGetPayload<{ include: typeof assetSummaryInclude }>;

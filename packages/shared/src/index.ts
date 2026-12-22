@@ -11,3 +11,4 @@ export * from './dashboard';
 export * from './kits';
 export * from './alerts';
 export * from './auth';
+export * from './nfc';

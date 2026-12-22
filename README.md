@@ -116,22 +116,26 @@ pnpm reader:sim                                                  # type: card de
 pnpm reader:sim < apps/reader-agent/scenarios/morning-shift.txt  # replay a scripted shift
 ```
 
+With a real ACR122U reader, see [docs/hardware.md](docs/hardware.md): `pnpm reader:enrol` prints the UIDs of new tags, and `pnpm reader:usb` runs the rack reader. On an Android phone, the **Tap** page reads tags with Web NFC.
+
 Optional DB browser: `docker compose --profile tools up -d adminer`, then <http://localhost:8080>.
 
 ### Scripts
 
-| Script                                                      | What it does                                           |
-| ----------------------------------------------------------- | ------------------------------------------------------ |
-| `pnpm dev`                                                  | Runs api, worker and web in watch mode                 |
-| `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm lint` | Build, type-check, test and lint every package         |
-| `pnpm format` / `pnpm format:check`                         | Runs Prettier (write / check)                          |
-| `pnpm alerts:scan`                                          | One alert pass now; add `--now <ISO time>` to simulate |
-| `pnpm reader:sim`                                           | Runs the reader agent with the keyboard simulator      |
-| `pnpm db:up` / `pnpm db:down`                               | Starts / stops the Postgres container                  |
-| `pnpm db:migrate`                                           | Creates and applies a migration after a schema change  |
-| `pnpm db:deploy`                                            | Applies pending migrations                             |
-| `pnpm db:seed`                                              | Resets the tables and loads the reference scenario     |
-| `pnpm db:studio`                                            | Opens Prisma Studio                                    |
+| Script                                                      | What it does                                             |
+| ----------------------------------------------------------- | -------------------------------------------------------- |
+| `pnpm dev`                                                  | Runs api, worker and web in watch mode                   |
+| `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm lint` | Build, type-check, test and lint every package           |
+| `pnpm format` / `pnpm format:check`                         | Runs Prettier (write / check)                            |
+| `pnpm alerts:scan`                                          | One alert pass now; add `--now <ISO time>` to simulate   |
+| `pnpm reader:sim`                                           | Runs the reader agent with the keyboard simulator        |
+| `pnpm reader:usb`                                           | Runs the reader agent with a USB PC/SC reader            |
+| `pnpm reader:enrol`                                         | Prints the UID of each tag or card tapped; sends nothing |
+| `pnpm db:up` / `pnpm db:down`                               | Starts / stops the Postgres container                    |
+| `pnpm db:migrate`                                           | Creates and applies a migration after a schema change    |
+| `pnpm db:deploy`                                            | Applies pending migrations                               |
+| `pnpm db:seed`                                              | Resets the tables and loads the reference scenario       |
+| `pnpm db:studio`                                            | Opens Prisma Studio                                      |
 
 Database integration tests use a separate database (`TEST_DATABASE_URL`, created automatically for new Docker volumes), so `pnpm test` never touches your dev data.
 
@@ -154,19 +158,19 @@ docs/
 
 ## Roadmap
 
-| Phase | Deliverable                                        | Status  |
-| ----- | -------------------------------------------------- | ------- |
-| 0     | Monorepo scaffold, CI, local Postgres              | ✅ Done |
-| 1     | Data model and realistic seed                      | ✅ Done |
-| 2     | Custody core: state machine, tap endpoint, history | ✅ Done |
-| 3     | Reader simulator and realtime updates              | ✅ Done |
-| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ✅ Done |
-| 5     | Kits and consumable stock                          | ✅ Done |
-| 6     | Maintenance and alerts                             | ✅ Done |
-| 7     | Authentication, roles and admin                    | ✅ Done |
-| 8     | Real NFC hardware and phone tapping                | ⏳ Next |
-| 9     | CSV / XLSX import and export                       | Planned |
-| 10    | Evaluation                                         | Planned |
+| Phase | Deliverable                                        | Status                         |
+| ----- | -------------------------------------------------- | ------------------------------ |
+| 0     | Monorepo scaffold, CI, local Postgres              | ✅ Done                        |
+| 1     | Data model and realistic seed                      | ✅ Done                        |
+| 2     | Custody core: state machine, tap endpoint, history | ✅ Done                        |
+| 3     | Reader simulator and realtime updates              | ✅ Done                        |
+| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ✅ Done                        |
+| 5     | Kits and consumable stock                          | ✅ Done                        |
+| 6     | Maintenance and alerts                             | ✅ Done                        |
+| 7     | Authentication, roles and admin                    | ✅ Done                        |
+| 8     | Real NFC hardware and phone tapping                | ✅ Built (demo needs hardware) |
+| 9     | CSV / XLSX import and export                       | ⏳ Next                        |
+| 10    | Evaluation                                         | Planned                        |
 
 ## Evaluation
 
@@ -185,7 +189,7 @@ Details: [HANDOFF.md §11](HANDOFF.md#11-evaluation-plan).
 
 - [docs/data-model.md](docs/data-model.md): entities, custody log and database rules
 - [HANDOFF.md](HANDOFF.md): scope, domain model, architecture, build plan and open questions
-- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model, sign-in and roles)
+- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model, sign-in and roles, NFC hardware)
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Acknowledgements

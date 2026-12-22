@@ -24,6 +24,8 @@ import {
   type KitInRequest,
   type KitOutRequest,
   type StockMovementRequest,
+  type MobileTapRequest,
+  TapResponse,
 } from '@fyp/shared';
 import {
   keepPreviousData,
@@ -198,3 +200,14 @@ export const useRecordService = () =>
       body,
     ),
   );
+
+export const useMobileTap = () =>
+  useLiveMutation((body: MobileTapRequest) => apiPost(TapResponse, '/v1/taps/mobile', body));
+
+export const useAttachTag = () =>
+  useLiveMutation(({ assetId, uid }: { assetId: string; uid: string }) =>
+    apiPost(AssetDetail, `/v1/assets/${assetId}/tags`, { uid }),
+  );
+
+export const useRetireTag = () =>
+  useLiveMutation((tagId: string) => apiPost(AssetDetail, `/v1/tags/${tagId}/retire`, {}));
