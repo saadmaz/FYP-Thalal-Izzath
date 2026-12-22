@@ -37,71 +37,7 @@ export async function executeAssetCommand(db: Db, input: ExecuteInput): Promise<
   }
 
   try {
-    const event = await db.$transaction(async (tx) => {
-      // Serialise concurrent commands on the same asset (e.g. two taps at once).
-      await tx.$queryRaw`SELECT "assetId" FROM asset_states WHERE "assetId" = ${input.assetId}::uuid FOR UPDATE`;
-
-      const asset = await tx.asset.findFirst({
-        where: { id: input.assetId, orgId: input.orgId },
-        include: assetSummaryInclude,
-      });
-      if (!asset) throw notFound('Asset');
-
-      const result = applyCommand(toSnapshot(asset), input.command);
-      if (!result.ok) throw new HttpError(409, result.code, result.message);
-      const { next, event: fields } = result;
-
-      const event = await tx.custodyEvent.create({
-        data: {
-          orgId: input.orgId,
-          assetId: asset.id,
-          type: fields.type,
-          occurredAt: input.occurredAt ?? new Date(),
-          fromPersonId: fields.fromPersonId,
-          toPersonId: fields.toPersonId,
-          fromSiteId: fields.fromSiteId,
-          toSiteId: fields.toSiteId,
-          fromLocationId: fields.fromLocationId,
-          toLocationId: fields.toLocationId,
-          forBusinessId: fields.forBusinessId,
-          kitId: next.kitId,
-          dueBackAt: fields.dueBackAt,
-          note: input.note ?? null,
-          source: input.source,
-          readerId: input.readerId ?? null,
-          actorUserId: input.actorUserId ?? null,
-          idempotencyKey: input.idempotencyKey ?? null,
-        },
-      });
-
-      const state = {
-        status: next.status,
-        holderPersonId: next.holderPersonId,
-        usingBusinessId: next.usingBusinessId,
-        siteId: next.siteId,
-        locationId: next.locationId,
-        kitId: next.kitId,
-        dueBackAt: next.dueBackAt,
-        lastEventId: event.id,
-      };
-      await tx.assetState.upsert({
-        where: { assetId: asset.id },
-        create: { assetId: asset.id, ...state },
-        update: state,
-      });
-
-      // Delivered to listeners only if this transaction commits.
-      const message: RealtimeMessage = {
-        type: 'asset.changed',
-        orgId: input.orgId,
-        assetId: asset.id,
-        eventId: event.id,
-        eventType: event.type,
-        at: new Date().toISOString(),
-      };
-      await tx.$executeRaw`SELECT pg_notify(${REALTIME_CHANNEL}, ${JSON.stringify(message)})`;
-      return event;
-    });
+    const event = await db.$transaction((tx) => applyAssetCommandInTx(tx, input));
     return { event, replayed: false };
   } catch (err) {
     // A concurrent request with the same idempotency key won the race: return its event.
@@ -115,6 +51,82 @@ export async function executeAssetCommand(db: Db, input: ExecuteInput): Promise<
     }
     throw err;
   }
+}
+
+/**
+ * The body of executeAssetCommand, for callers that already hold a transaction (a kit moves
+ * several assets atomically). Throws HttpError 409 if the state machine rejects the command.
+ */
+export async function applyAssetCommandInTx(
+  tx: Prisma.TransactionClient,
+  input: ExecuteInput,
+): Promise<CustodyEvent> {
+  // Serialise concurrent commands on the same asset (e.g. two taps at once).
+  await tx.$queryRaw`SELECT "assetId" FROM asset_states WHERE "assetId" = ${input.assetId}::uuid FOR UPDATE`;
+
+  const asset = await tx.asset.findFirst({
+    where: { id: input.assetId, orgId: input.orgId },
+    include: assetSummaryInclude,
+  });
+  if (!asset) throw notFound('Asset');
+
+  const result = applyCommand(toSnapshot(asset), input.command);
+  if (!result.ok) throw new HttpError(409, result.code, result.message);
+  const { next, event: fields } = result;
+
+  const event = await tx.custodyEvent.create({
+    data: {
+      orgId: input.orgId,
+      assetId: asset.id,
+      type: fields.type,
+      occurredAt: input.occurredAt ?? new Date(),
+      fromPersonId: fields.fromPersonId,
+      toPersonId: fields.toPersonId,
+      fromSiteId: fields.fromSiteId,
+      toSiteId: fields.toSiteId,
+      fromLocationId: fields.fromLocationId,
+      toLocationId: fields.toLocationId,
+      forBusinessId: fields.forBusinessId,
+      kitId: next.kitId ?? asset.state?.kitId ?? null,
+      dueBackAt: fields.dueBackAt,
+      note: input.note ?? null,
+      source: input.source,
+      readerId: input.readerId ?? null,
+      actorUserId: input.actorUserId ?? null,
+      idempotencyKey: input.idempotencyKey ?? null,
+    },
+  });
+
+  const state = {
+    status: next.status,
+    holderPersonId: next.holderPersonId,
+    usingBusinessId: next.usingBusinessId,
+    siteId: next.siteId,
+    locationId: next.locationId,
+    kitId: next.kitId,
+    dueBackAt: next.dueBackAt,
+    lastEventId: event.id,
+  };
+  await tx.assetState.upsert({
+    where: { assetId: asset.id },
+    create: { assetId: asset.id, ...state },
+    update: state,
+  });
+
+  await notify(tx, {
+    type: 'asset.changed',
+    orgId: input.orgId,
+    assetId: asset.id,
+    eventId: event.id,
+    eventType: event.type,
+    at: new Date().toISOString(),
+  });
+  return event;
+}
+
+/** Sends a realtime message; Postgres delivers it only if the surrounding transaction commits. */
+export async function notify(tx: Prisma.TransactionClient, message: RealtimeMessage) {
+  await tx.$executeRaw`SELECT pg_notify(${REALTIME_CHANNEL}, ${JSON.stringify(message)})`;
 }
 
 async function findReplay(db: Db, input: ExecuteInput): Promise<CustodyEvent | null> {
