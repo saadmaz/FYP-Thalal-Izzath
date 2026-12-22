@@ -35,6 +35,7 @@ const toAdminUser = (u: UserRow): AdminUser => ({
   person: u.person ? { id: u.person.id, name: u.person.displayName } : null,
   lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
   createdAt: u.createdAt.toISOString(),
+  totpEnabled: u.totpEnabled,
 });
 
 const personInclude = {
@@ -216,6 +217,33 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       const passwordHash = await hashPassword(request.body.password);
       await app.db.$transaction([
         app.db.user.update({ where: { id: user.id }, data: { passwordHash } }),
+        app.db.session.deleteMany({ where: { userId: user.id } }),
+      ]);
+      return reply.code(204).send(null);
+    },
+  );
+
+  app.post(
+    '/v1/admin/users/:id/totp/reset',
+    {
+      schema: {
+        tags: ['admin'],
+        summary:
+          'Turn off two-factor sign-in for a user who lost their phone. Signs them out everywhere.',
+        params: IdParams,
+        response: { 204: z.null(), ...errors },
+      },
+    },
+    async (request, reply) => {
+      const { orgId } = admin(request);
+      const user = await app.db.user.findFirst({ where: { id: request.params.id, orgId } });
+      if (!user) throw notFound('User');
+      await app.db.$transaction([
+        app.db.user.update({
+          where: { id: user.id },
+          data: { totpEnabled: false, totpSecret: null, totpLastStep: null },
+        }),
+        app.db.recoveryCode.deleteMany({ where: { userId: user.id } }),
         app.db.session.deleteMany({ where: { userId: user.id } }),
       ]);
       return reply.code(204).send(null);
