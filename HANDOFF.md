@@ -1,6 +1,6 @@
 # HANDOFF — Shared Equipment Tracking for Multi-Site Small Service Businesses
 
-> **Status:** Pre-implementation. Repo is empty apart from this file and `docs/reference/`.
+> **Status:** Phase 0 (scaffold) done. Next: Phase 1 (Prisma data model + STTPS seed). See §10.
 > **Last updated:** 2026-12-22
 > **Read this first.** It covers the project's scope, research framing, decisions already made, the existing prototype (and its known defects), the target architecture, the data model, the code layout, the build order, and the open questions.
 
@@ -295,20 +295,21 @@ A **tag tap with no card session** means "show info" only. Nothing is recorded.
 
 ### 7.2 Key technical decisions
 
-| Decision      | Choice                                                                                                                                                     | Reason                                                                                 |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Language      | **TypeScript end-to-end**                                                                                                                                  | One language across web, API, agent and shared schemas; the prototype is already React |
-| Monorepo      | **pnpm workspaces + Turborepo**                                                                                                                            | Shared `packages/shared` types and zod schemas between API, web and agent              |
-| Web           | **React 18 + Vite + Tailwind + TanStack Query + React Router**                                                                                             | Same stack as the prototype minus CDN Babel; Tailwind theme carries over               |
-| API           | **Fastify + zod** (via `fastify-type-provider-zod`)                                                                                                        | Fast, typed, schema-first; OpenAPI generation for the report                           |
-| DB / ORM      | **PostgreSQL + Prisma**                                                                                                                                    | Relational fits custody and hierarchy; Prisma migrations and seed are simple           |
-| Realtime      | **Server-Sent Events** (fallback: socket.io)                                                                                                               | One-way push is all the dashboard needs; simpler than WebSockets                       |
-| Scheduler     | **`node-cron` in a separate `apps/worker` process**                                                                                                        | Matches the sketch; keeps the API stateless                                            |
-| Auth          | Email + password (argon2) → httpOnly session cookie; per-reader API keys                                                                                   | No third-party dependency; roles enforced in the API                                   |
-| NFC hardware  | **NTAG213/215 stickers** (use on-metal variants for metal bodies) + **ACR122U USB reader** via the `nfc-pcsc` npm package, on a Raspberry Pi or old laptop | Cheapest proven combination; the UID read is enough                                    |
-| Phone tapping | **Web NFC (`NDEFReader`)**, Chrome on Android only                                                                                                         | Zero-hardware option; iOS Safari doesn't support Web NFC                               |
-| Tests         | Vitest (unit), Supertest/`fastify.inject` (API), Playwright (a few end-to-end flows)                                                                       |                                                                                        |
-| Local dev     | `docker compose` for Postgres                                                                                                                              |                                                                                        |
+| Decision      | Choice                                                                                                                                                                                                                 | Reason                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Language      | **TypeScript end-to-end**                                                                                                                                                                                              | One language across web, API, agent and shared schemas; the prototype is already React |
+| Monorepo      | **pnpm workspaces + Turborepo**                                                                                                                                                                                        | Shared `packages/shared` types and zod schemas between API, web and agent              |
+| Web           | **React 19 + Vite + Tailwind v4 + TanStack Query + React Router**                                                                                                                                                      | Same stack as the prototype minus CDN Babel; Tailwind theme carries over               |
+| API           | **Fastify + zod** (via `fastify-type-provider-zod`)                                                                                                                                                                    | Fast, typed, schema-first; OpenAPI generation for the report                           |
+| DB / ORM      | **PostgreSQL + Prisma**                                                                                                                                                                                                | Relational fits custody and hierarchy; Prisma migrations and seed are simple           |
+| Realtime      | **Server-Sent Events** (fallback: socket.io)                                                                                                                                                                           | One-way push is all the dashboard needs; simpler than WebSockets                       |
+| Scheduler     | **`node-cron` in a separate `apps/worker` process**                                                                                                                                                                    | Matches the sketch; keeps the API stateless                                            |
+| Auth          | Email + password (argon2) → httpOnly session cookie; per-reader API keys                                                                                                                                               | No third-party dependency; roles enforced in the API                                   |
+| NFC hardware  | **NTAG213/215 stickers** (use on-metal variants for metal bodies) + **ACR122U USB reader** via the `nfc-pcsc` npm package, on a Raspberry Pi or old laptop                                                             | Cheapest proven combination; the UID read is enough                                    |
+| Phone tapping | **Web NFC (`NDEFReader`)**, Chrome on Android only                                                                                                                                                                     | Zero-hardware option; iOS Safari doesn't support Web NFC                               |
+| Tests         | Vitest (unit), Supertest/`fastify.inject` (API), Playwright (a few end-to-end flows)                                                                                                                                   |                                                                                        |
+| Toolchain     | TypeScript pinned to `~6.0` (typescript-eslint 8 does not support TS 7 yet); workspace packages ship TS source, `tsx` runs it in dev, `tsup` bundles api/worker for production. See `docs/decisions/0001-toolchain.md` |                                                                                        |
+| Local dev     | `docker compose` for Postgres                                                                                                                                                                                          |                                                                                        |
 
 > **Security note:** tag UIDs can be cloned, and that's fine for this threat model (accountability, not anti-theft). Write that in the report as a stated limitation. Never trust the client for the person's identity: it always comes from a card UID verified server-side, or from a logged-in session.
 
@@ -343,7 +344,7 @@ GET    /v1/dashboard/summary    (KPI cards)
 ```
 FYP-Thalal-Izzath/
 ├─ HANDOFF.md                      ← this file
-├─ README.md                       ← quick start (to write in Phase 0)
+├─ README.md                       ← quick start
 ├─ package.json                    ← root scripts (dev, build, test, lint, db:*)
 ├─ pnpm-workspace.yaml
 ├─ turbo.json
@@ -435,19 +436,19 @@ FYP-Thalal-Izzath/
 
 ## 10. Build Plan (phases, each ending in a demoable state)
 
-| Phase                       | Deliverable                                                                                                                           | Done when                                                                             |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **0. Scaffold**             | Monorepo, docker Postgres, CI, lint/typecheck, README                                                                                 | `pnpm dev` starts api + web + worker; CI green                                        |
-| **1. Data model + seed**    | Prisma schema (§6), migrations, STTPS seed ported from `INITIAL_SHELVES` / `EMPLOYEES`                                                | `pnpm db:seed` gives 3 businesses, hub, outlet, 2 vans, 6 shelves, ~20 items, 5 staff |
-| **2. Custody core**         | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409                               |
-| **3. Simulator + realtime** | `reader-agent` with simulator driver; SSE stream                                                                                      | Typing a card+tag in the simulator updates an open browser within 2 s                 |
-| **4. Dashboard port**       | KPI cards, rack visualiser, shelf panel, who-has-what, asset detail + timeline, audit log                                             | Matches the screenshot layout; all data from the API                                  |
-| **5. Kits + stock**         | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
-| **6. Maintenance + alerts** | Plans, due list, fault → repair flow, worker jobs, alert feed                                                                         | Simulated time jump produces correct, de-duplicated alerts                            |
-| **7. Auth + roles + admin** | Login, roles, scoped views, reader API keys, admin CRUD                                                                               | Staff can't access admin; readers can only POST taps                                  |
-| **8. Real hardware**        | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
-| **9. Import/export**        | CSV/XLSX dry-run preview + commit (match by code/barcode, not name)                                                                   | Round-trip export → import yields no changes                                          |
-| **10. Evaluation**          | Run the §11 studies, write results to `docs/evaluation/`                                                                              | Numbers for RQ1–RQ4 + SUS                                                             |
+| Phase                         | Deliverable                                                                                                                           | Done when                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **0. Scaffold** ✅ 2026-12-22 | Monorepo, docker Postgres, CI, lint/typecheck, README                                                                                 | `pnpm dev` starts api + web + worker; CI green                                        |
+| **1. Data model + seed**      | Prisma schema (§6), migrations, STTPS seed ported from `INITIAL_SHELVES` / `EMPLOYEES`                                                | `pnpm db:seed` gives 3 businesses, hub, outlet, 2 vans, 6 shelves, ~20 items, 5 staff |
+| **2. Custody core**           | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409                               |
+| **3. Simulator + realtime**   | `reader-agent` with simulator driver; SSE stream                                                                                      | Typing a card+tag in the simulator updates an open browser within 2 s                 |
+| **4. Dashboard port**         | KPI cards, rack visualiser, shelf panel, who-has-what, asset detail + timeline, audit log                                             | Matches the screenshot layout; all data from the API                                  |
+| **5. Kits + stock**           | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
+| **6. Maintenance + alerts**   | Plans, due list, fault → repair flow, worker jobs, alert feed                                                                         | Simulated time jump produces correct, de-duplicated alerts                            |
+| **7. Auth + roles + admin**   | Login, roles, scoped views, reader API keys, admin CRUD                                                                               | Staff can't access admin; readers can only POST taps                                  |
+| **8. Real hardware**          | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
+| **9. Import/export**          | CSV/XLSX dry-run preview + commit (match by code/barcode, not name)                                                                   | Round-trip export → import yields no changes                                          |
+| **10. Evaluation**            | Run the §11 studies, write results to `docs/evaluation/`                                                                              | Numbers for RQ1–RQ4 + SUS                                                             |
 
 **Priority if time runs short:** Phases 0–4 and 6 are the minimum viable FYP. Kits, import and Web NFC are nice-to-have.
 
