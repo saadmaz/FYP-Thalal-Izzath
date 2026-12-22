@@ -10,28 +10,32 @@
 
 **Result: 0 inconsistent states.**
 
-| Check                                                                                                              | Result                                                                   |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| Scripted scenarios of §11 (lend STOPWASH → TANK SUDDA, handover, fault mid-loan, return at another site, repair)   | 14 / 14 steps as expected                                                |
-| 5 simultaneous check-outs of one asset (4 rounds)                                                                  | exactly 1 accepted, 4 refused, 1 event, every round                      |
-| 5 simultaneous copies of one tap, same idempotency key (4 rounds)                                                  | exactly 1 event, every round                                             |
-| Random walk: 1,965 operations (675 reader taps, 999 web actions, 432 stock movements); 1,234 accepted, 731 refused | 0 refused-but-changed, 0 accepted-but-unrecorded, 0 invariant violations |
-| Every asset rebuilt from its event log (1,285 events) and compared with its stored state                           | 8 / 8 identical; every event a valid transition                          |
-| Stored state points at the asset's latest event                                                                    | 8 / 8                                                                    |
-| Every stock level equals its starting level plus the movements since                                               | all levels match; none negative                                          |
+| Check                                                                                                                                  | Result                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Scripted scenarios of §11 (lend STOPWASH → TANK SUDDA, handover, fault mid-loan, return at another site, repair)                       | 14 / 14 steps as expected                                                                       |
+| 5 simultaneous check-outs of one asset (4 rounds)                                                                                      | exactly 1 accepted, 4 refused, 1 event, every round                                             |
+| 5 simultaneous copies of one tap, same idempotency key (4 rounds)                                                                      | exactly 1 event, every round                                                                    |
+| Random walk: 2,007 operations (511 reader taps, 845 web actions, 420 stock movements, 231 kit operations); 1,135 accepted, 872 refused | 0 refused-but-changed, 0 accepted-but-unrecorded, 0 invariant violations                        |
+| Kits in the walk: 3 kits built from random assets and stock, 23 sent out, 22 returned (some with unused stock)                         | every kit out took all its assets with it, every return released them; event counts as reported |
+| Every asset rebuilt from its event log (1,293 events) and compared with its stored state                                               | 8 / 8 identical; every event a valid transition                                                 |
+| Stored state points at the asset's latest event                                                                                        | 8 / 8                                                                                           |
+| Every stock level equals its starting level plus the movements since, kit issues and returns included                                  | all levels match; none negative                                                                 |
 
 The refusals are the system working as designed:
 
 - actions the current state doesn't allow (for example, lending to the owner's own business, or taking a faulty asset);
 - stock issues larger than the quantity on hand;
-- taps that only report information.
+- taps that only report information;
+- kit operations the kit's state doesn't allow: adding an asset that is already in a kit or retired, changing or sending out a kit that is out, sending out a kit whose assets aren't all in store, returning more stock than went out. `rq1-summary.json` lists them by error code.
+
+Kit checks after every kit operation and at the end: a kit that is ready holds no assets, and an asset in a kit is in use or faulty. Before about 70 % of kit outs, the walk first brings the kit's assets back to store (`kit prep` rows), as staff would before packing; otherwise most kit outs would be refused because the assets are out.
 
 The owner business never changed through any custody operation. Holder and using business were set and cleared only by the transitions that own them, which is the separation RQ1 asks about.
 
 **Limits:**
 
-- Kits are covered by the API tests, not by this random walk.
-- Two assets were retired early in the walk. It then ran on the remaining six plus stock.
+- One asset was retired early in the walk. It then ran on the remaining seven plus stock.
+- Five kits were checked at the end: the three from the walk and two left in the scratch database by the API tests.
 - The replay uses the same state machine as the system, so it shows that the stored state always matches the log and that the log only holds valid transitions. It does not show the transition rules are the right business rules; the scenario checks address that.
 
 ## RQ2: Tap → dashboard latency

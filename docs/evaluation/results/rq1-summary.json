@@ -12,90 +12,144 @@
     "passed": 8
   },
   "randomWalk": {
+    "kit add asset": {
+      "attempted": 84,
+      "accepted": 7,
+      "refused": 77,
+      "inconsistent": 0
+    },
+    "kit add stock": {
+      "attempted": 22,
+      "accepted": 20,
+      "refused": 2,
+      "inconsistent": 0
+    },
+    "kit create": {
+      "attempted": 3,
+      "accepted": 3,
+      "refused": 0,
+      "inconsistent": 0
+    },
+    "kit in": {
+      "attempted": 43,
+      "accepted": 22,
+      "refused": 21,
+      "inconsistent": 0
+    },
+    "kit out": {
+      "attempted": 39,
+      "accepted": 23,
+      "refused": 16,
+      "inconsistent": 0
+    },
+    "kit prep CHECK_IN": {
+      "attempted": 15,
+      "accepted": 15,
+      "refused": 0,
+      "inconsistent": 0
+    },
+    "kit prep REPAIRED": {
+      "attempted": 25,
+      "accepted": 25,
+      "refused": 0,
+      "inconsistent": 0
+    },
     "reader tap": {
-      "attempted": 675,
-      "accepted": 282,
-      "refused": 393,
+      "attempted": 511,
+      "accepted": 153,
+      "refused": 358,
       "inconsistent": 0
     },
     "stock ADJUST": {
-      "attempted": 147,
-      "accepted": 147,
+      "attempted": 139,
+      "accepted": 139,
       "refused": 0,
       "inconsistent": 0
     },
     "stock ISSUE": {
-      "attempted": 149,
-      "accepted": 89,
-      "refused": 60,
+      "attempted": 143,
+      "accepted": 94,
+      "refused": 49,
       "inconsistent": 0
     },
     "stock RECEIVE": {
-      "attempted": 136,
-      "accepted": 136,
+      "attempted": 138,
+      "accepted": 138,
       "refused": 0,
       "inconsistent": 0
     },
     "web CHECK_IN": {
-      "attempted": 126,
-      "accepted": 103,
-      "refused": 23,
+      "attempted": 110,
+      "accepted": 69,
+      "refused": 41,
       "inconsistent": 0
     },
     "web CHECK_OUT": {
-      "attempted": 59,
-      "accepted": 27,
-      "refused": 32,
-      "inconsistent": 0
-    },
-    "web FAULT_REPORTED": {
-      "attempted": 120,
-      "accepted": 92,
-      "refused": 28,
-      "inconsistent": 0
-    },
-    "web LEND": {
-      "attempted": 57,
-      "accepted": 18,
+      "attempted": 63,
+      "accepted": 24,
       "refused": 39,
       "inconsistent": 0
     },
+    "web FAULT_REPORTED": {
+      "attempted": 142,
+      "accepted": 108,
+      "refused": 34,
+      "inconsistent": 0
+    },
+    "web LEND": {
+      "attempted": 61,
+      "accepted": 21,
+      "refused": 40,
+      "inconsistent": 0
+    },
     "web MOVE_LOCATION": {
-      "attempted": 171,
-      "accepted": 134,
-      "refused": 37,
+      "attempted": 137,
+      "accepted": 107,
+      "refused": 30,
       "inconsistent": 0
     },
     "web REPAIRED": {
-      "attempted": 121,
-      "accepted": 90,
-      "refused": 31,
+      "attempted": 116,
+      "accepted": 77,
+      "refused": 39,
       "inconsistent": 0
     },
     "web RETIRED": {
       "attempted": 2,
-      "accepted": 2,
-      "refused": 0,
+      "accepted": 1,
+      "refused": 1,
       "inconsistent": 0
     },
     "web RETURN_LEND": {
-      "attempted": 49,
-      "accepted": 24,
-      "refused": 25,
+      "attempted": 63,
+      "accepted": 21,
+      "refused": 42,
       "inconsistent": 0
     },
     "web SENT_FOR_REPAIR": {
-      "attempted": 74,
-      "accepted": 43,
-      "refused": 31,
+      "attempted": 84,
+      "accepted": 42,
+      "refused": 42,
       "inconsistent": 0
     },
     "web TRANSFER": {
-      "attempted": 79,
-      "accepted": 47,
-      "refused": 32,
+      "attempted": 67,
+      "accepted": 26,
+      "refused": 41,
       "inconsistent": 0
     }
+  },
+  "kitRefusals": {
+    "kit add asset: ALREADY_IN_KIT": 47,
+    "kit add asset: ASSET_RETIRED": 14,
+    "kit add asset: KIT_NOT_READY": 16,
+    "kit add stock: KIT_NOT_READY": 2,
+    "kit in: KIT_NOT_OUT": 1,
+    "kit in: RETURN_EXCEEDS_ISSUED": 20,
+    "kit out: INSUFFICIENT_STOCK": 1,
+    "kit out: INVALID_TRANSITION": 8,
+    "kit out: KIT_EMPTY": 1,
+    "kit out: KIT_NOT_READY": 6
   },
   "finalAudit": {
     "assetsChecked": 8,
@@ -103,7 +157,9 @@
     "lastEventMismatches": 0,
     "stateRows": 8,
     "stockMismatches": [],
-    "totalEvents": 1285
+    "kitsChecked": 5,
+    "kitMismatches": [],
+    "totalEvents": 1293
   },
   "inconsistentStates": 0,
   "problems": []
