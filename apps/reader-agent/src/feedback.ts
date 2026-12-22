@@ -1,4 +1,5 @@
 import type { ScanResponse } from '@fyp/shared';
+import type { FeedbackTone } from './drivers/acr122u';
 
 const colour = {
   ok: '\x1b[32m',
@@ -25,7 +26,13 @@ function toneOf(response: ScanResponse): Tone {
   }
 }
 
-/** Console stand-in for a reader's beep and LED. */
+/** What the reader's LED and buzzer show for a scan (see drivers/acr122u.ts). */
+export function feedbackTone(response: ScanResponse): FeedbackTone {
+  const tone = toneOf(response);
+  return tone === 'ok' ? 'ok' : tone === 'dim' ? 'info' : 'error';
+}
+
+/** Console line for a scan, coloured like the reader's LED. */
 export function describeScan(response: ScanResponse, useColour = process.stdout.isTTY): string {
   const label = response.kind === 'TAG' ? response.outcome : response.kind;
   const line = `[${label}] ${response.message}${response.kind === 'TAG' && response.replayed ? ' (already recorded)' : ''}`;

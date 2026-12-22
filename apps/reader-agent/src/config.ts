@@ -11,6 +11,8 @@ const ConfigSchema = z
     READER_MODE: z.enum(['tap', 'enrol']).default('tap'),
     /** A repeat read of the same UID within this many ms is the same tap. */
     READER_DEBOUNCE_MS: z.coerce.number().int().min(0).max(10_000).default(1500),
+    /** LED and buzzer feedback on the reader: auto (ACR122U only), acr122u, or none. */
+    READER_FEEDBACK: z.enum(['auto', 'acr122u', 'none']).default('auto'),
     /** A card session ends after this many seconds without a scan. */
     READER_SESSION_SECONDS: z.coerce.number().int().min(5).max(600).default(30),
   })

@@ -47,7 +47,17 @@ A UID can only be one thing. The API refuses a tag UID that is already a staff c
 pnpm reader:usb
 ```
 
-Tap a staff card, then the tags of what you take or return, within 30 seconds of the last tap (`READER_SESSION_SECONDS`). Reads of the same UID within 1.5 seconds count once (`READER_DEBOUNCE_MS`). The ACR122U beeps on every read by itself. The result of each tap prints in colour in the agent's terminal and appears on any open dashboard.
+Tap a staff card, then the tags of what you take or return, within 30 seconds of the last tap (`READER_SESSION_SECONDS`). Reads of the same UID within 1.5 seconds count once (`READER_DEBOUNCE_MS`). The result also prints in colour in the agent's terminal and appears on any open dashboard.
+
+On an ACR122U, the reader shows the result itself (`READER_FEEDBACK=auto`, the default):
+
+| Reader shows                      | Meaning                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| one green blink with a short beep | recorded: card accepted, or tag checked out, in or handed over                  |
+| one green blink, silent           | information only, e.g. a tag tapped without a card, or a UID read in enrol mode |
+| two long red blinks with beeps    | refused, unknown card or tag, failed read or network error                      |
+
+The agent turns off the reader's own beep on every card when it connects, so a beep always means something. The first card after plugging in still gives the old beep. Set `READER_FEEDBACK=none` to keep the reader's default behaviour. The commands come from the ACS ACR122U API manual v2.04: LED and buzzer control (§6.2) and buzzer on card detection (§6.6).
 
 ## Phone tapping (Web NFC)
 

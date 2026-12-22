@@ -55,6 +55,7 @@ describe('PcscDriver', () => {
     const driver = new PcscDriver({
       createNfc: async () => nfc,
       debounceMs: 1500,
+      feedback: 'none',
       log: (l) => logs.push(l),
     });
     await driver.start(async (uid) => {
@@ -79,6 +80,7 @@ describe('PcscDriver', () => {
     const driver = new PcscDriver({
       createNfc: async () => nfc,
       debounceMs: 0,
+      feedback: 'none',
       log: (l) => logs.push(l),
     });
     await driver.start(async (uid) => void scans.push(uid));

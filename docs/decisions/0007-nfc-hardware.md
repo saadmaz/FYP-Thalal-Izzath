@@ -35,4 +35,4 @@ Phase 8 replaces the simulator with a real USB reader (ACR122U with NTAG sticker
 
 - The acceptance test needs the physical reader and tags. The code is covered by unit and API tests. The demo itself is a manual step, described in docs/hardware.md.
 - Web NFC works only on Chrome for Android, on a secure origin. Dev uses `adb reverse` so the phone sees `localhost`; production needs HTTPS. The tap page falls back to a typed UID on other devices.
-- The ACR122U's own beep is the only physical feedback. Driving its LED from the tap result would need reader-specific escape commands, and is left out until it can be tested on hardware.
+- **Feedback at the reader:** the ACR122U shows each result with its LED and buzzer. A green blink and short beep mean recorded; two red blinks mean refused. The agent sends the manual's LED and buzzer pseudo-APDU (§6.2) while the card is still on the reader, after turning off the reader's own beep on every card (§6.6). If the card has already been lifted, the feedback is skipped; the result still shows in the terminal and on the dashboard. Other PC/SC readers get no extra commands (`READER_FEEDBACK=auto`).
