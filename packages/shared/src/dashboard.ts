@@ -130,6 +130,38 @@ export const AuditQuery = z.object({
 });
 export type AuditQuery = z.infer<typeof AuditQuery>;
 
+/** The audit log's filters, for a CSV or XLSX download of every matching event. */
+export const AuditExportQuery = AuditQuery.omit({ limit: true, before: true }).extend({
+  format: z.enum(['csv', 'xlsx']).default('csv'),
+});
+export type AuditExportQuery = z.infer<typeof AuditExportQuery>;
+
+/** Most events in one download; narrow the filters or the dates for more. */
+export const AUDIT_EXPORT_MAX_ROWS = 50_000;
+
+export const AUDIT_EXPORT_COLUMNS = [
+  'occurred_at',
+  'recorded_at',
+  'type',
+  'source',
+  'equipment_code',
+  'asset_name',
+  'sku',
+  'stock_name',
+  'qty',
+  'from_person',
+  'to_person',
+  'from_site',
+  'to_site',
+  'from_location',
+  'to_location',
+  'for_business',
+  'reader',
+  'due_back_at',
+  'note',
+  'event_id',
+] as const;
+
 export const AuditPage = z.object({
   events: z.array(AuditEvent),
   /** Pass as `before` to get the next (older) page; null when there are no more. */
