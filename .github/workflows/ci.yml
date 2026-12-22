@@ -15,6 +15,23 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: fyp
+          POSTGRES_PASSWORD: fyp_ci_password
+          POSTGRES_DB: equipment_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fyp -d equipment_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # packages/db integration tests migrate and seed this database.
+      TEST_DATABASE_URL: postgresql://fyp:fyp_ci_password@localhost:5432/equipment_test
     steps:
       - uses: actions/checkout@v7
 
