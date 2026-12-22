@@ -21,13 +21,13 @@
 
 The project spans three areas, so it has no single short label:
 
-| Lens | What it contributes |
-|---|---|
-| **Information Systems / Enterprise Software Engineering** (core) | Multi-tenant data model, custody event log, API, dashboard, role-based access |
-| **IoT-enabled Systems** | NFC (optionally QR/BLE) tagging, rack readers, tap-to-record capture |
-| **SME Informatics / Small-Business Digital Transformation** | The business case: affordability, minimal training, no per-seat pricing, replacing spreadsheets and paper logs |
+| Lens                                                             | What it contributes                                                                                            |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Information Systems / Enterprise Software Engineering** (core) | Multi-tenant data model, custody event log, API, dashboard, role-based access                                  |
+| **IoT-enabled Systems**                                          | NFC (optionally QR/BLE) tagging, rack readers, tap-to-record capture                                           |
+| **SME Informatics / Small-Business Digital Transformation**      | The business case: affordability, minimal training, no per-seat pricing, replacing spreadsheets and paper logs |
 
-**One-line topic:** *Multi-business / multi-location equipment tracking for small service businesses that share or rotate equipment across sites and staff.*
+**One-line topic:** _Multi-business / multi-location equipment tracking for small service businesses that share or rotate equipment across sites and staff._
 
 ---
 
@@ -61,13 +61,13 @@ Small service groups (cleaning, detailing, mobile field service, repair) often r
 
 ### 2.4 Proposed research questions (draft: confirm with the supervisor)
 
-| ID | Question | How it's measured |
-|---|---|---|
-| RQ1 | Can a data model that separates **owner business**, **current holder**, and **current location** represent cross-venture equipment sharing without duplicate records or conflicts? | Scenario walkthroughs (lend, return, transfer, fault); count of conflicting or duplicate states (target 0); schema review |
-| RQ2 | Can **low-cost NFC capture** (NTAG stickers plus a USB reader or phone) record custody changes accurately and fast enough for everyday use? | Tap read success rate, time from tap to dashboard update, cost per tagged item, cost per reader point |
-| RQ3 | Does the system cut the time and errors involved in **locating equipment and confirming custody**, compared with the current spreadsheet/paper process? | Task-based study: time to answer "where is X / who has X", error rate, physical-count-vs-system accuracy audit |
-| RQ4 | Do automated **overdue-return and maintenance-due alerts** reduce missed returns and late servicing? | Overdue items before and after; maintenance tasks done on time (simulated over a time window if real data is too short) |
-| (UX) | Can non-technical staff use it with minimal training? | SUS (System Usability Scale) score; onboarding time |
+| ID   | Question                                                                                                                                                                           | How it's measured                                                                                                         |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| RQ1  | Can a data model that separates **owner business**, **current holder**, and **current location** represent cross-venture equipment sharing without duplicate records or conflicts? | Scenario walkthroughs (lend, return, transfer, fault); count of conflicting or duplicate states (target 0); schema review |
+| RQ2  | Can **low-cost NFC capture** (NTAG stickers plus a USB reader or phone) record custody changes accurately and fast enough for everyday use?                                        | Tap read success rate, time from tap to dashboard update, cost per tagged item, cost per reader point                     |
+| RQ3  | Does the system cut the time and errors involved in **locating equipment and confirming custody**, compared with the current spreadsheet/paper process?                            | Task-based study: time to answer "where is X / who has X", error rate, physical-count-vs-system accuracy audit            |
+| RQ4  | Do automated **overdue-return and maintenance-due alerts** reduce missed returns and late servicing?                                                                               | Overdue items before and after; maintenance tasks done on time (simulated over a time window if real data is too short)   |
+| (UX) | Can non-technical staff use it with minimal training?                                                                                                                              | SUS (System Usability Scale) score; onboarding time                                                                       |
 
 ### 2.5 What to reuse and what to drop from the earlier proposal
 
@@ -81,13 +81,13 @@ The earlier document (`earlier-proposal-workforce-platform.md`) proposed demand 
 
 ## 3. Users and Stakeholders
 
-| Role | Needs | System role |
-|---|---|---|
-| **Group owner / admin** | See everything across all businesses; control costs; trust the log | `OWNER`: all businesses, settings, users |
-| **Storekeeper / warehouse manager** (e.g. "Sahan M.") | Receive stock, issue and accept equipment, see what's out and overdue | `MANAGER`: one or more sites |
-| **Site / brand lead** (e.g. outlet specialist, van lead) | Know what their team holds; request items; report faults | `LEAD`: their business and sites |
-| **Technician / field staff** | Tap to take or return quickly; report faults with no typing | `STAFF`: tap only, plus a minimal mobile view |
-| **Maintenance person** | See what's due or faulty; mark it repaired | `MAINTAINER` (could just be a flag on MANAGER) |
+| Role                                                     | Needs                                                                 | System role                                    |
+| -------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| **Group owner / admin**                                  | See everything across all businesses; control costs; trust the log    | `OWNER`: all businesses, settings, users       |
+| **Storekeeper / warehouse manager** (e.g. "Sahan M.")    | Receive stock, issue and accept equipment, see what's out and overdue | `MANAGER`: one or more sites                   |
+| **Site / brand lead** (e.g. outlet specialist, van lead) | Know what their team holds; request items; report faults              | `LEAD`: their business and sites               |
+| **Technician / field staff**                             | Tap to take or return quickly; report faults with no typing           | `STAFF`: tap only, plus a minimal mobile view  |
+| **Maintenance person**                                   | See what's due or faulty; mark it repaired                            | `MAINTAINER` (could just be a flag on MANAGER) |
 
 **Design rule:** pricing and permissions are **not per seat**. Everyone at a site can view the board, and only actions require a role.
 
@@ -126,12 +126,12 @@ GPS or live vehicle tracking, BLE beacons (only discussed in the report as an al
 
 ## 5. Existing Assets in the Repo
 
-| File | What it is | How to use it |
-|---|---|---|
-| `docs/reference/INVCv1.0.html` | Single-file React 18 + Tailwind (CDN, in-browser Babel) prototype, "STTPS.CO Inventory Control". About 1,500 lines. All state is in memory. | **UI and behaviour reference only.** Port components into `apps/web`; don't extend the file. |
-| `docs/reference/dashboard-screenshot.jpg` | Newer screenshot of the prototype: KPI cards (Total / In Stock / Low-Critical / Dispatched), a 2D rack, a Crates column, and the shelf detail panel | **This is the visual target** for the dashboard. Note that the KPI cards and flat rack in the screenshot are newer than the HTML file, which has a 3D SVG rack and no KPI cards. |
-| `docs/reference/architecture-sketch.jpg` | NFC readers → Backend API → React app; Backend → Shared DB → Maintenance scheduler (cron) → Alerts | Basis of §7 |
-| `docs/reference/earlier-proposal-workforce-platform.md` | Superseded, larger proposal | See §2.5 |
+| File                                                    | What it is                                                                                                                                          | How to use it                                                                                                                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/reference/INVCv1.0.html`                          | Single-file React 18 + Tailwind (CDN, in-browser Babel) prototype, "STTPS.CO Inventory Control". About 1,500 lines. All state is in memory.         | **UI and behaviour reference only.** Port components into `apps/web`; don't extend the file.                                                                                     |
+| `docs/reference/dashboard-screenshot.jpg`               | Newer screenshot of the prototype: KPI cards (Total / In Stock / Low-Critical / Dispatched), a 2D rack, a Crates column, and the shelf detail panel | **This is the visual target** for the dashboard. Note that the KPI cards and flat rack in the screenshot are newer than the HTML file, which has a 3D SVG rack and no KPI cards. |
+| `docs/reference/architecture-sketch.jpg`                | NFC readers → Backend API → React app; Backend → Shared DB → Maintenance scheduler (cron) → Alerts                                                  | Basis of §7                                                                                                                                                                      |
+| `docs/reference/earlier-proposal-workforce-platform.md` | Superseded, larger proposal                                                                                                                         | See §2.5                                                                                                                                                                         |
 
 ### 5.1 What the prototype already shows well (keep this UX)
 
@@ -145,19 +145,19 @@ GPS or live vehicle tracking, BLE beacons (only discussed in the report as an al
 
 ### 5.2 Known defects and limits in the prototype (don't port these)
 
-| # | Issue | Where | Consequence |
-|---|---|---|---|
-| 1 | Passcode `5252` is hardcoded client-side, and a "demo passcode" button is shown | `handleLoginSubmit`, login screen | No real auth |
-| 2 | All state lives in React memory | whole app | A refresh loses everything, and there is no multi-user view |
-| 3 | Check-in writes a log with `type: 'CHECKOUT'` | `handleCheckIn`, `handleCheckInAll` | The audit log is wrong |
-| 4 | `handleCheckInAll` matches `c.checkedOutTo === bucket.owner`, but crate dispatch sets `checkedOutTo: bucket.project` | `handleCheckInAll` vs `handleConfirmBucketDispatch` | "Check in all" can miss items |
-| 5 | `handleConfirmCheckout` empties the crate's items when it is confirmed out | `handleConfirmCheckout` | The crate no longer knows what it holds, so a later return can't be itemised |
-| 6 | `handleMoveItemToShelf` captures `item` inside one `setShelves` updater, then reads it straight after | `handleMoveItemToShelf` | Depends on React running the updater eagerly, so the item can be removed and not re-added |
-| 7 | Log IDs come from `Date.now().toString().slice(-3)`, and several logs are written in a loop | many handlers | Duplicate IDs and React key collisions |
-| 8 | Stock status thresholds are inconsistent (`<= 5` in dispatch, percentage bands in the Excel import) | dispatch vs `handleExcelConfirm` | The same quantity shows different statuses |
-| 9 | Three overlapping custody paths: Check Out/In modal, Dispatch modal, and crate drag-drop | item inspector, crates | Conflicting state fields (`holder`, `checkedOutBy`, `status`) |
-| 10 | Excel import matches on exact item name | `handleExcelFile` | Fragile; should match on code or barcode |
-| 11 | Babel in the browser plus CDN Tailwind | `<head>` | Not production-suitable |
+| #   | Issue                                                                                                                | Where                                               | Consequence                                                                               |
+| --- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1   | Passcode `5252` is hardcoded client-side, and a "demo passcode" button is shown                                      | `handleLoginSubmit`, login screen                   | No real auth                                                                              |
+| 2   | All state lives in React memory                                                                                      | whole app                                           | A refresh loses everything, and there is no multi-user view                               |
+| 3   | Check-in writes a log with `type: 'CHECKOUT'`                                                                        | `handleCheckIn`, `handleCheckInAll`                 | The audit log is wrong                                                                    |
+| 4   | `handleCheckInAll` matches `c.checkedOutTo === bucket.owner`, but crate dispatch sets `checkedOutTo: bucket.project` | `handleCheckInAll` vs `handleConfirmBucketDispatch` | "Check in all" can miss items                                                             |
+| 5   | `handleConfirmCheckout` empties the crate's items when it is confirmed out                                           | `handleConfirmCheckout`                             | The crate no longer knows what it holds, so a later return can't be itemised              |
+| 6   | `handleMoveItemToShelf` captures `item` inside one `setShelves` updater, then reads it straight after                | `handleMoveItemToShelf`                             | Depends on React running the updater eagerly, so the item can be removed and not re-added |
+| 7   | Log IDs come from `Date.now().toString().slice(-3)`, and several logs are written in a loop                          | many handlers                                       | Duplicate IDs and React key collisions                                                    |
+| 8   | Stock status thresholds are inconsistent (`<= 5` in dispatch, percentage bands in the Excel import)                  | dispatch vs `handleExcelConfirm`                    | The same quantity shows different statuses                                                |
+| 9   | Three overlapping custody paths: Check Out/In modal, Dispatch modal, and crate drag-drop                             | item inspector, crates                              | Conflicting state fields (`holder`, `checkedOutBy`, `status`)                             |
+| 10  | Excel import matches on exact item name                                                                              | `handleExcelFile`                                   | Fragile; should match on code or barcode                                                  |
+| 11  | Babel in the browser plus CDN Tailwind                                                                               | `<head>`                                            | Not production-suitable                                                                   |
 
 **Root cause behind 3–6 and 9:** custody is stored as **mutable fields on the item** instead of being **derived from an event log**. The new design fixes this structurally (§6.2).
 
@@ -242,14 +242,14 @@ This fixes defect #8.
 
 ### 6.4 Alerts the cron job produces
 
-| Alert | Rule (configurable) | Dedupe key |
-|---|---|---|
-| `OVERDUE_RETURN` | `AssetState.status = IN_USE` and `now > dueBackAt` (default due-back = end of shift or N hours) | `overdue:{assetId}:{checkoutEventId}` |
-| `MAINTENANCE_DUE` | `nextDueAt - now <= leadDays` | `maint:{assetId}:{planId}:{dueDate}` |
-| `MAINTENANCE_OVERDUE` | `now > nextDueAt` | same, with severity escalated |
-| `LOW_STOCK` | `qty <= reorderLevel` | `stock:{stockItemId}:{locationId}` |
-| `FAULT_OPEN` | open `FaultReport` older than X hours | `fault:{faultId}` |
-| `READER_OFFLINE` | `Reader.lastSeen` older than 10 min | `reader:{readerId}` |
+| Alert                 | Rule (configurable)                                                                             | Dedupe key                            |
+| --------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `OVERDUE_RETURN`      | `AssetState.status = IN_USE` and `now > dueBackAt` (default due-back = end of shift or N hours) | `overdue:{assetId}:{checkoutEventId}` |
+| `MAINTENANCE_DUE`     | `nextDueAt - now <= leadDays`                                                                   | `maint:{assetId}:{planId}:{dueDate}`  |
+| `MAINTENANCE_OVERDUE` | `now > nextDueAt`                                                                               | same, with severity escalated         |
+| `LOW_STOCK`           | `qty <= reorderLevel`                                                                           | `stock:{stockItemId}:{locationId}`    |
+| `FAULT_OPEN`          | open `FaultReport` older than X hours                                                           | `fault:{faultId}`                     |
+| `READER_OFFLINE`      | `Reader.lastSeen` older than 10 min                                                             | `reader:{readerId}`                   |
 
 The job must be **idempotent**: running it twice must not create duplicate alerts.
 
@@ -295,20 +295,20 @@ A **tag tap with no card session** means "show info" only. Nothing is recorded.
 
 ### 7.2 Key technical decisions
 
-| Decision | Choice | Reason |
-|---|---|---|
-| Language | **TypeScript end-to-end** | One language across web, API, agent and shared schemas; the prototype is already React |
-| Monorepo | **pnpm workspaces + Turborepo** | Shared `packages/shared` types and zod schemas between API, web and agent |
-| Web | **React 18 + Vite + Tailwind + TanStack Query + React Router** | Same stack as the prototype minus CDN Babel; Tailwind theme carries over |
-| API | **Fastify + zod** (via `fastify-type-provider-zod`) | Fast, typed, schema-first; OpenAPI generation for the report |
-| DB / ORM | **PostgreSQL + Prisma** | Relational fits custody and hierarchy; Prisma migrations and seed are simple |
-| Realtime | **Server-Sent Events** (fallback: socket.io) | One-way push is all the dashboard needs; simpler than WebSockets |
-| Scheduler | **`node-cron` in a separate `apps/worker` process** | Matches the sketch; keeps the API stateless |
-| Auth | Email + password (argon2) → httpOnly session cookie; per-reader API keys | No third-party dependency; roles enforced in the API |
-| NFC hardware | **NTAG213/215 stickers** (use on-metal variants for metal bodies) + **ACR122U USB reader** via the `nfc-pcsc` npm package, on a Raspberry Pi or old laptop | Cheapest proven combination; the UID read is enough |
-| Phone tapping | **Web NFC (`NDEFReader`)**, Chrome on Android only | Zero-hardware option; iOS Safari doesn't support Web NFC |
-| Tests | Vitest (unit), Supertest/`fastify.inject` (API), Playwright (a few end-to-end flows) | |
-| Local dev | `docker compose` for Postgres | |
+| Decision      | Choice                                                                                                                                                     | Reason                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Language      | **TypeScript end-to-end**                                                                                                                                  | One language across web, API, agent and shared schemas; the prototype is already React |
+| Monorepo      | **pnpm workspaces + Turborepo**                                                                                                                            | Shared `packages/shared` types and zod schemas between API, web and agent              |
+| Web           | **React 18 + Vite + Tailwind + TanStack Query + React Router**                                                                                             | Same stack as the prototype minus CDN Babel; Tailwind theme carries over               |
+| API           | **Fastify + zod** (via `fastify-type-provider-zod`)                                                                                                        | Fast, typed, schema-first; OpenAPI generation for the report                           |
+| DB / ORM      | **PostgreSQL + Prisma**                                                                                                                                    | Relational fits custody and hierarchy; Prisma migrations and seed are simple           |
+| Realtime      | **Server-Sent Events** (fallback: socket.io)                                                                                                               | One-way push is all the dashboard needs; simpler than WebSockets                       |
+| Scheduler     | **`node-cron` in a separate `apps/worker` process**                                                                                                        | Matches the sketch; keeps the API stateless                                            |
+| Auth          | Email + password (argon2) → httpOnly session cookie; per-reader API keys                                                                                   | No third-party dependency; roles enforced in the API                                   |
+| NFC hardware  | **NTAG213/215 stickers** (use on-metal variants for metal bodies) + **ACR122U USB reader** via the `nfc-pcsc` npm package, on a Raspberry Pi or old laptop | Cheapest proven combination; the UID read is enough                                    |
+| Phone tapping | **Web NFC (`NDEFReader`)**, Chrome on Android only                                                                                                         | Zero-hardware option; iOS Safari doesn't support Web NFC                               |
+| Tests         | Vitest (unit), Supertest/`fastify.inject` (API), Playwright (a few end-to-end flows)                                                                       |                                                                                        |
+| Local dev     | `docker compose` for Postgres                                                                                                                              |                                                                                        |
 
 > **Security note:** tag UIDs can be cloned, and that's fine for this threat model (accountability, not anti-theft). Write that in the report as a stated limitation. Never trust the client for the person's identity: it always comes from a card UID verified server-side, or from a logged-in session.
 
@@ -435,19 +435,19 @@ FYP-Thalal-Izzath/
 
 ## 10. Build Plan (phases, each ending in a demoable state)
 
-| Phase | Deliverable | Done when |
-|---|---|---|
-| **0. Scaffold** | Monorepo, docker Postgres, CI, lint/typecheck, README | `pnpm dev` starts api + web + worker; CI green |
-| **1. Data model + seed** | Prisma schema (§6), migrations, STTPS seed ported from `INITIAL_SHELVES` / `EMPLOYEES` | `pnpm db:seed` gives 3 businesses, hub, outlet, 2 vans, 6 shelves, ~20 items, 5 staff |
-| **2. Custody core** | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409 |
-| **3. Simulator + realtime** | `reader-agent` with simulator driver; SSE stream | Typing a card+tag in the simulator updates an open browser within 2 s |
-| **4. Dashboard port** | KPI cards, rack visualiser, shelf panel, who-has-what, asset detail + timeline, audit log | Matches the screenshot layout; all data from the API |
-| **5. Kits + stock** | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status | Defects #4, #5, #8 can't reproduce |
-| **6. Maintenance + alerts** | Plans, due list, fault → repair flow, worker jobs, alert feed | Simulated time jump produces correct, de-duplicated alerts |
-| **7. Auth + roles + admin** | Login, roles, scoped views, reader API keys, admin CRUD | Staff can't access admin; readers can only POST taps |
-| **8. Real hardware** | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page | 20+ real tags registered; live tap demo |
-| **9. Import/export** | CSV/XLSX dry-run preview + commit (match by code/barcode, not name) | Round-trip export → import yields no changes |
-| **10. Evaluation** | Run the §11 studies, write results to `docs/evaluation/` | Numbers for RQ1–RQ4 + SUS |
+| Phase                       | Deliverable                                                                                                                           | Done when                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **0. Scaffold**             | Monorepo, docker Postgres, CI, lint/typecheck, README                                                                                 | `pnpm dev` starts api + web + worker; CI green                                        |
+| **1. Data model + seed**    | Prisma schema (§6), migrations, STTPS seed ported from `INITIAL_SHELVES` / `EMPLOYEES`                                                | `pnpm db:seed` gives 3 businesses, hub, outlet, 2 vans, 6 shelves, ~20 items, 5 staff |
+| **2. Custody core**         | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409                               |
+| **3. Simulator + realtime** | `reader-agent` with simulator driver; SSE stream                                                                                      | Typing a card+tag in the simulator updates an open browser within 2 s                 |
+| **4. Dashboard port**       | KPI cards, rack visualiser, shelf panel, who-has-what, asset detail + timeline, audit log                                             | Matches the screenshot layout; all data from the API                                  |
+| **5. Kits + stock**         | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
+| **6. Maintenance + alerts** | Plans, due list, fault → repair flow, worker jobs, alert feed                                                                         | Simulated time jump produces correct, de-duplicated alerts                            |
+| **7. Auth + roles + admin** | Login, roles, scoped views, reader API keys, admin CRUD                                                                               | Staff can't access admin; readers can only POST taps                                  |
+| **8. Real hardware**        | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
+| **9. Import/export**        | CSV/XLSX dry-run preview + commit (match by code/barcode, not name)                                                                   | Round-trip export → import yields no changes                                          |
+| **10. Evaluation**          | Run the §11 studies, write results to `docs/evaluation/`                                                                              | Numbers for RQ1–RQ4 + SUS                                                             |
 
 **Priority if time runs short:** Phases 0–4 and 6 are the minimum viable FYP. Kits, import and Web NFC are nice-to-have.
 
@@ -455,16 +455,16 @@ FYP-Thalal-Izzath/
 
 ## 11. Evaluation Plan
 
-| Measure | Method | Target (proposed) |
-|---|---|---|
-| Model correctness (RQ1) | Scripted scenarios: lend STOPWASH → TANK SUDDA, handover between techs, fault mid-loan, return to a different site; assert projections | 0 inconsistent states |
-| Read success rate (RQ2) | 200+ real taps across tag types (plastic, on-metal) | ≥ 98 % first-tap success |
-| Tap → dashboard latency (RQ2) | Timestamp at agent vs SSE receipt in browser, LAN and 4G | p95 < 2 s |
-| Cost (RQ2) | Bill of materials: cost per tag, per reader point, monthly hosting | Report LKR/USD per tagged item and per site |
-| Locate-task time (RQ3) | Participants answer "where is X / who has X" with spreadsheet vs system (counterbalanced) | Significant reduction; report mean ± CI |
-| Inventory accuracy (RQ3) | Physical count vs system after a simulated or real week | Discrepancy % (lower than baseline) |
-| Alert effectiveness (RQ4) | `scripts/simulate-day.ts` over N simulated days, with vs without alerts | Fewer overdue-hours and missed maintenance |
-| Usability | SUS questionnaire with 5–10 staff or proxies | SUS ≥ 68 (above average) |
+| Measure                       | Method                                                                                                                                 | Target (proposed)                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Model correctness (RQ1)       | Scripted scenarios: lend STOPWASH → TANK SUDDA, handover between techs, fault mid-loan, return to a different site; assert projections | 0 inconsistent states                       |
+| Read success rate (RQ2)       | 200+ real taps across tag types (plastic, on-metal)                                                                                    | ≥ 98 % first-tap success                    |
+| Tap → dashboard latency (RQ2) | Timestamp at agent vs SSE receipt in browser, LAN and 4G                                                                               | p95 < 2 s                                   |
+| Cost (RQ2)                    | Bill of materials: cost per tag, per reader point, monthly hosting                                                                     | Report LKR/USD per tagged item and per site |
+| Locate-task time (RQ3)        | Participants answer "where is X / who has X" with spreadsheet vs system (counterbalanced)                                              | Significant reduction; report mean ± CI     |
+| Inventory accuracy (RQ3)      | Physical count vs system after a simulated or real week                                                                                | Discrepancy % (lower than baseline)         |
+| Alert effectiveness (RQ4)     | `scripts/simulate-day.ts` over N simulated days, with vs without alerts                                                                | Fewer overdue-hours and missed maintenance  |
+| Usability                     | SUS questionnaire with 5–10 staff or proxies                                                                                           | SUS ≥ 68 (above average)                    |
 
 Keep every evaluation run reproducible: seed, scenario script and output CSV go in `docs/evaluation/`. If evaluation uses simulated data, say so; don't present it as live operational data.
 
@@ -484,14 +484,14 @@ Keep every evaluation run reproducible: seed, scenario script and output CSV go 
 
 ## 13. Risks
 
-| Risk | Mitigation |
-|---|---|
-| NFC on metal equipment won't read | Buy on-metal NTAG tags; QR fallback label; test early (Phase 8 can start ordering in Phase 0) |
-| Hardware arrives late | The simulator driver makes the hardware optional until Phase 8 |
-| Staff forget to tap | Overdue alerts; "unconfirmed handover" view; discuss as a behavioural limitation |
-| Scope creep back into forecasting/GA | §2.5 says no; record any idea in "future work" |
-| Real business data unavailable | STTPS seed plus simulated days; state it clearly in the report |
-| Web NFC limited to Android Chrome | Document it; the USB reader is the primary path |
+| Risk                                 | Mitigation                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| NFC on metal equipment won't read    | Buy on-metal NTAG tags; QR fallback label; test early (Phase 8 can start ordering in Phase 0) |
+| Hardware arrives late                | The simulator driver makes the hardware optional until Phase 8                                |
+| Staff forget to tap                  | Overdue alerts; "unconfirmed handover" view; discuss as a behavioural limitation              |
+| Scope creep back into forecasting/GA | §2.5 says no; record any idea in "future work"                                                |
+| Real business data unavailable       | STTPS seed plus simulated days; state it clearly in the report                                |
+| Web NFC limited to Android Chrome    | Document it; the USB reader is the primary path                                               |
 
 ---
 

@@ -3,9 +3,7 @@ import type { HealthResponse } from '@fyp/shared';
 import { fetchHealth } from './api/health';
 
 type ApiState =
-  | { kind: 'loading' }
-  | { kind: 'up'; health: HealthResponse }
-  | { kind: 'down'; message: string };
+  { kind: 'loading' } | { kind: 'up'; health: HealthResponse } | { kind: 'down'; message: string };
 
 export function App() {
   const [api, setApi] = useState<ApiState>({ kind: 'loading' });
@@ -25,7 +23,9 @@ export function App() {
     <main className="min-h-screen flex items-center justify-center p-6">
       <div className="max-w-md w-full bg-white rounded-2xl p-8 shadow-card space-y-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-charcoal tracking-tight">Equipment Tracker</h1>
+          <h1 className="text-2xl font-extrabold text-charcoal tracking-tight">
+            Equipment Tracker
+          </h1>
           <p className="text-sm text-slate-500">
             Shared equipment custody, location and maintenance across sites.
           </p>

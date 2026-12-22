@@ -3,7 +3,12 @@ import { HealthResponse } from './health';
 
 describe('HealthResponse', () => {
   it('accepts a well-formed payload', () => {
-    const payload = { status: 'ok', service: 'api', version: '0.0.0', time: new Date().toISOString() };
+    const payload = {
+      status: 'ok',
+      service: 'api',
+      version: '0.0.0',
+      time: new Date().toISOString(),
+    };
     expect(HealthResponse.parse(payload)).toEqual(payload);
   });
 
