@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { NfcUid } from './nfc';
 import type { AssetAction } from './custody/state-machine';
 import { Role, SiteType } from './enums';
 
@@ -15,6 +16,7 @@ export const Permission = z.enum([
   'stock.move',
   'maintenance.record',
   'alerts.ack',
+  'tags.manage', // attach and retire asset tags
   'admin', // users, people and cards, readers
 ]);
 export type Permission = z.infer<typeof Permission>;
@@ -125,11 +127,7 @@ export const UpdatePersonRequest = z.object({
 export type UpdatePersonRequest = z.infer<typeof UpdatePersonRequest>;
 
 /** Card UIDs are stored as upper-case hex without separators. */
-export const CardUid = z
-  .string()
-  .trim()
-  .transform((s) => s.replace(/[\s:-]/g, '').toUpperCase())
-  .pipe(z.string().regex(/^[0-9A-F]{8,20}$/, 'A card UID is 8–20 hex digits.'));
+export const CardUid = NfcUid;
 
 export const AddCardRequest = z.object({ uid: CardUid });
 

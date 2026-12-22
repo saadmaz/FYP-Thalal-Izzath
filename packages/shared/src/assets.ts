@@ -28,7 +28,7 @@ export type AssetSummary = z.infer<typeof AssetSummary>;
 
 export const AssetDetail = AssetSummary.extend({
   serialNumber: z.string().nullable(),
-  tags: z.array(z.object({ uid: z.string(), kind: z.enum(['NFC', 'QR']), active: z.boolean() })),
+  tags: z.array(z.object({ id: z.string(), uid: z.string(), kind: z.enum(['NFC', 'QR']), active: z.boolean() })),
   availableActions: z.array(z.string()),
 });
 export type AssetDetail = z.infer<typeof AssetDetail>;
