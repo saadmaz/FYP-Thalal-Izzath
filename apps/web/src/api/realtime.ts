@@ -1,6 +1,7 @@
 import { RealtimeMessage } from '@fyp/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { IS_DEMO } from './client';
 import { keys } from './queries';
 
 export type StreamStatus = 'connecting' | 'open' | 'reconnecting';
@@ -13,13 +14,14 @@ export function useRealtime(handlers: {
   /** Messages sent while disconnected are lost, so a reconnect should refetch. */
   onReconnect?: () => void;
 }): StreamStatus {
-  const [status, setStatus] = useState<StreamStatus>('connecting');
+  const [status, setStatus] = useState<StreamStatus>(IS_DEMO ? 'open' : 'connecting');
   const handler = useRef(handlers);
   useEffect(() => {
     handler.current = handlers;
   });
 
   useEffect(() => {
+    if (IS_DEMO) return;
     const source = new EventSource('/v1/realtime');
     let wasOpen = false;
     source.onopen = () => {
