@@ -1,0 +1,603 @@
+// Data model for HANDOFF.md §6.
+// Key rules:
+//   * custody_events is append-only (a trigger in the init migration rejects UPDATE/DELETE).
+//   * asset_states is a projection of custody_events, written in the same transaction.
+//   * An asset's owner (ownerBusiness), holder (holderPerson/usingBusiness) and location (site/location) are separate.
+// Quantities are whole units (litres, pieces, pairs); stock never uses fractional amounts.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+// Keep in sync with packages/shared/src/enums.ts (a test checks this).
+
+enum AssetStatus {
+  AVAILABLE
+  IN_USE
+  FAULTY
+  IN_REPAIR
+  RETIRED
+}
+
+enum CustodyEventType {
+  CHECK_OUT
+  CHECK_IN
+  TRANSFER
+  LEND
+  RETURN_LEND
+  MOVE_LOCATION
+  KIT_OUT
+  KIT_IN
+  STOCK_ISSUE
+  STOCK_RECEIVE
+  STOCK_ADJUST
+  FAULT_REPORTED
+  SENT_FOR_REPAIR
+  REPAIRED
+  RETIRED
+}
+
+enum EventSource {
+  NFC_READER
+  WEB
+  MOBILE_WEB_NFC
+  IMPORT
+  SYSTEM
+}
+
+enum SiteType {
+  HUB
+  OUTLET
+  VEHICLE
+  CLIENT_SITE
+}
+
+enum StorageKind {
+  RACK
+  SHELF
+  BAY
+}
+
+enum TagKind {
+  NFC
+  QR
+}
+
+enum KitState {
+  READY
+  OUT
+}
+
+enum MaintenanceStatus {
+  SCHEDULED
+  DONE
+  SKIPPED
+}
+
+enum AlertType {
+  OVERDUE_RETURN
+  MAINTENANCE_DUE
+  MAINTENANCE_OVERDUE
+  LOW_STOCK
+  FAULT_OPEN
+  READER_OFFLINE
+}
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+// ─────────────────────── Organisation structure ───────────────────────
+
+model Organisation {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  businesses       Business[]
+  sites            Site[]
+  people           Person[]
+  credentials      Credential[]
+  readers          Reader[]
+  assetTypes       AssetType[]
+  assets           Asset[]
+  tags             Tag[]
+  stockItems       StockItem[]
+  kits             Kit[]
+  custodyEvents    CustodyEvent[]
+  maintenancePlans MaintenancePlan[]
+  alerts           Alert[]
+  suppliers        Supplier[]
+
+  @@map("organisations")
+}
+
+/// A brand or venture inside the group (e.g. STOPWASH, TANK SUDDA).
+model Business {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  orgId     String   @db.Uuid
+  code      String
+  name      String
+  colour    String?
+  createdAt DateTime @default(now())
+
+  org              Organisation   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  operatedSites    Site[]
+  homePeople       Person[]
+  ownedAssets      Asset[]
+  ownedStock       StockItem[]
+  usingAssetStates AssetState[]
+  kits             Kit[]
+  eventsFor        CustodyEvent[]
+
+  @@unique([orgId, code])
+  @@map("businesses")
+}
+
+/// A physical place equipment can be: storage hub, outlet, vehicle or client site.
+model Site {
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  orgId               String   @db.Uuid
+  code                String
+  name                String
+  type                SiteType
+  address             String?
+  /// Business that runs this site. Null for shared sites such as the central hub.
+  operatingBusinessId String?  @db.Uuid
+  createdAt           DateTime @default(now())
+
+  org               Organisation      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  operatingBusiness Business?         @relation(fields: [operatingBusinessId], references: [id], onDelete: SetNull)
+  locations         StorageLocation[]
+  readers           Reader[]
+  assetStates       AssetState[]
+  eventsFrom        CustodyEvent[]    @relation("EventFromSite")
+  eventsTo          CustodyEvent[]    @relation("EventToSite")
+
+  @@unique([orgId, code])
+  @@map("sites")
+}
+
+/// Rack → shelf → bay tree inside a site.
+model StorageLocation {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  siteId      String      @db.Uuid
+  parentId    String?     @db.Uuid
+  kind        StorageKind
+  code        String
+  name        String
+  description String?
+  /// Full path within the site, e.g. "R1/S06/A2". Unique per site.
+  path        String
+  sortOrder   Int         @default(0)
+
+  site        Site              @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  parent      StorageLocation?  @relation("LocationTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    StorageLocation[] @relation("LocationTree")
+  homeAssets  Asset[]
+  assetStates AssetState[]
+  stockLevels StockLevel[]
+  readers     Reader[]
+  eventsFrom  CustodyEvent[]    @relation("EventFromLocation")
+  eventsTo    CustodyEvent[]    @relation("EventToLocation")
+
+  @@unique([siteId, path])
+  @@index([parentId])
+  @@map("storage_locations")
+}
+
+// ─────────────────────────── People & devices ───────────────────────────
+
+model Person {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  orgId          String   @db.Uuid
+  displayName    String
+  jobTitle       String?
+  homeBusinessId String?  @db.Uuid
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  org             Organisation        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  homeBusiness    Business?           @relation(fields: [homeBusinessId], references: [id], onDelete: SetNull)
+  credentials     Credential[]
+  heldAssets      AssetState[]
+  ledKits         Kit[]
+  eventsFrom      CustodyEvent[]      @relation("EventFromPerson")
+  eventsTo        CustodyEvent[]      @relation("EventToPerson")
+  faultsReported  FaultReport[]       @relation("FaultReporter")
+  faultsResolved  FaultReport[]       @relation("FaultResolver")
+  maintenanceDone MaintenanceRecord[]
+
+  @@index([orgId])
+  @@map("people")
+}
+
+/// An NFC staff card. A person can have several (lost/replaced cards are retired, not deleted).
+model Credential {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  orgId     String    @db.Uuid
+  personId  String    @db.Uuid
+  /// Card UID as uppercase hex without separators, e.g. "04C00000000001".
+  uid       String
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  retiredAt DateTime?
+
+  org    Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  person Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, uid])
+  @@map("credentials")
+}
+
+/// A tap point: a USB reader at a rack, or a phone registered as a reader.
+model Reader {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  orgId      String    @db.Uuid
+  siteId     String    @db.Uuid
+  locationId String?   @db.Uuid
+  name       String
+  /// Hash of the reader's API key (set when the reader is provisioned).
+  apiKeyHash String?
+  lastSeenAt DateTime?
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+
+  org      Organisation     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  site     Site             @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  location StorageLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  events   CustodyEvent[]
+  alerts   Alert[]
+
+  @@map("readers")
+}
+
+// ──────────────────────────── Equipment ────────────────────────────
+
+model AssetType {
+  id    String @id @default(uuid(7)) @db.Uuid
+  orgId String @db.Uuid
+  /// Three-letter code used in equipment codes, e.g. "WPM" → STTPSWPM001.
+  code  String
+  name  String
+
+  org              Organisation      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  assets           Asset[]
+  maintenancePlans MaintenancePlan[]
+
+  @@unique([orgId, code])
+  @@map("asset_types")
+}
+
+/// Serialised equipment with an identity.
+model Asset {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  orgId           String   @db.Uuid
+  equipmentCode   String
+  name            String
+  description     String?
+  serialNumber    String?
+  colour          String?
+  assetTypeId     String   @db.Uuid
+  ownerBusinessId String   @db.Uuid
+  /// Where the asset is stored when it's not in use.
+  homeLocationId  String?  @db.Uuid
+  createdAt       DateTime @default(now())
+
+  org                Organisation        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  assetType          AssetType           @relation(fields: [assetTypeId], references: [id])
+  ownerBusiness      Business            @relation(fields: [ownerBusinessId], references: [id])
+  homeLocation       StorageLocation?    @relation(fields: [homeLocationId], references: [id], onDelete: SetNull)
+  state              AssetState?
+  tags               Tag[]
+  kitLines           KitLine[]
+  events             CustodyEvent[]
+  maintenancePlans   MaintenancePlan[]
+  maintenanceRecords MaintenanceRecord[]
+  faults             FaultReport[]
+  alerts             Alert[]
+
+  @@unique([orgId, equipmentCode])
+  @@index([ownerBusinessId])
+  @@map("assets")
+}
+
+/// Current state of an asset, derived from custody_events. One row per asset.
+model AssetState {
+  assetId         String      @id @db.Uuid
+  status          AssetStatus @default(AVAILABLE)
+  holderPersonId  String?     @db.Uuid
+  /// Which venture the asset is working for right now (may differ from the owner).
+  usingBusinessId String?     @db.Uuid
+  siteId          String?     @db.Uuid
+  locationId      String?     @db.Uuid
+  kitId           String?     @db.Uuid
+  dueBackAt       DateTime?
+  lastEventId     String?     @unique @db.Uuid
+  updatedAt       DateTime    @updatedAt
+
+  asset         Asset            @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  holderPerson  Person?          @relation(fields: [holderPersonId], references: [id], onDelete: SetNull)
+  usingBusiness Business?        @relation(fields: [usingBusinessId], references: [id], onDelete: SetNull)
+  site          Site?            @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  location      StorageLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  kit           Kit?             @relation(fields: [kitId], references: [id], onDelete: SetNull)
+  lastEvent     CustodyEvent?    @relation(fields: [lastEventId], references: [id])
+
+  @@index([status])
+  @@index([holderPersonId])
+  @@map("asset_states")
+}
+
+/// NFC tag or QR label attached to an asset. Retired tags stay for history.
+model Tag {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  orgId     String    @db.Uuid
+  assetId   String    @db.Uuid
+  kind      TagKind   @default(NFC)
+  /// NFC UID (uppercase hex) or QR payload.
+  uid       String
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  retiredAt DateTime?
+
+  org   Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  asset Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, uid])
+  @@map("tags")
+}
+
+// ─────────────────────────── Consumable stock ───────────────────────────
+
+model StockItem {
+  id              String  @id @default(uuid(7)) @db.Uuid
+  orgId           String  @db.Uuid
+  sku             String
+  barcode         String?
+  name            String
+  description     String?
+  unit            String
+  /// Null means the item is shared by every business in the group.
+  ownerBusinessId String? @db.Uuid
+  reorderLevel    Int     @default(0)
+  maxQty          Int?
+  colour          String?
+
+  org           Organisation   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  ownerBusiness Business?      @relation(fields: [ownerBusinessId], references: [id], onDelete: SetNull)
+  levels        StockLevel[]
+  kitLines      KitLine[]
+  events        CustodyEvent[]
+  alerts        Alert[]
+
+  @@unique([orgId, sku])
+  @@map("stock_items")
+}
+
+model StockLevel {
+  stockItemId String   @db.Uuid
+  locationId  String   @db.Uuid
+  qty         Int
+  updatedAt   DateTime @updatedAt
+
+  stockItem StockItem       @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  location  StorageLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@id([stockItemId, locationId])
+  @@map("stock_levels")
+}
+
+// ──────────────────────────────── Kits ────────────────────────────────
+
+/// A named group of items checked out together (a "crate" in the prototype).
+model Kit {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  orgId         String   @db.Uuid
+  name          String
+  colour        String?
+  leadPersonId  String?  @db.Uuid
+  forBusinessId String?  @db.Uuid
+  state         KitState @default(READY)
+  createdAt     DateTime @default(now())
+
+  org         Organisation   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  leadPerson  Person?        @relation(fields: [leadPersonId], references: [id], onDelete: SetNull)
+  forBusiness Business?      @relation(fields: [forBusinessId], references: [id], onDelete: SetNull)
+  lines       KitLine[]
+  assetStates AssetState[]
+  events      CustodyEvent[]
+
+  @@map("kits")
+}
+
+/// What a kit currently holds. Either an asset or a quantity of a stock item.
+model KitLine {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  kitId       String   @db.Uuid
+  assetId     String?  @unique @db.Uuid
+  stockItemId String?  @db.Uuid
+  qty         Int      @default(1)
+  addedAt     DateTime @default(now())
+
+  kit       Kit        @relation(fields: [kitId], references: [id], onDelete: Cascade)
+  asset     Asset?     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  stockItem StockItem? @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+
+  @@index([kitId])
+  @@map("kit_lines")
+}
+
+// ─────────────────────────── Custody event log ───────────────────────────
+
+/// Append-only source of truth for every change of custody, location, stock or condition.
+model CustodyEvent {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  orgId          String           @db.Uuid
+  type           CustodyEventType
+  occurredAt     DateTime
+  recordedAt     DateTime         @default(now())
+  assetId        String?          @db.Uuid
+  stockItemId    String?          @db.Uuid
+  qty            Int?
+  fromPersonId   String?          @db.Uuid
+  toPersonId     String?          @db.Uuid
+  fromSiteId     String?          @db.Uuid
+  toSiteId       String?          @db.Uuid
+  fromLocationId String?          @db.Uuid
+  toLocationId   String?          @db.Uuid
+  /// Which venture the item is being used for (enables cross-venture lending).
+  forBusinessId  String?          @db.Uuid
+  kitId          String?          @db.Uuid
+  dueBackAt      DateTime?
+  note           String?
+  source         EventSource
+  readerId       String?          @db.Uuid
+  actorUserId    String?          @db.Uuid
+  /// Supplied by readers/clients so a repeated tap or retry is recorded once.
+  idempotencyKey String?          @unique
+
+  org          Organisation     @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  asset        Asset?           @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  stockItem    StockItem?       @relation(fields: [stockItemId], references: [id], onDelete: Restrict)
+  fromPerson   Person?          @relation("EventFromPerson", fields: [fromPersonId], references: [id], onDelete: Restrict)
+  toPerson     Person?          @relation("EventToPerson", fields: [toPersonId], references: [id], onDelete: Restrict)
+  fromSite     Site?            @relation("EventFromSite", fields: [fromSiteId], references: [id], onDelete: Restrict)
+  toSite       Site?            @relation("EventToSite", fields: [toSiteId], references: [id], onDelete: Restrict)
+  fromLocation StorageLocation? @relation("EventFromLocation", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  toLocation   StorageLocation? @relation("EventToLocation", fields: [toLocationId], references: [id], onDelete: Restrict)
+  forBusiness  Business?        @relation(fields: [forBusinessId], references: [id], onDelete: Restrict)
+  kit          Kit?             @relation(fields: [kitId], references: [id], onDelete: Restrict)
+  reader       Reader?          @relation(fields: [readerId], references: [id], onDelete: Restrict)
+  stateOf      AssetState?
+
+  @@index([orgId, occurredAt])
+  @@index([assetId, occurredAt])
+  @@index([stockItemId, occurredAt])
+  @@index([toPersonId])
+  @@map("custody_events")
+}
+
+// ─────────────────────────── Maintenance & faults ───────────────────────────
+
+/// A service schedule for an asset type (default) or a single asset (override).
+model MaintenancePlan {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  orgId        String  @db.Uuid
+  name         String
+  assetTypeId  String? @db.Uuid
+  assetId      String? @db.Uuid
+  intervalDays Int?
+  intervalUses Int?
+  /// Raise MAINTENANCE_DUE this many days before the due date.
+  leadDays     Int     @default(7)
+  active       Boolean @default(true)
+
+  org       Organisation        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  assetType AssetType?          @relation(fields: [assetTypeId], references: [id], onDelete: Cascade)
+  asset     Asset?              @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  records   MaintenanceRecord[]
+
+  @@map("maintenance_plans")
+}
+
+model MaintenanceRecord {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  assetId       String            @db.Uuid
+  planId        String?           @db.Uuid
+  status        MaintenanceStatus
+  dueAt         DateTime?
+  performedAt   DateTime?
+  performedById String?           @db.Uuid
+  notes         String?
+  createdAt     DateTime          @default(now())
+
+  asset       Asset            @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  plan        MaintenancePlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+  performedBy Person?          @relation(fields: [performedById], references: [id], onDelete: SetNull)
+
+  @@index([assetId, performedAt])
+  @@map("maintenance_records")
+}
+
+model FaultReport {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  assetId        String    @db.Uuid
+  reportedById   String?   @db.Uuid
+  note           String
+  reportedAt     DateTime  @default(now())
+  resolvedAt     DateTime?
+  resolvedById   String?   @db.Uuid
+  resolutionNote String?
+
+  asset      Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  reportedBy Person? @relation("FaultReporter", fields: [reportedById], references: [id], onDelete: SetNull)
+  resolvedBy Person? @relation("FaultResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([assetId])
+  @@map("fault_reports")
+}
+
+// ──────────────────────────────── Alerts ────────────────────────────────
+
+model Alert {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  orgId          String        @db.Uuid
+  type           AlertType
+  severity       AlertSeverity
+  status         AlertStatus   @default(OPEN)
+  /// Prevents the scheduler raising the same alert twice (HANDOFF §6.4).
+  dedupeKey      String
+  title          String
+  detail         String?
+  assetId        String?       @db.Uuid
+  stockItemId    String?       @db.Uuid
+  readerId       String?       @db.Uuid
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+
+  org       Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  asset     Asset?       @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  stockItem StockItem?   @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  reader    Reader?      @relation(fields: [readerId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, dedupeKey])
+  @@index([orgId, status])
+  @@map("alerts")
+}
+
+// ─────────────────────────────── Suppliers ───────────────────────────────
+
+model Supplier {
+  id            String  @id @default(uuid(7)) @db.Uuid
+  orgId         String  @db.Uuid
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  category      String?
+  address       String?
+  notes         String?
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("suppliers")
+}

@@ -84,6 +84,8 @@ Progress against each phase is tracked in the [roadmap](#roadmap).
 pnpm install
 cp .env.example .env      # local settings; never commit .env
 pnpm db:up                # Postgres on localhost:5432
+pnpm db:deploy            # apply migrations
+pnpm db:seed              # load the reference scenario (empties tables first)
 pnpm dev                  # api :4000 · web :5173 · worker
 ```
 
@@ -91,12 +93,18 @@ Open <http://localhost:5173>. Optional DB browser: `docker compose --profile too
 
 ### Scripts
 
-| Script                                                      | What it does                                   |
-| ----------------------------------------------------------- | ---------------------------------------------- |
-| `pnpm dev`                                                  | Runs api, worker and web in watch mode         |
-| `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm lint` | Build, type-check, test and lint every package |
-| `pnpm format` / `pnpm format:check`                         | Runs Prettier (write / check)                  |
-| `pnpm db:up` / `pnpm db:down`                               | Starts / stops the Postgres container          |
+| Script                                                      | What it does                                          |
+| ----------------------------------------------------------- | ----------------------------------------------------- |
+| `pnpm dev`                                                  | Runs api, worker and web in watch mode                |
+| `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm lint` | Build, type-check, test and lint every package        |
+| `pnpm format` / `pnpm format:check`                         | Runs Prettier (write / check)                         |
+| `pnpm db:up` / `pnpm db:down`                               | Starts / stops the Postgres container                 |
+| `pnpm db:migrate`                                           | Creates and applies a migration after a schema change |
+| `pnpm db:deploy`                                            | Applies pending migrations                            |
+| `pnpm db:seed`                                              | Resets the tables and loads the reference scenario    |
+| `pnpm db:studio`                                            | Opens Prisma Studio                                   |
+
+Database integration tests use a separate database (`TEST_DATABASE_URL`, created automatically for new Docker volumes), so `pnpm test` never touches your dev data.
 
 ## Project structure
 
@@ -108,7 +116,7 @@ apps/
   reader-agent/  NFC reader bridge + keyboard simulator          (planned)
 packages/
   shared/        Zod schemas, domain enums, custody state machine
-  db/            Prisma schema, migrations and seed                (planned)
+  db/            Prisma schema, migrations and seed
   config/        Shared TypeScript config
 docs/
   decisions/     Architecture decision records
@@ -120,8 +128,8 @@ docs/
 | Phase | Deliverable                                        | Status  |
 | ----- | -------------------------------------------------- | ------- |
 | 0     | Monorepo scaffold, CI, local Postgres              | ✅ Done |
-| 1     | Data model and realistic seed                      | ⏳ Next |
-| 2     | Custody core: state machine, tap endpoint, history | Planned |
+| 1     | Data model and realistic seed                      | ✅ Done |
+| 2     | Custody core: state machine, tap endpoint, history | ⏳ Next |
 | 3     | Reader simulator and realtime updates              | Planned |
 | 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | Planned |
 | 5     | Kits and consumable stock                          | Planned |
@@ -146,6 +154,7 @@ Details: [HANDOFF.md §11](HANDOFF.md#11-evaluation-plan).
 
 ## Documentation
 
+- [docs/data-model.md](docs/data-model.md): entities, custody log and database rules
 - [HANDOFF.md](HANDOFF.md): scope, domain model, architecture, build plan and open questions
 - [docs/decisions/](docs/decisions/): architecture decision records
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
