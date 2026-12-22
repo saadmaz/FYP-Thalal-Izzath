@@ -7,6 +7,7 @@ import { Badge, Button, Card, ErrorNote, Loading } from '../../components/ui';
 import { STATUS_LABEL, STATUS_TONE, dateTime, relativeTime } from '../../lib/format';
 import { ACTION_LABEL, ActionDialog, type WebAction } from './ActionDialog';
 import { HistoryTimeline } from './HistoryTimeline';
+import { TagsPanel } from './TagsPanel';
 
 export function AssetDetailPage() {
   const { id = '' } = useParams();
@@ -34,13 +35,6 @@ export function AssetDetailPage() {
     ['Home bay', a.homeLocation?.path ?? '—'],
     ['Type', a.assetType.name],
     ['Serial', a.serialNumber ?? '—'],
-    [
-      'Tags',
-      a.tags
-        .filter((t) => t.active)
-        .map((t) => t.uid)
-        .join(', ') || '—',
-    ],
   ];
 
   return (
@@ -92,6 +86,7 @@ export function AssetDetailPage() {
               </Button>
             ))}
           </div>
+          <TagsPanel asset={a} />
         </Card>
         <Card className="p-6">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-wide text-slate-400">History</h2>
