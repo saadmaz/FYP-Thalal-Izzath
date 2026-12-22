@@ -22,6 +22,7 @@ import { kitRoutes } from './modules/kits/kits.routes';
 import { maintenanceRoutes } from './modules/maintenance/maintenance.routes';
 import { stockRoutes } from './modules/stock/stock.routes';
 import { tagRoutes } from './modules/tags/tags.routes';
+import { transferRoutes } from './modules/transfer/transfer.routes';
 import { registerErrorHandler } from './plugins/errors';
 import { registerSessionAuth } from './plugins/session';
 import { RealtimeHub } from './realtime/hub';
@@ -84,6 +85,7 @@ export async function buildServer({ config, db, realtime = new RealtimeHub() }: 
   await app.register(maintenanceRoutes);
   await app.register(alertRoutes);
   await app.register(auditRoutes);
+  await app.register(transferRoutes);
   await app.register(realtimeRoutes);
 
   return app;

@@ -6,6 +6,7 @@ import { AssetsPage } from './features/assets/AssetsPage';
 import { AuditLogPage } from './features/audit/AuditLogPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RequireAuth } from './features/auth/RequireAuth';
+import { DataPage } from './features/data/DataPage';
 import { WhoHasWhatPage } from './features/custody/WhoHasWhatPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { MaintenancePage } from './features/maintenance/MaintenancePage';
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
       { path: 'alerts', element: <AlertsPage /> },
       { path: 'audit', element: <AuditLogPage /> },
       { path: 'tap', element: <MobileTapPage /> },
+      { path: 'data', element: <DataPage /> },
       { path: 'admin', element: <AdminPage /> },
     ],
   },
