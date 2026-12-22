@@ -11,6 +11,7 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import type { Config } from './config';
+import { adminRoutes } from './modules/admin/admin.routes';
 import { alertRoutes } from './modules/alerts/alerts.routes';
 import { assetRoutes } from './modules/assets/assets.routes';
 import { auditRoutes } from './modules/audit/audit.routes';
@@ -72,6 +73,7 @@ export async function buildServer({ config, db, realtime = new RealtimeHub() }: 
   );
 
   await app.register(authRoutes);
+  await app.register(adminRoutes);
   await app.register(tapRoutes);
   await app.register(assetRoutes);
   await app.register(dashboardRoutes);
