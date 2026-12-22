@@ -121,6 +121,8 @@ export const AuditQuery = z.object({
   before: z.uuid().optional(),
   type: CustodyEventType.optional(),
   assetId: z.uuid().optional(),
+  stockItemId: z.uuid().optional(),
+  kitId: z.uuid().optional(),
   personId: z.uuid().optional(),
   businessId: z.uuid().optional(),
   from: z.iso.datetime().optional(),
