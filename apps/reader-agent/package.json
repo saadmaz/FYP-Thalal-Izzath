@@ -1,0 +1,25 @@
+{
+  "name": "@fyp/reader-agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sim": "tsx --env-file-if-exists=../../.env src/index.ts",
+    "build": "tsup",
+    "start": "node --env-file-if-exists=../../.env dist/index.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fyp/shared": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fyp/config": "workspace:*",
+    "@fyp/db": "workspace:*",
+    "@types/node": "^24.19.5",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,24 @@
+# Morning shift at the Central Storage rack (seeded data).
+# Run: pnpm reader:sim < apps/reader-agent/scenarios/morning-shift.txt
+
+# Tharindu (STOPWASH) takes the wet polisher and the buffer.
+card detail
+tag WPM001
+tag BUF001
+end
+wait 500
+
+# Lahiru (POLISH STATION) taps the rotary polisher without a card: info only.
+tag RPM001
+wait 500
+
+# Nimal (Van 1) returns the pressure washer he had out.
+card van1
+tag HRE001
+end
+wait 500
+
+# Lahiru takes the buffer from Tharindu directly: a handover.
+card polish
+tag BUF001
+end

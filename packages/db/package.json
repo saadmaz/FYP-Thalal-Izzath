@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./testing": "./src/testing.ts",
-    "./seed": "./src/seed/index.ts"
+    "./seed": "./src/seed/index.ts",
+    "./seed-data": "./src/seed/data.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
