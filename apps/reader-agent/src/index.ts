@@ -3,7 +3,7 @@ import { argOverrides, loadConfig } from './config';
 import { PcscDriver, loadNfcPcsc } from './drivers/pcsc';
 import { SimulatorDriver } from './drivers/simulator';
 import type { ReaderDriver } from './drivers/types';
-import { describeScan } from './feedback';
+import { describeScan, feedbackTone } from './feedback';
 import { ReaderSession } from './session';
 
 const config = loadConfig({ ...process.env, ...argOverrides(process.argv.slice(2)) });
@@ -19,7 +19,12 @@ const session = enrol
 
 const driver: ReaderDriver =
   config.READER_DRIVER === 'pcsc'
-    ? new PcscDriver({ createNfc: loadNfcPcsc, debounceMs: config.READER_DEBOUNCE_MS, log: print })
+    ? new PcscDriver({
+        createNfc: loadNfcPcsc,
+        debounceMs: config.READER_DEBOUNCE_MS,
+        feedback: config.READER_FEEDBACK,
+        log: print,
+      })
     : new SimulatorDriver(
         {
           end: () => session?.end(),
@@ -49,12 +54,15 @@ try {
   await driver.start(async (uid) => {
     if (!session) {
       print(`UID ${uid}`);
-      return;
+      return 'info'; // a blink confirms the read while enrolling
     }
     try {
-      print(describeScan(await session.scan(uid)));
+      const response = await session.scan(uid);
+      print(describeScan(response));
+      return feedbackTone(response);
     } catch (err) {
       print(`[ERROR] ${err instanceof Error ? err.message : String(err)}`);
+      return 'error';
     }
   });
 } catch (err) {

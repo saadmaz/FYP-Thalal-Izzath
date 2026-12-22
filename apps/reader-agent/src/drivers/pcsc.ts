@@ -1,3 +1,10 @@
+import {
+  PATTERNS,
+  SILENCE_DETECTION_BEEP,
+  isSuccess,
+  ledCommand,
+  type FeedbackTone,
+} from './acr122u';
 import type { ReaderDriver } from './types';
 
 /**
@@ -58,6 +65,11 @@ export interface PcscDriverOptions {
   createNfc: () => Promise<PcscNfc>;
   debounceMs: number;
   log: (line: string) => void;
+  /**
+   * LED and buzzer feedback: `acr122u` always, `auto` when the reader's name says ACR122,
+   * `none` never (the reader then only gives its own beep on every card).
+   */
+  feedback?: 'auto' | 'acr122u' | 'none';
 }
 
 /**
@@ -75,13 +87,30 @@ export class PcscDriver implements ReaderDriver {
     this.debouncer = new Debouncer(options.debounceMs);
   }
 
-  async start(onScan: (uid: string) => Promise<void>): Promise<void> {
+  async start(onScan: (uid: string) => Promise<FeedbackTone | void>): Promise<void> {
     const { log } = this.options;
     this.nfc = await this.options.createNfc();
     this.nfc.on('error', (err) => log(`[READER] ${err.message}`));
     this.nfc.on('reader', (reader) => {
       reader.autoProcessing = false;
-      log(`[READER] ${reader.reader.name} connected. Waiting for taps.`);
+      const mode = this.options.feedback ?? 'auto';
+      const leds = mode === 'acr122u' || (mode === 'auto' && /ACR122/i.test(reader.reader.name));
+      let silenced = false;
+      let warned = false;
+      log(
+        `[READER] ${reader.reader.name} connected${leds ? ' (LED feedback on)' : ''}. Waiting for taps.`,
+      );
+      // Feedback is best effort: the card may already have been lifted off the reader.
+      const send = async (apdu: Buffer) => {
+        try {
+          return isSuccess(await reader.transmit(apdu, 2));
+        } catch (err) {
+          if (!warned)
+            log(`[READER] feedback not shown: ${err instanceof Error ? err.message : String(err)}`);
+          warned = true;
+          return false;
+        }
+      };
       reader.on('card', () => {
         this.queue = this.queue.then(async () => {
           let uid: string;
@@ -89,9 +118,14 @@ export class PcscDriver implements ReaderDriver {
             uid = parseUidResponse(await reader.transmit(GET_UID, 12));
           } catch (err) {
             log(`[READER] ${err instanceof Error ? err.message : String(err)}. Tap again.`);
+            if (leds) await send(ledCommand(PATTERNS.error));
             return;
           }
-          if (this.debouncer.accept(uid)) await onScan(uid);
+          // Once per connection: the reader's own beep on every card would hide the result.
+          if (leds && !silenced) silenced = await send(SILENCE_DETECTION_BEEP);
+          if (!this.debouncer.accept(uid)) return;
+          const tone = await onScan(uid);
+          if (leds && tone) await send(ledCommand(PATTERNS[tone]));
         });
       });
       reader.on('error', (err) => log(`[READER] ${reader.reader.name}: ${err.message}`));
