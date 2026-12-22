@@ -1,6 +1,6 @@
 # HANDOFF — Shared Equipment Tracking for Multi-Site Small Service Businesses
 
-> **Status:** Phases 0–1 done. Next: Phase 2 (custody core). See §10.
+> **Status:** Phases 0–2 done. Next: Phase 3 (reader simulator + realtime). See §10.
 > **Last updated:** 2026-12-22
 > **Read this first.** It covers the project's scope, research framing, decisions already made, the existing prototype (and its known defects), the target architecture, the data model, the code layout, the build order, and the open questions.
 
@@ -440,7 +440,7 @@ FYP-Thalal-Izzath/
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | **0. Scaffold** ✅ 2026-12-22          | Monorepo, docker Postgres, CI, lint/typecheck, README                                                                                 | `pnpm dev` starts api + web + worker; CI green                                        |
 | **1. Data model + seed** ✅ 2026-12-22 | Prisma schema (§6), migrations, STTPS seed ported from `INITIAL_SHELVES` / `EMPLOYEES`                                                | `pnpm db:seed` gives 3 businesses, hub, outlet, 2 vans, 6 shelves, ~20 items, 5 staff |
-| **2. Custody core**                    | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409                               |
+| **2. Custody core** ✅ 2026-12-22      | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409                               |
 | **3. Simulator + realtime**            | `reader-agent` with simulator driver; SSE stream                                                                                      | Typing a card+tag in the simulator updates an open browser within 2 s                 |
 | **4. Dashboard port**                  | KPI cards, rack visualiser, shelf panel, who-has-what, asset detail + timeline, audit log                                             | Matches the screenshot layout; all data from the API                                  |
 | **5. Kits + stock**                    | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
@@ -501,7 +501,7 @@ Keep every evaluation run reproducible: seed, scenario script and output CSV go 
 1. **Supervisor sign-off on the pivot** away from the workforce/GA proposal to this equipment-tracking scope, and on the RQs in §2.4.
 2. **Is a real pilot possible** with STTPS (one rack, about 20 tagged items, one week)? This decides whether RQ3 and RQ4 use real or simulated data.
 3. **Default due-back rule:** end of shift, a fixed number of hours, or set per kit?
-4. **Lending across businesses:** is approval needed (lead of the owning business), or is it log-only?
+4. ~~**Lending across businesses:** is approval needed, or is it log-only?~~ Resolved for now as log-only; see `docs/decisions/0002-custody-model.md`. Revisit with the supervisor.
 5. **Hosting target** for the demo: local laptop, VPS, or cloud free tier?
 6. **Hardware budget:** confirm ACR122U (about 1 per rack) and the number of tags to buy.
 7. **Does "Dispatch"** in the prototype (sending consumables to an outlet with a downloadable dispatch note) stay as a feature? It maps to `STOCK_ISSUE` with a destination site and a printable note.

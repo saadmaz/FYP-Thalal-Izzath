@@ -89,7 +89,18 @@ pnpm db:seed              # load the reference scenario (empties tables first)
 pnpm dev                  # api :4000 · web :5173 · worker
 ```
 
-Open <http://localhost:5173>. Optional DB browser: `docker compose --profile tools up -d adminer`, then <http://localhost:8080>.
+Open <http://localhost:5173>. The API reference (Swagger UI) is at <http://localhost:4000/docs>.
+
+Try a tap with the seeded central rack reader. This checks the pressure washer out to a staff member:
+
+```bash
+curl -X POST localhost:4000/v1/taps \
+  -H "authorization: Bearer rdr_dev_central_rack_only_for_local_use" \
+  -H 'content-type: application/json' \
+  -d '{"cardUid":"04C00000000002","tagUid":"04A00000000002","idempotencyKey":"try-1-0001"}'
+```
+
+Optional DB browser: `docker compose --profile tools up -d adminer`, then <http://localhost:8080>.
 
 ### Scripts
 
@@ -129,8 +140,8 @@ docs/
 | ----- | -------------------------------------------------- | ------- |
 | 0     | Monorepo scaffold, CI, local Postgres              | ✅ Done |
 | 1     | Data model and realistic seed                      | ✅ Done |
-| 2     | Custody core: state machine, tap endpoint, history | ⏳ Next |
-| 3     | Reader simulator and realtime updates              | Planned |
+| 2     | Custody core: state machine, tap endpoint, history | ✅ Done |
+| 3     | Reader simulator and realtime updates              | ⏳ Next |
 | 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | Planned |
 | 5     | Kits and consumable stock                          | Planned |
 | 6     | Maintenance and alerts                             | Planned |
@@ -156,7 +167,7 @@ Details: [HANDOFF.md §11](HANDOFF.md#11-evaluation-plan).
 
 - [docs/data-model.md](docs/data-model.md): entities, custody log and database rules
 - [HANDOFF.md](HANDOFF.md): scope, domain model, architecture, build plan and open questions
-- [docs/decisions/](docs/decisions/): architecture decision records
+- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model)
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Acknowledgements
