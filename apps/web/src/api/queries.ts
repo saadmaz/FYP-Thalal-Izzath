@@ -1,0 +1,108 @@
+import {
+  AssetActionResponse,
+  AssetDetail,
+  AssetSummary,
+  AuditPage,
+  CustodyEventView,
+  DashboardSummary,
+  HealthResponse,
+  RackView,
+  ReferenceData,
+  type AssetActionRequest,
+  type AssetListQuery,
+  type AuditQuery,
+} from '@fyp/shared';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { z } from 'zod';
+import { apiGet, apiPost, qs } from './client';
+
+/** Query keys. Everything under 'live' is refetched when the realtime stream reports a change. */
+export const keys = {
+  health: ['health'] as const,
+  reference: ['reference'] as const,
+  live: ['live'] as const,
+  summary: ['live', 'summary'] as const,
+  rack: (siteId: string) => ['live', 'rack', siteId] as const,
+  assets: (q: Partial<AssetListQuery>) => ['live', 'assets', q] as const,
+  asset: (id: string) => ['live', 'asset', id] as const,
+  history: (id: string) => ['live', 'history', id] as const,
+  audit: (q: Partial<AuditQuery>) => ['live', 'audit', q] as const,
+};
+
+export const useHealth = () =>
+  useQuery({
+    queryKey: keys.health,
+    queryFn: ({ signal }) => apiGet(HealthResponse, '/v1/health', signal),
+    refetchInterval: 30_000,
+    retry: false,
+  });
+
+export const useReference = () =>
+  useQuery({
+    queryKey: keys.reference,
+    queryFn: ({ signal }) => apiGet(ReferenceData, '/v1/reference', signal),
+    staleTime: 5 * 60_000,
+  });
+
+export const useSummary = () =>
+  useQuery({
+    queryKey: keys.summary,
+    queryFn: ({ signal }) => apiGet(DashboardSummary, '/v1/dashboard/summary', signal),
+  });
+
+export const useRack = (siteId: string | undefined) =>
+  useQuery({
+    queryKey: keys.rack(siteId ?? ''),
+    queryFn: ({ signal }) => apiGet(RackView, `/v1/sites/${siteId}/rack`, signal),
+    enabled: Boolean(siteId),
+  });
+
+export const useAssets = (q: Partial<AssetListQuery>) =>
+  useQuery({
+    queryKey: keys.assets(q),
+    queryFn: ({ signal }) =>
+      apiGet(z.array(AssetSummary), `/v1/assets${qs({ ...q, overdue: q.overdue })}`, signal),
+    placeholderData: keepPreviousData,
+  });
+
+export const useAsset = (id: string) =>
+  useQuery({
+    queryKey: keys.asset(id),
+    queryFn: ({ signal }) => apiGet(AssetDetail, `/v1/assets/${id}`, signal),
+  });
+
+export const useAssetHistory = (id: string) =>
+  useQuery({
+    queryKey: keys.history(id),
+    queryFn: ({ signal }) =>
+      apiGet(z.array(CustodyEventView), `/v1/assets/${id}/history?limit=100`, signal),
+  });
+
+export const useAuditLog = (q: Omit<Partial<AuditQuery>, 'before' | 'limit'>) =>
+  useInfiniteQuery({
+    queryKey: keys.audit(q),
+    queryFn: ({ signal, pageParam }) =>
+      apiGet(AuditPage, `/v1/events${qs({ ...q, limit: 50, before: pageParam })}`, signal),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextBefore ?? undefined,
+  });
+
+export function useAssetAction(assetId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (action: AssetActionRequest) =>
+      apiPost(AssetActionResponse, `/v1/assets/${assetId}/actions`, action, {
+        'idempotency-key': crypto.randomUUID(),
+      }),
+    onSuccess: (result) => {
+      client.setQueryData(keys.asset(assetId), result.asset);
+      void client.invalidateQueries({ queryKey: keys.live });
+    },
+  });
+}

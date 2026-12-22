@@ -12,13 +12,15 @@ import {
 } from 'fastify-type-provider-zod';
 import type { Config } from './config';
 import { assetRoutes } from './modules/assets/assets.routes';
+import { auditRoutes } from './modules/audit/audit.routes';
 import { tapRoutes } from './modules/custody/taps.routes';
+import { dashboardRoutes } from './modules/dashboard/dashboard.routes';
 import { HttpError, registerErrorHandler } from './plugins/errors';
 import { RealtimeHub } from './realtime/hub';
 import { realtimeRoutes } from './realtime/realtime.routes';
 import './types';
 
-export const API_VERSION = '0.3.0';
+export const API_VERSION = '0.4.0';
 
 export interface ServerDeps {
   config: Config;
@@ -79,6 +81,8 @@ export async function buildServer({ config, db, realtime = new RealtimeHub() }: 
 
   await app.register(tapRoutes);
   await app.register(assetRoutes);
+  await app.register(dashboardRoutes);
+  await app.register(auditRoutes);
   await app.register(realtimeRoutes);
 
   return app;
