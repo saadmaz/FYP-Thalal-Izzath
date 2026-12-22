@@ -1,0 +1,135 @@
+import { z } from 'zod';
+import { AssetSummary, CustodyEventView } from './assets';
+import { CustodyEventType, SiteType } from './enums';
+import { StockStatus } from './stock';
+
+/** GET /v1/dashboard/summary — the KPI cards. */
+export const DashboardSummary = z.object({
+  assets: z.object({
+    total: z.number().int(),
+    available: z.number().int(),
+    inUse: z.number().int(),
+    overdue: z.number().int(),
+    faulty: z.number().int(),
+    inRepair: z.number().int(),
+    lentAcrossBusinesses: z.number().int(),
+  }),
+  stock: z.object({
+    items: z.number().int(),
+    low: z.number().int(),
+    out: z.number().int(),
+  }),
+  shelves: z.number().int(),
+});
+export type DashboardSummary = z.infer<typeof DashboardSummary>;
+
+export const RackStockLine = z.object({
+  id: z.string(),
+  sku: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  unit: z.string(),
+  qty: z.number().int(),
+  maxQty: z.number().int().nullable(),
+  reorderLevel: z.number().int(),
+  status: StockStatus,
+  colour: z.string().nullable(),
+  owner: z.object({ id: z.string(), code: z.string(), name: z.string() }).nullable(),
+});
+export type RackStockLine = z.infer<typeof RackStockLine>;
+
+export const RackBay = z.object({
+  id: z.string(),
+  code: z.string(),
+  path: z.string(),
+  /** Assets whose home is this bay, wherever they are now. */
+  assets: z.array(AssetSummary),
+  stock: z.array(RackStockLine),
+});
+export type RackBay = z.infer<typeof RackBay>;
+
+export const RackShelf = z.object({
+  id: z.string(),
+  code: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  path: z.string(),
+  bays: z.array(RackBay),
+  counts: z.object({
+    items: z.number().int(),
+    inStore: z.number().int(),
+    out: z.number().int(),
+    attention: z.number().int(),
+    lowStock: z.number().int(),
+  }),
+});
+export type RackShelf = z.infer<typeof RackShelf>;
+
+/**
+ * GET /v1/sites/:id/rack — the rack, shelves and bays of a site with their contents.
+ * Shelves are listed bottom (S01) to top; bays in order along the shelf.
+ */
+export const RackView = z.object({
+  site: z.object({ id: z.string(), code: z.string(), name: z.string(), type: SiteType }),
+  racks: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string(),
+      name: z.string(),
+      shelves: z.array(RackShelf),
+    }),
+  ),
+});
+export type RackView = z.infer<typeof RackView>;
+
+/** GET /v1/reference — lists for filters and dialogs. */
+export const ReferenceData = z.object({
+  businesses: z.array(
+    z.object({ id: z.string(), code: z.string(), name: z.string(), colour: z.string().nullable() }),
+  ),
+  sites: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string(),
+      name: z.string(),
+      type: SiteType,
+      operatingBusinessId: z.string().nullable(),
+    }),
+  ),
+  people: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      jobTitle: z.string().nullable(),
+      homeBusinessId: z.string().nullable(),
+    }),
+  ),
+});
+export type ReferenceData = z.infer<typeof ReferenceData>;
+
+/** An audit-log row: a custody event with what it was about. */
+export const AuditEvent = CustodyEventView.extend({
+  asset: z.object({ id: z.string(), equipmentCode: z.string(), name: z.string() }).nullable(),
+  stockItem: z.object({ id: z.string(), sku: z.string(), name: z.string() }).nullable(),
+  qty: z.number().int().nullable(),
+});
+export type AuditEvent = z.infer<typeof AuditEvent>;
+
+export const AuditQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+  before: z.uuid().optional(),
+  type: CustodyEventType.optional(),
+  assetId: z.uuid().optional(),
+  personId: z.uuid().optional(),
+  businessId: z.uuid().optional(),
+  from: z.iso.datetime().optional(),
+  to: z.iso.datetime().optional(),
+});
+export type AuditQuery = z.infer<typeof AuditQuery>;
+
+export const AuditPage = z.object({
+  events: z.array(AuditEvent),
+  /** Pass as `before` to get the next (older) page; null when there are no more. */
+  nextBefore: z.string().nullable(),
+});
+export type AuditPage = z.infer<typeof AuditPage>;

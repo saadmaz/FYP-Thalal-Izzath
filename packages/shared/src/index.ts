@@ -6,3 +6,5 @@ export * from './custody/api';
 export * from './assets';
 export * from './realtime';
 export * from './scans';
+export * from './stock';
+export * from './dashboard';
