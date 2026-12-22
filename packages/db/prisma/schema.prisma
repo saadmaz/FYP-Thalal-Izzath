@@ -632,10 +632,11 @@ model User {
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
 
-  org      Organisation   @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  person   Person?        @relation(fields: [personId], references: [id], onDelete: SetNull)
-  sessions Session[]
-  events   CustodyEvent[]
+  org            Organisation         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  person         Person?              @relation(fields: [personId], references: [id], onDelete: SetNull)
+  sessions       Session[]
+  events         CustodyEvent[]
+  passwordResets PasswordResetToken[]
 
   @@index([orgId])
   @@map("users")
@@ -654,4 +655,18 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+/// A password reset link. Single use, short-lived; only the token's SHA-256 is stored.
+model PasswordResetToken {
+  id        String    @id
+  userId    String    @db.Uuid
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }
