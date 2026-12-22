@@ -1,4 +1,5 @@
 import {
+  AlertView,
   AssetActionResponse,
   AssetDetail,
   AssetSummary,
@@ -8,6 +9,7 @@ import {
   HealthResponse,
   KitActionResponse,
   KitView,
+  MaintenanceDueItem,
   StockItemView,
   StockMovementResponse,
   RackView,
@@ -16,6 +18,8 @@ import {
   type AssetListQuery,
   type AuditQuery,
   type AddKitLineRequest,
+  type AlertListQuery,
+  type MaintenanceRecordRequest,
   type CreateKitRequest,
   type KitInRequest,
   type KitOutRequest,
@@ -44,6 +48,8 @@ export const keys = {
   audit: (q: Partial<AuditQuery>) => ['live', 'audit', q] as const,
   kits: ['live', 'kits'] as const,
   stock: ['live', 'stock'] as const,
+  alerts: (status: AlertListQuery['status']) => ['live', 'alerts', status] as const,
+  maintenance: ['live', 'maintenance'] as const,
 };
 
 export const useHealth = () =>
@@ -167,4 +173,28 @@ export const useKitIn = () =>
 export const useStockMovement = () =>
   useLiveMutation(({ itemId, body }: { itemId: string; body: StockMovementRequest }) =>
     apiPost(StockMovementResponse, `/v1/stock-items/${itemId}/movements`, body, idempotent()),
+  );
+
+export const useAlerts = (status: AlertListQuery['status'] = 'active') =>
+  useQuery({
+    queryKey: keys.alerts(status),
+    queryFn: ({ signal }) => apiGet(z.array(AlertView), `/v1/alerts${qs({ status })}`, signal),
+  });
+
+export const useAckAlert = () =>
+  useLiveMutation((alertId: string) => apiPost(AlertView, `/v1/alerts/${alertId}/ack`, {}));
+
+export const useMaintenanceDue = () =>
+  useQuery({
+    queryKey: keys.maintenance,
+    queryFn: ({ signal }) => apiGet(z.array(MaintenanceDueItem), '/v1/maintenance/due', signal),
+  });
+
+export const useRecordService = () =>
+  useLiveMutation((body: MaintenanceRecordRequest) =>
+    apiPost(
+      z.object({ id: z.string(), resolvedAlerts: z.number() }),
+      '/v1/maintenance/records',
+      body,
+    ),
   );

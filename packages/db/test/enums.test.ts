@@ -10,6 +10,9 @@ describe('Prisma enums match @fyp/shared', () => {
     ['EventSource', db.EventSource, shared.EventSource],
     ['SiteType', db.SiteType, shared.SiteType],
     ['AlertType', db.AlertType, shared.AlertType],
+    ['AlertSeverity', db.AlertSeverity, shared.AlertSeverity],
+    ['AlertStatus', db.AlertStatus, shared.AlertStatus],
+    ['KitState', db.KitState, shared.KitState],
   ] as const;
 
   it.each(pairs)('%s', (_name, prismaEnum, zodEnum) => {

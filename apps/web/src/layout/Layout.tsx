@@ -7,6 +7,8 @@ const NAV = [
   { to: '/who-has-what', label: 'Who has what' },
   { to: '/assets', label: 'Assets' },
   { to: '/stock', label: 'Stock' },
+  { to: '/maintenance', label: 'Maintenance' },
+  { to: '/alerts', label: 'Alerts' },
   { to: '/audit', label: 'Audit log' },
 ];
 
@@ -44,7 +46,7 @@ export function Layout() {
               <p className="text-xs text-slate-400">Equipment custody</p>
             </div>
           </div>
-          <nav className="flex gap-1">
+          <nav className="flex flex-wrap gap-1">
             {NAV.map((item) => (
               <NavLink
                 key={item.to}

@@ -42,3 +42,9 @@ export const AlertType = z.enum([
   'READER_OFFLINE',
 ]);
 export type AlertType = z.infer<typeof AlertType>;
+
+export const AlertSeverity = z.enum(['INFO', 'WARNING', 'CRITICAL']);
+export type AlertSeverity = z.infer<typeof AlertSeverity>;
+
+export const AlertStatus = z.enum(['OPEN', 'ACKNOWLEDGED', 'RESOLVED']);
+export type AlertStatus = z.infer<typeof AlertStatus>;

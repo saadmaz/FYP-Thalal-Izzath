@@ -111,17 +111,18 @@ Optional DB browser: `docker compose --profile tools up -d adminer`, then <http:
 
 ### Scripts
 
-| Script                                                      | What it does                                          |
-| ----------------------------------------------------------- | ----------------------------------------------------- |
-| `pnpm dev`                                                  | Runs api, worker and web in watch mode                |
-| `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm lint` | Build, type-check, test and lint every package        |
-| `pnpm format` / `pnpm format:check`                         | Runs Prettier (write / check)                         |
-| `pnpm reader:sim`                                           | Runs the reader agent with the keyboard simulator     |
-| `pnpm db:up` / `pnpm db:down`                               | Starts / stops the Postgres container                 |
-| `pnpm db:migrate`                                           | Creates and applies a migration after a schema change |
-| `pnpm db:deploy`                                            | Applies pending migrations                            |
-| `pnpm db:seed`                                              | Resets the tables and loads the reference scenario    |
-| `pnpm db:studio`                                            | Opens Prisma Studio                                   |
+| Script                                                      | What it does                                           |
+| ----------------------------------------------------------- | ------------------------------------------------------ |
+| `pnpm dev`                                                  | Runs api, worker and web in watch mode                 |
+| `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm lint` | Build, type-check, test and lint every package         |
+| `pnpm format` / `pnpm format:check`                         | Runs Prettier (write / check)                          |
+| `pnpm alerts:scan`                                          | One alert pass now; add `--now <ISO time>` to simulate |
+| `pnpm reader:sim`                                           | Runs the reader agent with the keyboard simulator      |
+| `pnpm db:up` / `pnpm db:down`                               | Starts / stops the Postgres container                  |
+| `pnpm db:migrate`                                           | Creates and applies a migration after a schema change  |
+| `pnpm db:deploy`                                            | Applies pending migrations                             |
+| `pnpm db:seed`                                              | Resets the tables and loads the reference scenario     |
+| `pnpm db:studio`                                            | Opens Prisma Studio                                    |
 
 Database integration tests use a separate database (`TEST_DATABASE_URL`, created automatically for new Docker volumes), so `pnpm test` never touches your dev data.
 
@@ -152,8 +153,8 @@ docs/
 | 3     | Reader simulator and realtime updates              | ✅ Done |
 | 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ✅ Done |
 | 5     | Kits and consumable stock                          | ✅ Done |
-| 6     | Maintenance and alerts                             | ⏳ Next |
-| 7     | Authentication, roles and admin                    | Planned |
+| 6     | Maintenance and alerts                             | ✅ Done |
+| 7     | Authentication, roles and admin                    | ⏳ Next |
 | 8     | Real NFC hardware and phone tapping                | Planned |
 | 9     | CSV / XLSX import and export                       | Planned |
 | 10    | Evaluation                                         | Planned |

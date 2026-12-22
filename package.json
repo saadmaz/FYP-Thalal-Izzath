@@ -21,6 +21,7 @@
     "db:deploy": "pnpm --filter @fyp/db migrate:deploy",
     "db:seed": "pnpm --filter @fyp/db seed",
     "reader:sim": "pnpm --filter @fyp/reader-agent sim",
+    "alerts:scan": "pnpm --filter @fyp/worker scan",
     "db:studio": "pnpm --filter @fyp/db studio"
   },
   "devDependencies": {
