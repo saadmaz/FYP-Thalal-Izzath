@@ -66,8 +66,44 @@ export const Me = z.object({
     .nullable(),
   org: z.object({ id: z.string(), slug: z.string(), name: z.string() }),
   permissions: z.array(Permission),
+  /** Whether sign-in asks for an authenticator code after the password. */
+  totpEnabled: z.boolean(),
 });
 export type Me = z.infer<typeof Me>;
+
+// ─── Two-factor sign-in (TOTP) ───
+
+/** The password was right; now send a code with this challenge to /v1/auth/login/totp. */
+export const MfaChallenge = z.object({ mfaRequired: z.literal(true), challenge: z.string() });
+export type MfaChallenge = z.infer<typeof MfaChallenge>;
+
+export const LoginResponse = z.union([Me, MfaChallenge]);
+export type LoginResponse = z.infer<typeof LoginResponse>;
+
+export const TotpLoginRequest = z.object({
+  challenge: z.string().min(20).max(200),
+  /** A 6-digit authenticator code, or a recovery code. */
+  code: z.string().trim().min(6).max(20),
+});
+export type TotpLoginRequest = z.infer<typeof TotpLoginRequest>;
+
+export const TotpSetupResponse = z.object({ secret: z.string(), otpauthUrl: z.string() });
+export type TotpSetupResponse = z.infer<typeof TotpSetupResponse>;
+
+export const TotpEnableRequest = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Enter the 6-digit code from the app.'),
+});
+export type TotpEnableRequest = z.infer<typeof TotpEnableRequest>;
+
+/** Shown once; only hashes are kept. */
+export const RecoveryCodesResponse = z.object({ recoveryCodes: z.array(z.string()) });
+export type RecoveryCodesResponse = z.infer<typeof RecoveryCodesResponse>;
+
+export const TotpDisableRequest = z.object({ password: z.string().min(1).max(200) });
+export type TotpDisableRequest = z.infer<typeof TotpDisableRequest>;
 
 // ─── Admin ───
 
@@ -81,6 +117,7 @@ export const AdminUser = z.object({
   person: z.object({ id: z.string(), name: z.string() }).nullable(),
   lastLoginAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
+  totpEnabled: z.boolean(),
 });
 export type AdminUser = z.infer<typeof AdminUser>;
 
