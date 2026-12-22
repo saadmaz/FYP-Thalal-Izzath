@@ -6,6 +6,24 @@ export const DEV_READER_KEY = 'rdr_dev_central_rack_only_for_local_use';
 
 export const ORG = { slug: 'sttps', name: 'STTPS Group' } as const;
 
+/**
+ * Dev-only login password for the seeded users. Override with SEED_USER_PASSWORD.
+ * Seeded accounts exist for local development and tests; never seed a production database.
+ */
+export const DEV_USER_PASSWORD = 'dev-password-change-me';
+
+/** Seeded login accounts, one per role that has its own screens. `person` links to staff. */
+export const USERS = [
+  { email: 'owner@sttps.example', role: 'OWNER', person: null },
+  { email: 'store@sttps.example', role: 'MANAGER', person: 'store' },
+  { email: 'van1@sttps.example', role: 'LEAD', person: 'van1' },
+  { email: 'detail@sttps.example', role: 'STAFF', person: 'detail' },
+] as const satisfies readonly {
+  email: string;
+  role: 'OWNER' | 'MANAGER' | 'LEAD' | 'STAFF' | 'MAINTAINER';
+  person: PersonKey | null;
+}[];
+
 export const BUSINESSES = [
   { code: 'STOPWASH', name: 'STOPWASH', colour: '#10B981' },
   { code: 'TANK_SUDDA', name: 'TANK SUDDA', colour: '#3B82F6' },

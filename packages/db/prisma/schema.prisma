@@ -96,6 +96,14 @@ enum AlertSeverity {
   CRITICAL
 }
 
+enum Role {
+  OWNER
+  MANAGER
+  LEAD
+  STAFF
+  MAINTAINER
+}
+
 enum AlertStatus {
   OPEN
   ACKNOWLEDGED
@@ -124,6 +132,7 @@ model Organisation {
   maintenancePlans MaintenancePlan[]
   alerts           Alert[]
   suppliers        Supplier[]
+  users            User[]
 
   @@map("organisations")
 }
@@ -223,6 +232,7 @@ model Person {
   faultsReported  FaultReport[]       @relation("FaultReporter")
   faultsResolved  FaultReport[]       @relation("FaultResolver")
   maintenanceDone MaintenanceRecord[]
+  user            User?
 
   @@index([orgId])
   @@map("people")
@@ -488,6 +498,7 @@ model CustodyEvent {
   forBusiness  Business?        @relation(fields: [forBusinessId], references: [id], onDelete: Restrict)
   kit          Kit?             @relation(fields: [kitId], references: [id], onDelete: Restrict)
   reader       Reader?          @relation(fields: [readerId], references: [id], onDelete: Restrict)
+  actorUser    User?            @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
   stateOf      AssetState?
 
   @@index([orgId, occurredAt])
@@ -603,4 +614,44 @@ model Supplier {
   org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@map("suppliers")
+}
+
+// ─────────────────────── Access ───────────────────────
+
+/// A login account. Staff who only tap cards need no account; a user may be linked to a person.
+model User {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  orgId        String    @db.Uuid
+  /// Stored lower-case.
+  email        String    @unique
+  /// argon2id, PHC string format.
+  passwordHash String
+  role         Role
+  personId     String?   @unique @db.Uuid
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  org      Organisation   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  person   Person?        @relation(fields: [personId], references: [id], onDelete: SetNull)
+  sessions Session[]
+  events   CustodyEvent[]
+
+  @@index([orgId])
+  @@map("users")
+}
+
+model Session {
+  /// SHA-256 of the cookie token; the token itself is never stored.
+  id         String   @id
+  userId     String   @db.Uuid
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
 }

@@ -1,8 +1,10 @@
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
+import { hashPassword } from '../password';
 import { hashReaderKey } from '../reader-key';
 import {
   ASSETS,
   DEV_READER_KEY,
+  DEV_USER_PASSWORD,
   ASSET_TYPES,
   BUSINESSES,
   KITS,
@@ -12,6 +14,7 @@ import {
   SITES,
   STOCK_ITEMS,
   SUPPLIERS,
+  USERS,
   cardUid,
   equipmentCode,
   tagUid,
@@ -40,6 +43,7 @@ export interface SeedSummary {
   people: number;
   assets: number;
   stockItems: number;
+  users: number;
   events: number;
 }
 
@@ -305,6 +309,19 @@ async function seedInto(tx: Tx, now: Date): Promise<SeedSummary> {
     await tx.supplier.create({ data: { orgId, ...s } });
   }
 
+  const passwordHash = await seedPasswordHash();
+  for (const u of USERS) {
+    await tx.user.create({
+      data: {
+        orgId,
+        email: u.email,
+        role: u.role,
+        passwordHash,
+        personId: u.person ? person(u.person) : null,
+      },
+    });
+  }
+
   return {
     orgId,
     businesses: BUSINESSES.length,
@@ -313,8 +330,18 @@ async function seedInto(tx: Tx, now: Date): Promise<SeedSummary> {
     people: PEOPLE.length,
     assets: ASSETS.length,
     stockItems: STOCK_ITEMS.length,
+    users: USERS.length,
     events,
   };
+}
+
+let cachedHash: { password: string; hash: Promise<string> } | undefined;
+
+/** One hash per process: hashing is deliberately slow and tests reseed often. */
+function seedPasswordHash(): Promise<string> {
+  const password = process.env.SEED_USER_PASSWORD || DEV_USER_PASSWORD;
+  if (cachedHash?.password !== password) cachedHash = { password, hash: hashPassword(password) };
+  return cachedHash.hash;
 }
 
 function must<T>(value: T | undefined | null, what: string): T {
