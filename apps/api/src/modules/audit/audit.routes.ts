@@ -27,6 +27,8 @@ export const auditRoutes: FastifyPluginAsyncZod = async (app) => {
         orgId,
         ...(q.type && { type: q.type }),
         ...(q.assetId && { assetId: q.assetId }),
+        ...(q.stockItemId && { stockItemId: q.stockItemId }),
+        ...(q.kitId && { kitId: q.kitId }),
         ...(q.personId && { OR: [{ fromPersonId: q.personId }, { toPersonId: q.personId }] }),
         ...(q.businessId && {
           AND: [
