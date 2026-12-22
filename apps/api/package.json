@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./server": "./src/server.ts",
+    "./config": "./src/config.ts",
+    "./realtime/hub": "./src/realtime/hub.ts",
+    "./realtime/pg-listener": "./src/realtime/pg-listener.ts"
+  },
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "build": "tsup",
