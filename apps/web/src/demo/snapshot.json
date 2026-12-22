@@ -1,0 +1,3269 @@
+{
+  "/v1/auth/me": {
+    "id": "01a29e2a-436c-755e-80c0-e066b7dd860f",
+    "email": "owner@sttps.example",
+    "role": "OWNER",
+    "person": null,
+    "org": { "id": "01a29e2a-41e3-70b0-9237-589ced1bb645", "slug": "sttps", "name": "STTPS Group" },
+    "permissions": [
+      "custody.move",
+      "custody.fault",
+      "custody.repair",
+      "custody.retire",
+      "kits.manage",
+      "stock.move",
+      "maintenance.record",
+      "alerts.ack",
+      "tags.manage",
+      "data.import",
+      "admin"
+    ],
+    "totpEnabled": false
+  },
+  "/v1/health": {
+    "status": "ok",
+    "service": "api",
+    "version": "0.6.0",
+    "time": "2026-12-22T19:36:02.697Z"
+  },
+  "/v1/reference": {
+    "org": { "id": "01a29e2a-41e3-70b0-9237-589ced1bb645", "slug": "sttps", "name": "STTPS Group" },
+    "businesses": [
+      {
+        "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+        "code": "POLISH_STATION",
+        "name": "POLISH STATION",
+        "colour": "#8B5CF6"
+      },
+      {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "code": "STOPWASH",
+        "name": "STOPWASH",
+        "colour": "#10B981"
+      },
+      {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "code": "TANK_SUDDA",
+        "name": "TANK SUDDA",
+        "colour": "#3B82F6"
+      }
+    ],
+    "sites": [
+      {
+        "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+        "code": "CENTRAL",
+        "name": "Central Storage",
+        "type": "HUB",
+        "operatingBusinessId": null
+      },
+      {
+        "id": "01a29e2a-41f8-7209-a683-28e371bc5321",
+        "code": "KATUBEDDA",
+        "name": "Katubedda Outlet",
+        "type": "OUTLET",
+        "operatingBusinessId": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e"
+      },
+      {
+        "id": "01a29e2a-41fb-75d8-b815-e8c873383eef",
+        "code": "VAN1",
+        "name": "Mobile Van #1 (Colombo South)",
+        "type": "VEHICLE",
+        "operatingBusinessId": "01a29e2a-41ef-7690-97e9-bc1edd7395b9"
+      },
+      {
+        "id": "01a29e2a-41fd-7419-9ede-07e1e626de05",
+        "code": "VAN2",
+        "name": "Mobile Van #2 (Kandy Route)",
+        "type": "VEHICLE",
+        "operatingBusinessId": "01a29e2a-41ef-7690-97e9-bc1edd7395b9"
+      },
+      {
+        "id": "01a29e2a-4200-74ed-a936-58cef2a399ec",
+        "code": "PS_BAY",
+        "name": "Polish Station Detailing Bay",
+        "type": "OUTLET",
+        "operatingBusinessId": "01a29e2a-41f1-7143-874d-5f96650f56e2"
+      }
+    ],
+    "people": [
+      {
+        "id": "01a29e2a-4268-71ac-a6c6-1c0024c539b8",
+        "name": "Amal Wijesinghe",
+        "jobTitle": "Outlet Specialist",
+        "homeBusinessId": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e"
+      },
+      {
+        "id": "01a29e2a-425e-709d-9b2f-d8a50551dcfb",
+        "name": "Ishara Mendis",
+        "jobTitle": "Storekeeper",
+        "homeBusinessId": null
+      },
+      {
+        "id": "01a29e2a-4278-724f-858b-f60fab4df892",
+        "name": "Lahiru Dissanayake",
+        "jobTitle": "Polish Station Specialist",
+        "homeBusinessId": "01a29e2a-41f1-7143-874d-5f96650f56e2"
+      },
+      {
+        "id": "01a29e2a-426d-742f-9b11-07d42f14deb8",
+        "name": "Nimal Ranasinghe",
+        "jobTitle": "Van 1 Lead",
+        "homeBusinessId": "01a29e2a-41ef-7690-97e9-bc1edd7395b9"
+      },
+      {
+        "id": "01a29e2a-4274-732c-b4e9-97cfee295d32",
+        "name": "Sanjeewa Rathnayake",
+        "jobTitle": "Van 2 Technician",
+        "homeBusinessId": "01a29e2a-41ef-7690-97e9-bc1edd7395b9"
+      },
+      {
+        "id": "01a29e2a-4271-7362-acf9-687c611c75c8",
+        "name": "Tharindu Gamage",
+        "jobTitle": "Detailing Technician",
+        "homeBusinessId": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e"
+      }
+    ]
+  },
+  "/v1/dashboard/summary": {
+    "assets": {
+      "total": 7,
+      "available": 4,
+      "inUse": 3,
+      "overdue": 1,
+      "faulty": 0,
+      "inRepair": 0,
+      "lentAcrossBusinesses": 1
+    },
+    "stock": { "items": 13, "low": 4, "out": 0 },
+    "shelves": 6
+  },
+  "/v1/sites/01a29e2a-41f4-74e9-9076-04152c03deb5/rack": {
+    "site": {
+      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+      "code": "CENTRAL",
+      "name": "Central Storage",
+      "type": "HUB"
+    },
+    "racks": [
+      {
+        "id": "01a29e2a-4203-73dc-9d17-198e578660ea",
+        "code": "R1",
+        "name": "Main rack",
+        "shelves": [
+          {
+            "id": "01a29e2a-423c-7501-8694-e0a8f8dc4274",
+            "code": "S01",
+            "name": "Staff Gear",
+            "description": "Gloves, boots and respirators for field technicians.",
+            "path": "R1/S01",
+            "bays": [
+              {
+                "id": "01a29e2a-423e-72a7-9e09-6bb1e870e81e",
+                "code": "F1",
+                "path": "R1/S01/F1",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-4336-72bf-8ba7-9a2865764b11",
+                    "sku": "PPE-101",
+                    "name": "Nitrile Heavy Chemical Gloves",
+                    "description": "Chemical-proof gloves for tank technicians",
+                    "unit": "Pairs",
+                    "qty": 45,
+                    "maxQty": 100,
+                    "reorderLevel": 20,
+                    "status": "OK",
+                    "colour": "#F97316",
+                    "owner": null
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-4240-724c-934a-04468c773334",
+                "code": "F2",
+                "path": "R1/S01/F2",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-433a-7288-9c84-0fc5f4e3aaf9",
+                    "sku": "PPE-102",
+                    "name": "Waterproof Rubber Safety Boots",
+                    "description": "Steel-toe rubber boots for mobile staff",
+                    "unit": "Pairs",
+                    "qty": 14,
+                    "maxQty": 30,
+                    "reorderLevel": 5,
+                    "status": "OK",
+                    "colour": "#FACC15",
+                    "owner": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "code": "TANK_SUDDA",
+                      "name": "TANK SUDDA"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-4243-775e-b5f6-f7a403f8042b",
+                "code": "F3",
+                "path": "R1/S01/F3",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-4340-7412-8ef4-d2e50077fafa",
+                    "sku": "PPE-103",
+                    "name": "Full-Face Respirator Mask Kit",
+                    "description": "Vapour protection for enclosed tank cleaning",
+                    "unit": "Pcs",
+                    "qty": 4,
+                    "maxQty": 12,
+                    "reorderLevel": 5,
+                    "status": "LOW",
+                    "colour": "#84CC16",
+                    "owner": null
+                  }
+                ]
+              }
+            ],
+            "counts": { "items": 3, "inStore": 3, "out": 0, "attention": 0, "lowStock": 1 }
+          },
+          {
+            "id": "01a29e2a-4232-7172-a15a-0879193e4308",
+            "code": "S02",
+            "name": "Cleaning Liquids",
+            "description": "Shampoos, tank disinfectants and degreasers in bulk.",
+            "path": "R1/S02",
+            "bays": [
+              {
+                "id": "01a29e2a-4235-737f-a011-35b2e92d991c",
+                "code": "E1",
+                "path": "R1/S02/E1",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-4326-74ff-b13b-1b7299204af1",
+                    "sku": "LIQ-201",
+                    "name": "High-Foam pH Neutral Shampoo (20L Drum)",
+                    "description": "Concentrated car wash soap",
+                    "unit": "Litres",
+                    "qty": 18,
+                    "maxQty": 50,
+                    "reorderLevel": 15,
+                    "status": "OK",
+                    "colour": "#FB7185",
+                    "owner": {
+                      "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+                      "code": "STOPWASH",
+                      "name": "STOPWASH"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-4238-7263-b75a-6f0eac707751",
+                "code": "E2",
+                "path": "R1/S02/E2",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-432b-7344-be02-d8d961607b9e",
+                    "sku": "LIQ-202",
+                    "name": "Tank Disinfectant & Anti-Bacterial Liquid",
+                    "description": "Food-grade sanitiser for overhead tanks",
+                    "unit": "Litres",
+                    "qty": 5,
+                    "maxQty": 35,
+                    "reorderLevel": 10,
+                    "status": "LOW",
+                    "colour": "#B45309",
+                    "owner": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "code": "TANK_SUDDA",
+                      "name": "TANK SUDDA"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-423a-731a-87de-ee4becd25678",
+                "code": "E3",
+                "path": "R1/S02/E3",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-4331-70bb-a908-da0fb8be5d09",
+                    "sku": "LIQ-203",
+                    "name": "Heavy-Duty Engine Degreaser",
+                    "description": "Solvent cleaner for grease and road grime",
+                    "unit": "Litres",
+                    "qty": 22,
+                    "maxQty": 40,
+                    "reorderLevel": 10,
+                    "status": "OK",
+                    "colour": "#EF4444",
+                    "owner": null
+                  }
+                ]
+              }
+            ],
+            "counts": { "items": 3, "inStore": 3, "out": 0, "attention": 0, "lowStock": 1 }
+          },
+          {
+            "id": "01a29e2a-4226-779f-a0fd-79572c9f939f",
+            "code": "S03",
+            "name": "Detailing Solvents",
+            "description": "Tyre gels, spray waxes, interior dressings and ceramic coatings.",
+            "path": "R1/S03",
+            "bays": [
+              {
+                "id": "01a29e2a-4229-7393-b27e-bb98b487a93e",
+                "code": "D1",
+                "path": "R1/S03/D1",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-430e-7796-8e2f-402eb7cad589",
+                    "sku": "LIQ-301",
+                    "name": "High-Gloss Tyre Polish Gel (5L)",
+                    "description": "Silicone tyre shine formula for outlet detailing",
+                    "unit": "Litres",
+                    "qty": 12,
+                    "maxQty": 40,
+                    "reorderLevel": 10,
+                    "status": "OK",
+                    "colour": "#D946EF",
+                    "owner": {
+                      "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+                      "code": "STOPWASH",
+                      "name": "STOPWASH"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-422c-74e3-b90f-2bbac0a29a79",
+                "code": "D2",
+                "path": "R1/S03/D2",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-4316-718f-9501-44e06a5e0f0b",
+                    "sku": "LIQ-302",
+                    "name": "Hydrophobic Spray Wax Liquid",
+                    "description": "Quick wax protectant for clear coat finish",
+                    "unit": "Litres",
+                    "qty": 8,
+                    "maxQty": 30,
+                    "reorderLevel": 10,
+                    "status": "LOW",
+                    "colour": "#EC4899",
+                    "owner": {
+                      "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+                      "code": "POLISH_STATION",
+                      "name": "POLISH STATION"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-422e-778f-8cbc-e8ab1540e7d2",
+                "code": "D3",
+                "path": "R1/S03/D3",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-431b-7579-96c9-c4ba2d44c66b",
+                    "sku": "LIQ-303",
+                    "name": "Interior Protectant Dressing",
+                    "description": "UV defence dressing for car interiors",
+                    "unit": "Litres",
+                    "qty": 16,
+                    "maxQty": 25,
+                    "reorderLevel": 5,
+                    "status": "OK",
+                    "colour": "#0EA5E9",
+                    "owner": {
+                      "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+                      "code": "STOPWASH",
+                      "name": "STOPWASH"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-4230-77e1-8ebb-def6595c87c0",
+                "code": "D4",
+                "path": "R1/S03/D4",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-4322-71db-92a2-593117e3c02e",
+                    "sku": "LIQ-304",
+                    "name": "Ceramic Coating Compound",
+                    "description": "Paint protection sealant for detailing bays",
+                    "unit": "Bottles",
+                    "qty": 6,
+                    "maxQty": 15,
+                    "reorderLevel": 3,
+                    "status": "OK",
+                    "colour": "#A3E635",
+                    "owner": {
+                      "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+                      "code": "POLISH_STATION",
+                      "name": "POLISH STATION"
+                    }
+                  }
+                ]
+              }
+            ],
+            "counts": { "items": 4, "inStore": 4, "out": 0, "attention": 0, "lowStock": 1 }
+          },
+          {
+            "id": "01a29e2a-421c-7480-8ec2-74d602040911",
+            "code": "S04",
+            "name": "Washing Hardware",
+            "description": "Foam cannons, wash mitts and tank-cleaning nozzles.",
+            "path": "R1/S04",
+            "bays": [
+              {
+                "id": "01a29e2a-421e-7056-9429-11e2673e95e5",
+                "code": "C1",
+                "path": "R1/S04/C1",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-42f7-75ac-9e1c-ef6779f4e857",
+                    "sku": "SW-401",
+                    "name": "Brass Foam Cannon Attachment (1L)",
+                    "description": "Snow foam lance for high pressure sprayers",
+                    "unit": "Pcs",
+                    "qty": 8,
+                    "maxQty": 15,
+                    "reorderLevel": 3,
+                    "status": "OK",
+                    "colour": "#3B82F6",
+                    "owner": {
+                      "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+                      "code": "STOPWASH",
+                      "name": "STOPWASH"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-4220-770d-80f1-69f749b9e591",
+                "code": "C2",
+                "path": "R1/S04/C2",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-4301-73bd-9a2b-407e37853841",
+                    "sku": "SW-402",
+                    "name": "Ultra-Soft Microfiber Wash Mitts",
+                    "description": "Scratch-free chenille wash gloves",
+                    "unit": "Pcs",
+                    "qty": 24,
+                    "maxQty": 50,
+                    "reorderLevel": 10,
+                    "status": "OK",
+                    "colour": "#6366F1",
+                    "owner": {
+                      "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+                      "code": "STOPWASH",
+                      "name": "STOPWASH"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a29e2a-4223-73ee-a70b-16df86f44047",
+                "code": "C3",
+                "path": "R1/S04/C3",
+                "assets": [],
+                "stock": [
+                  {
+                    "id": "01a29e2a-4308-729a-a910-350b67732bcb",
+                    "sku": "TS-403",
+                    "name": "Rotary 360 Tank Cleaning Nozzle",
+                    "description": "Self-rotating stainless nozzle for internal tank wash",
+                    "unit": "Pcs",
+                    "qty": 2,
+                    "maxQty": 10,
+                    "reorderLevel": 3,
+                    "status": "LOW",
+                    "colour": "#8B5CF6",
+                    "owner": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "code": "TANK_SUDDA",
+                      "name": "TANK SUDDA"
+                    }
+                  }
+                ]
+              }
+            ],
+            "counts": { "items": 3, "inStore": 3, "out": 0, "attention": 0, "lowStock": 1 }
+          },
+          {
+            "id": "01a29e2a-4213-734c-9e9d-c34fa5058e24",
+            "code": "S05",
+            "name": "Polish Machines",
+            "description": "Dual-action, rotary and nano polishers used across the detailing bays and outlets.",
+            "path": "R1/S05",
+            "bays": [
+              {
+                "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+                "code": "B1",
+                "path": "R1/S05/B1",
+                "assets": [
+                  {
+                    "id": "01a29e2a-42d4-729a-a0fd-6b014e172e81",
+                    "equipmentCode": "STTPSBUF001",
+                    "name": "Dual-Action Buffer Polisher 15mm",
+                    "description": "Variable speed orbital polisher for clear coat correction",
+                    "colour": "#22C55E",
+                    "assetType": { "code": "BUF", "name": "Buffer polisher" },
+                    "owner": {
+                      "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+                      "name": "POLISH STATION",
+                      "code": "POLISH_STATION"
+                    },
+                    "status": "AVAILABLE",
+                    "holder": null,
+                    "usingBusiness": null,
+                    "site": {
+                      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+                      "name": "Central Storage",
+                      "code": "CENTRAL",
+                      "type": "HUB"
+                    },
+                    "location": {
+                      "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+                      "name": "Bay B1",
+                      "path": "R1/S05/B1"
+                    },
+                    "homeLocation": {
+                      "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+                      "name": "Bay B1",
+                      "path": "R1/S05/B1"
+                    },
+                    "dueBackAt": null,
+                    "overdue": false,
+                    "kitId": null
+                  }
+                ],
+                "stock": []
+              },
+              {
+                "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+                "code": "B2",
+                "path": "R1/S05/B2",
+                "assets": [
+                  {
+                    "id": "01a29e2a-42df-723e-84d7-4612ea16470d",
+                    "equipmentCode": "STTPSRPM001",
+                    "name": "Rotary Heavy Polish Machine 1200W",
+                    "description": "Heavy paint defect correction unit",
+                    "colour": "#14B8A6",
+                    "assetType": { "code": "RPM", "name": "Rotary polisher" },
+                    "owner": {
+                      "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+                      "name": "POLISH STATION",
+                      "code": "POLISH_STATION"
+                    },
+                    "status": "AVAILABLE",
+                    "holder": null,
+                    "usingBusiness": null,
+                    "site": {
+                      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+                      "name": "Central Storage",
+                      "code": "CENTRAL",
+                      "type": "HUB"
+                    },
+                    "location": {
+                      "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+                      "name": "Bay B2",
+                      "path": "R1/S05/B2"
+                    },
+                    "homeLocation": {
+                      "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+                      "name": "Bay B2",
+                      "path": "R1/S05/B2"
+                    },
+                    "dueBackAt": null,
+                    "overdue": false,
+                    "kitId": null
+                  }
+                ],
+                "stock": []
+              },
+              {
+                "id": "01a29e2a-421a-7259-a584-4b223ca2dbae",
+                "code": "B3",
+                "path": "R1/S05/B3",
+                "assets": [
+                  {
+                    "id": "01a29e2a-42e9-749f-baf2-e3fcf32acfa7",
+                    "equipmentCode": "STTPSNPO001",
+                    "name": "Micro Cordless Nano Polisher",
+                    "description": "Precision polisher for door jambs and badges",
+                    "colour": "#06B6D4",
+                    "assetType": { "code": "NPO", "name": "Nano polisher" },
+                    "owner": {
+                      "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+                      "name": "POLISH STATION",
+                      "code": "POLISH_STATION"
+                    },
+                    "status": "IN_USE",
+                    "holder": {
+                      "id": "01a29e2a-4268-71ac-a6c6-1c0024c539b8",
+                      "name": "Amal Wijesinghe"
+                    },
+                    "usingBusiness": {
+                      "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+                      "name": "STOPWASH",
+                      "code": "STOPWASH"
+                    },
+                    "site": {
+                      "id": "01a29e2a-41f8-7209-a683-28e371bc5321",
+                      "name": "Katubedda Outlet",
+                      "code": "KATUBEDDA",
+                      "type": "OUTLET"
+                    },
+                    "location": null,
+                    "homeLocation": {
+                      "id": "01a29e2a-421a-7259-a584-4b223ca2dbae",
+                      "name": "Bay B3",
+                      "path": "R1/S05/B3"
+                    },
+                    "dueBackAt": "2026-12-27T10:31:38.968Z",
+                    "overdue": false,
+                    "kitId": null
+                  }
+                ],
+                "stock": []
+              }
+            ],
+            "counts": { "items": 3, "inStore": 2, "out": 1, "attention": 0, "lowStock": 0 }
+          },
+          {
+            "id": "01a29e2a-4206-75ef-8a1d-d4bea971850c",
+            "code": "S06",
+            "name": "Heavy Equipment",
+            "description": "Pressure washers, extraction pumps, hose reels and inspection kits for the mobile vans.",
+            "path": "R1/S06",
+            "bays": [
+              {
+                "id": "01a29e2a-420a-7089-bfc3-586b3509c02c",
+                "code": "A1",
+                "path": "R1/S06/A1",
+                "assets": [
+                  {
+                    "id": "01a29e2a-429a-7292-828d-9b676a5f48c0",
+                    "equipmentCode": "STTPSHRE001",
+                    "name": "High-Pressure Hose Reel (20m Heavy Duty)",
+                    "description": "Reinforced 300 bar hose for the mobile cleaning vans",
+                    "colour": "#EF4444",
+                    "assetType": { "code": "HRE", "name": "Hose reel" },
+                    "owner": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "name": "TANK SUDDA",
+                      "code": "TANK_SUDDA"
+                    },
+                    "status": "IN_USE",
+                    "holder": {
+                      "id": "01a29e2a-426d-742f-9b11-07d42f14deb8",
+                      "name": "Nimal Ranasinghe"
+                    },
+                    "usingBusiness": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "name": "TANK SUDDA",
+                      "code": "TANK_SUDDA"
+                    },
+                    "site": {
+                      "id": "01a29e2a-41fb-75d8-b815-e8c873383eef",
+                      "name": "Mobile Van #1 (Colombo South)",
+                      "code": "VAN1",
+                      "type": "VEHICLE"
+                    },
+                    "location": null,
+                    "homeLocation": {
+                      "id": "01a29e2a-420a-7089-bfc3-586b3509c02c",
+                      "name": "Bay A1",
+                      "path": "R1/S06/A1"
+                    },
+                    "dueBackAt": "2026-12-23T09:31:38.968Z",
+                    "overdue": false,
+                    "kitId": null
+                  }
+                ],
+                "stock": []
+              },
+              {
+                "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+                "code": "A2",
+                "path": "R1/S06/A2",
+                "assets": [
+                  {
+                    "id": "01a29e2a-42b0-72c9-8401-1a43f484fcaf",
+                    "equipmentCode": "STTPSWPM001",
+                    "name": "Petrol Pressure Washer Generator",
+                    "description": "7HP engine fitted with brass pump head",
+                    "colour": "#F97316",
+                    "assetType": { "code": "WPM", "name": "Pressure washer" },
+                    "owner": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "name": "TANK SUDDA",
+                      "code": "TANK_SUDDA"
+                    },
+                    "status": "AVAILABLE",
+                    "holder": null,
+                    "usingBusiness": null,
+                    "site": {
+                      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+                      "name": "Central Storage",
+                      "code": "CENTRAL",
+                      "type": "HUB"
+                    },
+                    "location": {
+                      "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+                      "name": "Bay A2",
+                      "path": "R1/S06/A2"
+                    },
+                    "homeLocation": {
+                      "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+                      "name": "Bay A2",
+                      "path": "R1/S06/A2"
+                    },
+                    "dueBackAt": null,
+                    "overdue": false,
+                    "kitId": null
+                  }
+                ],
+                "stock": []
+              },
+              {
+                "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+                "code": "A3",
+                "path": "R1/S06/A3",
+                "assets": [
+                  {
+                    "id": "01a29e2a-42bc-70ad-8eba-a4909ad596b2",
+                    "equipmentCode": "STTPSSEP001",
+                    "name": "Submersible Sludge Extraction Pump",
+                    "description": "Stainless steel pump for underground tank cleaning",
+                    "colour": "#FACC15",
+                    "assetType": { "code": "SEP", "name": "Sludge extraction pump" },
+                    "owner": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "name": "TANK SUDDA",
+                      "code": "TANK_SUDDA"
+                    },
+                    "status": "AVAILABLE",
+                    "holder": null,
+                    "usingBusiness": null,
+                    "site": {
+                      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+                      "name": "Central Storage",
+                      "code": "CENTRAL",
+                      "type": "HUB"
+                    },
+                    "location": {
+                      "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+                      "name": "Bay A3",
+                      "path": "R1/S06/A3"
+                    },
+                    "homeLocation": {
+                      "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+                      "name": "Bay A3",
+                      "path": "R1/S06/A3"
+                    },
+                    "dueBackAt": null,
+                    "overdue": false,
+                    "kitId": null
+                  }
+                ],
+                "stock": []
+              },
+              {
+                "id": "01a29e2a-4211-7308-9bc6-7ab62f219d4b",
+                "code": "A4",
+                "path": "R1/S06/A4",
+                "assets": [
+                  {
+                    "id": "01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0",
+                    "equipmentCode": "STTPSINL001",
+                    "name": "Mobile Van Inspection Lamp Kit",
+                    "description": "Waterproof explosion-proof LED beam set",
+                    "colour": "#84CC16",
+                    "assetType": { "code": "INL", "name": "Inspection lamp" },
+                    "owner": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "name": "TANK SUDDA",
+                      "code": "TANK_SUDDA"
+                    },
+                    "status": "IN_USE",
+                    "holder": {
+                      "id": "01a29e2a-4274-732c-b4e9-97cfee295d32",
+                      "name": "Sanjeewa Rathnayake"
+                    },
+                    "usingBusiness": {
+                      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+                      "name": "TANK SUDDA",
+                      "code": "TANK_SUDDA"
+                    },
+                    "site": {
+                      "id": "01a29e2a-41fd-7419-9ede-07e1e626de05",
+                      "name": "Mobile Van #2 (Kandy Route)",
+                      "code": "VAN2",
+                      "type": "VEHICLE"
+                    },
+                    "location": null,
+                    "homeLocation": {
+                      "id": "01a29e2a-4211-7308-9bc6-7ab62f219d4b",
+                      "name": "Bay A4",
+                      "path": "R1/S06/A4"
+                    },
+                    "dueBackAt": "2026-12-22T08:31:38.968Z",
+                    "overdue": true,
+                    "kitId": null
+                  }
+                ],
+                "stock": []
+              }
+            ],
+            "counts": { "items": 4, "inStore": 2, "out": 2, "attention": 1, "lowStock": 0 }
+          }
+        ]
+      }
+    ]
+  },
+  "/v1/sites/01a29e2a-41f8-7209-a683-28e371bc5321/rack": {
+    "site": {
+      "id": "01a29e2a-41f8-7209-a683-28e371bc5321",
+      "code": "KATUBEDDA",
+      "name": "Katubedda Outlet",
+      "type": "OUTLET"
+    },
+    "racks": []
+  },
+  "/v1/sites/01a29e2a-41fb-75d8-b815-e8c873383eef/rack": {
+    "site": {
+      "id": "01a29e2a-41fb-75d8-b815-e8c873383eef",
+      "code": "VAN1",
+      "name": "Mobile Van #1 (Colombo South)",
+      "type": "VEHICLE"
+    },
+    "racks": []
+  },
+  "/v1/sites/01a29e2a-41fd-7419-9ede-07e1e626de05/rack": {
+    "site": {
+      "id": "01a29e2a-41fd-7419-9ede-07e1e626de05",
+      "code": "VAN2",
+      "name": "Mobile Van #2 (Kandy Route)",
+      "type": "VEHICLE"
+    },
+    "racks": []
+  },
+  "/v1/sites/01a29e2a-4200-74ed-a936-58cef2a399ec/rack": {
+    "site": {
+      "id": "01a29e2a-4200-74ed-a936-58cef2a399ec",
+      "code": "PS_BAY",
+      "name": "Polish Station Detailing Bay",
+      "type": "OUTLET"
+    },
+    "racks": []
+  },
+  "/v1/assets": [
+    {
+      "id": "01a29e2a-42d4-729a-a0fd-6b014e172e81",
+      "equipmentCode": "STTPSBUF001",
+      "name": "Dual-Action Buffer Polisher 15mm",
+      "description": "Variable speed orbital polisher for clear coat correction",
+      "colour": "#22C55E",
+      "assetType": { "code": "BUF", "name": "Buffer polisher" },
+      "owner": {
+        "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+        "name": "POLISH STATION",
+        "code": "POLISH_STATION"
+      },
+      "status": "AVAILABLE",
+      "holder": null,
+      "usingBusiness": null,
+      "site": {
+        "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+        "name": "Central Storage",
+        "code": "CENTRAL",
+        "type": "HUB"
+      },
+      "location": {
+        "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+        "name": "Bay B1",
+        "path": "R1/S05/B1"
+      },
+      "homeLocation": {
+        "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+        "name": "Bay B1",
+        "path": "R1/S05/B1"
+      },
+      "dueBackAt": null,
+      "overdue": false,
+      "kitId": null
+    },
+    {
+      "id": "01a29e2a-429a-7292-828d-9b676a5f48c0",
+      "equipmentCode": "STTPSHRE001",
+      "name": "High-Pressure Hose Reel (20m Heavy Duty)",
+      "description": "Reinforced 300 bar hose for the mobile cleaning vans",
+      "colour": "#EF4444",
+      "assetType": { "code": "HRE", "name": "Hose reel" },
+      "owner": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "status": "IN_USE",
+      "holder": { "id": "01a29e2a-426d-742f-9b11-07d42f14deb8", "name": "Nimal Ranasinghe" },
+      "usingBusiness": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "site": {
+        "id": "01a29e2a-41fb-75d8-b815-e8c873383eef",
+        "name": "Mobile Van #1 (Colombo South)",
+        "code": "VAN1",
+        "type": "VEHICLE"
+      },
+      "location": null,
+      "homeLocation": {
+        "id": "01a29e2a-420a-7089-bfc3-586b3509c02c",
+        "name": "Bay A1",
+        "path": "R1/S06/A1"
+      },
+      "dueBackAt": "2026-12-23T09:31:38.968Z",
+      "overdue": false,
+      "kitId": null
+    },
+    {
+      "id": "01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0",
+      "equipmentCode": "STTPSINL001",
+      "name": "Mobile Van Inspection Lamp Kit",
+      "description": "Waterproof explosion-proof LED beam set",
+      "colour": "#84CC16",
+      "assetType": { "code": "INL", "name": "Inspection lamp" },
+      "owner": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "status": "IN_USE",
+      "holder": { "id": "01a29e2a-4274-732c-b4e9-97cfee295d32", "name": "Sanjeewa Rathnayake" },
+      "usingBusiness": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "site": {
+        "id": "01a29e2a-41fd-7419-9ede-07e1e626de05",
+        "name": "Mobile Van #2 (Kandy Route)",
+        "code": "VAN2",
+        "type": "VEHICLE"
+      },
+      "location": null,
+      "homeLocation": {
+        "id": "01a29e2a-4211-7308-9bc6-7ab62f219d4b",
+        "name": "Bay A4",
+        "path": "R1/S06/A4"
+      },
+      "dueBackAt": "2026-12-22T08:31:38.968Z",
+      "overdue": true,
+      "kitId": null
+    },
+    {
+      "id": "01a29e2a-42e9-749f-baf2-e3fcf32acfa7",
+      "equipmentCode": "STTPSNPO001",
+      "name": "Micro Cordless Nano Polisher",
+      "description": "Precision polisher for door jambs and badges",
+      "colour": "#06B6D4",
+      "assetType": { "code": "NPO", "name": "Nano polisher" },
+      "owner": {
+        "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+        "name": "POLISH STATION",
+        "code": "POLISH_STATION"
+      },
+      "status": "IN_USE",
+      "holder": { "id": "01a29e2a-4268-71ac-a6c6-1c0024c539b8", "name": "Amal Wijesinghe" },
+      "usingBusiness": {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "name": "STOPWASH",
+        "code": "STOPWASH"
+      },
+      "site": {
+        "id": "01a29e2a-41f8-7209-a683-28e371bc5321",
+        "name": "Katubedda Outlet",
+        "code": "KATUBEDDA",
+        "type": "OUTLET"
+      },
+      "location": null,
+      "homeLocation": {
+        "id": "01a29e2a-421a-7259-a584-4b223ca2dbae",
+        "name": "Bay B3",
+        "path": "R1/S05/B3"
+      },
+      "dueBackAt": "2026-12-27T10:31:38.968Z",
+      "overdue": false,
+      "kitId": null
+    },
+    {
+      "id": "01a29e2a-42df-723e-84d7-4612ea16470d",
+      "equipmentCode": "STTPSRPM001",
+      "name": "Rotary Heavy Polish Machine 1200W",
+      "description": "Heavy paint defect correction unit",
+      "colour": "#14B8A6",
+      "assetType": { "code": "RPM", "name": "Rotary polisher" },
+      "owner": {
+        "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+        "name": "POLISH STATION",
+        "code": "POLISH_STATION"
+      },
+      "status": "AVAILABLE",
+      "holder": null,
+      "usingBusiness": null,
+      "site": {
+        "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+        "name": "Central Storage",
+        "code": "CENTRAL",
+        "type": "HUB"
+      },
+      "location": {
+        "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+        "name": "Bay B2",
+        "path": "R1/S05/B2"
+      },
+      "homeLocation": {
+        "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+        "name": "Bay B2",
+        "path": "R1/S05/B2"
+      },
+      "dueBackAt": null,
+      "overdue": false,
+      "kitId": null
+    },
+    {
+      "id": "01a29e2a-42bc-70ad-8eba-a4909ad596b2",
+      "equipmentCode": "STTPSSEP001",
+      "name": "Submersible Sludge Extraction Pump",
+      "description": "Stainless steel pump for underground tank cleaning",
+      "colour": "#FACC15",
+      "assetType": { "code": "SEP", "name": "Sludge extraction pump" },
+      "owner": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "status": "AVAILABLE",
+      "holder": null,
+      "usingBusiness": null,
+      "site": {
+        "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+        "name": "Central Storage",
+        "code": "CENTRAL",
+        "type": "HUB"
+      },
+      "location": {
+        "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+        "name": "Bay A3",
+        "path": "R1/S06/A3"
+      },
+      "homeLocation": {
+        "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+        "name": "Bay A3",
+        "path": "R1/S06/A3"
+      },
+      "dueBackAt": null,
+      "overdue": false,
+      "kitId": null
+    },
+    {
+      "id": "01a29e2a-42b0-72c9-8401-1a43f484fcaf",
+      "equipmentCode": "STTPSWPM001",
+      "name": "Petrol Pressure Washer Generator",
+      "description": "7HP engine fitted with brass pump head",
+      "colour": "#F97316",
+      "assetType": { "code": "WPM", "name": "Pressure washer" },
+      "owner": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "status": "AVAILABLE",
+      "holder": null,
+      "usingBusiness": null,
+      "site": {
+        "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+        "name": "Central Storage",
+        "code": "CENTRAL",
+        "type": "HUB"
+      },
+      "location": {
+        "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+        "name": "Bay A2",
+        "path": "R1/S06/A2"
+      },
+      "homeLocation": {
+        "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+        "name": "Bay A2",
+        "path": "R1/S06/A2"
+      },
+      "dueBackAt": null,
+      "overdue": false,
+      "kitId": null
+    }
+  ],
+  "/v1/assets/01a29e2a-42d4-729a-a0fd-6b014e172e81": {
+    "id": "01a29e2a-42d4-729a-a0fd-6b014e172e81",
+    "equipmentCode": "STTPSBUF001",
+    "name": "Dual-Action Buffer Polisher 15mm",
+    "description": "Variable speed orbital polisher for clear coat correction",
+    "colour": "#22C55E",
+    "assetType": { "code": "BUF", "name": "Buffer polisher" },
+    "owner": {
+      "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+      "name": "POLISH STATION",
+      "code": "POLISH_STATION"
+    },
+    "status": "AVAILABLE",
+    "holder": null,
+    "usingBusiness": null,
+    "site": {
+      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+      "name": "Central Storage",
+      "code": "CENTRAL",
+      "type": "HUB"
+    },
+    "location": {
+      "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+      "name": "Bay B1",
+      "path": "R1/S05/B1"
+    },
+    "homeLocation": {
+      "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+      "name": "Bay B1",
+      "path": "R1/S05/B1"
+    },
+    "dueBackAt": null,
+    "overdue": false,
+    "kitId": null,
+    "serialNumber": "SN-BUF-0001",
+    "tags": [
+      {
+        "id": "01a29e2a-42d5-70cf-b76f-04056cf3382b",
+        "uid": "04A00000000005",
+        "kind": "NFC",
+        "active": true
+      }
+    ],
+    "availableActions": ["CHECK_OUT", "LEND", "MOVE_LOCATION", "FAULT_REPORTED", "RETIRED"]
+  },
+  "/v1/assets/01a29e2a-42d4-729a-a0fd-6b014e172e81/history?limit=100": [
+    {
+      "id": "01a29e2a-42d8-7639-8b71-3dfafd17d424",
+      "type": "MOVE_LOCATION",
+      "occurredAt": "2026-09-23T14:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.480Z",
+      "source": "IMPORT",
+      "fromPerson": null,
+      "toPerson": null,
+      "fromSite": null,
+      "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "fromLocation": null,
+      "toLocation": {
+        "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+        "name": "Bay B1",
+        "path": "R1/S05/B1"
+      },
+      "forBusiness": null,
+      "reader": null,
+      "dueBackAt": null,
+      "note": "Initial registration"
+    }
+  ],
+  "/v1/assets/01a29e2a-429a-7292-828d-9b676a5f48c0": {
+    "id": "01a29e2a-429a-7292-828d-9b676a5f48c0",
+    "equipmentCode": "STTPSHRE001",
+    "name": "High-Pressure Hose Reel (20m Heavy Duty)",
+    "description": "Reinforced 300 bar hose for the mobile cleaning vans",
+    "colour": "#EF4444",
+    "assetType": { "code": "HRE", "name": "Hose reel" },
+    "owner": {
+      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+      "name": "TANK SUDDA",
+      "code": "TANK_SUDDA"
+    },
+    "status": "IN_USE",
+    "holder": { "id": "01a29e2a-426d-742f-9b11-07d42f14deb8", "name": "Nimal Ranasinghe" },
+    "usingBusiness": {
+      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+      "name": "TANK SUDDA",
+      "code": "TANK_SUDDA"
+    },
+    "site": {
+      "id": "01a29e2a-41fb-75d8-b815-e8c873383eef",
+      "name": "Mobile Van #1 (Colombo South)",
+      "code": "VAN1",
+      "type": "VEHICLE"
+    },
+    "location": null,
+    "homeLocation": {
+      "id": "01a29e2a-420a-7089-bfc3-586b3509c02c",
+      "name": "Bay A1",
+      "path": "R1/S06/A1"
+    },
+    "dueBackAt": "2026-12-23T09:31:38.968Z",
+    "overdue": false,
+    "kitId": null,
+    "serialNumber": "SN-HRE-0001",
+    "tags": [
+      {
+        "id": "01a29e2a-429d-760d-9ebd-b03f64cba649",
+        "uid": "04A00000000001",
+        "kind": "NFC",
+        "active": true
+      }
+    ],
+    "availableActions": ["CHECK_IN", "TRANSFER", "FAULT_REPORTED"]
+  },
+  "/v1/assets/01a29e2a-429a-7292-828d-9b676a5f48c0/history?limit=100": [
+    {
+      "id": "01a29e2a-42aa-718d-a869-a1f1f27a7380",
+      "type": "CHECK_OUT",
+      "occurredAt": "2026-12-22T09:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.434Z",
+      "source": "NFC_READER",
+      "fromPerson": null,
+      "toPerson": { "id": "01a29e2a-426d-742f-9b11-07d42f14deb8", "name": "Nimal Ranasinghe" },
+      "fromSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "toSite": {
+        "id": "01a29e2a-41fb-75d8-b815-e8c873383eef",
+        "name": "Mobile Van #1 (Colombo South)"
+      },
+      "fromLocation": {
+        "id": "01a29e2a-420a-7089-bfc3-586b3509c02c",
+        "name": "Bay A1",
+        "path": "R1/S06/A1"
+      },
+      "toLocation": null,
+      "forBusiness": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "reader": null,
+      "dueBackAt": "2026-12-23T09:31:38.968Z",
+      "note": null
+    },
+    {
+      "id": "01a29e2a-42a2-727e-b062-f839f61a5e82",
+      "type": "MOVE_LOCATION",
+      "occurredAt": "2026-09-23T14:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.426Z",
+      "source": "IMPORT",
+      "fromPerson": null,
+      "toPerson": null,
+      "fromSite": null,
+      "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "fromLocation": null,
+      "toLocation": {
+        "id": "01a29e2a-420a-7089-bfc3-586b3509c02c",
+        "name": "Bay A1",
+        "path": "R1/S06/A1"
+      },
+      "forBusiness": null,
+      "reader": null,
+      "dueBackAt": null,
+      "note": "Initial registration"
+    }
+  ],
+  "/v1/assets/01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0": {
+    "id": "01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0",
+    "equipmentCode": "STTPSINL001",
+    "name": "Mobile Van Inspection Lamp Kit",
+    "description": "Waterproof explosion-proof LED beam set",
+    "colour": "#84CC16",
+    "assetType": { "code": "INL", "name": "Inspection lamp" },
+    "owner": {
+      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+      "name": "TANK SUDDA",
+      "code": "TANK_SUDDA"
+    },
+    "status": "IN_USE",
+    "holder": { "id": "01a29e2a-4274-732c-b4e9-97cfee295d32", "name": "Sanjeewa Rathnayake" },
+    "usingBusiness": {
+      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+      "name": "TANK SUDDA",
+      "code": "TANK_SUDDA"
+    },
+    "site": {
+      "id": "01a29e2a-41fd-7419-9ede-07e1e626de05",
+      "name": "Mobile Van #2 (Kandy Route)",
+      "code": "VAN2",
+      "type": "VEHICLE"
+    },
+    "location": null,
+    "homeLocation": {
+      "id": "01a29e2a-4211-7308-9bc6-7ab62f219d4b",
+      "name": "Bay A4",
+      "path": "R1/S06/A4"
+    },
+    "dueBackAt": "2026-12-22T08:31:38.968Z",
+    "overdue": true,
+    "kitId": null,
+    "serialNumber": "SN-INL-0001",
+    "tags": [
+      {
+        "id": "01a29e2a-42c8-76fc-912a-907dfb00fd44",
+        "uid": "04A00000000004",
+        "kind": "NFC",
+        "active": true
+      }
+    ],
+    "availableActions": ["CHECK_IN", "TRANSFER", "FAULT_REPORTED"]
+  },
+  "/v1/assets/01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0/history?limit=100": [
+    {
+      "id": "01a29e2a-42cf-716f-98bc-6ed357909538",
+      "type": "CHECK_OUT",
+      "occurredAt": "2026-12-21T08:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.472Z",
+      "source": "NFC_READER",
+      "fromPerson": null,
+      "toPerson": { "id": "01a29e2a-4274-732c-b4e9-97cfee295d32", "name": "Sanjeewa Rathnayake" },
+      "fromSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "toSite": {
+        "id": "01a29e2a-41fd-7419-9ede-07e1e626de05",
+        "name": "Mobile Van #2 (Kandy Route)"
+      },
+      "fromLocation": {
+        "id": "01a29e2a-4211-7308-9bc6-7ab62f219d4b",
+        "name": "Bay A4",
+        "path": "R1/S06/A4"
+      },
+      "toLocation": null,
+      "forBusiness": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "reader": null,
+      "dueBackAt": "2026-12-22T08:31:38.968Z",
+      "note": null
+    },
+    {
+      "id": "01a29e2a-42cb-730f-97d3-5cf976cafea2",
+      "type": "MOVE_LOCATION",
+      "occurredAt": "2026-09-23T14:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.467Z",
+      "source": "IMPORT",
+      "fromPerson": null,
+      "toPerson": null,
+      "fromSite": null,
+      "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "fromLocation": null,
+      "toLocation": {
+        "id": "01a29e2a-4211-7308-9bc6-7ab62f219d4b",
+        "name": "Bay A4",
+        "path": "R1/S06/A4"
+      },
+      "forBusiness": null,
+      "reader": null,
+      "dueBackAt": null,
+      "note": "Initial registration"
+    }
+  ],
+  "/v1/assets/01a29e2a-42e9-749f-baf2-e3fcf32acfa7": {
+    "id": "01a29e2a-42e9-749f-baf2-e3fcf32acfa7",
+    "equipmentCode": "STTPSNPO001",
+    "name": "Micro Cordless Nano Polisher",
+    "description": "Precision polisher for door jambs and badges",
+    "colour": "#06B6D4",
+    "assetType": { "code": "NPO", "name": "Nano polisher" },
+    "owner": {
+      "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+      "name": "POLISH STATION",
+      "code": "POLISH_STATION"
+    },
+    "status": "IN_USE",
+    "holder": { "id": "01a29e2a-4268-71ac-a6c6-1c0024c539b8", "name": "Amal Wijesinghe" },
+    "usingBusiness": {
+      "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+      "name": "STOPWASH",
+      "code": "STOPWASH"
+    },
+    "site": {
+      "id": "01a29e2a-41f8-7209-a683-28e371bc5321",
+      "name": "Katubedda Outlet",
+      "code": "KATUBEDDA",
+      "type": "OUTLET"
+    },
+    "location": null,
+    "homeLocation": {
+      "id": "01a29e2a-421a-7259-a584-4b223ca2dbae",
+      "name": "Bay B3",
+      "path": "R1/S05/B3"
+    },
+    "dueBackAt": "2026-12-27T10:31:38.968Z",
+    "overdue": false,
+    "kitId": null,
+    "serialNumber": "SN-NPO-0001",
+    "tags": [
+      {
+        "id": "01a29e2a-42ea-74d0-a10b-10d9f1094d9d",
+        "uid": "04A00000000007",
+        "kind": "NFC",
+        "active": true
+      }
+    ],
+    "availableActions": ["CHECK_IN", "RETURN_LEND", "TRANSFER", "FAULT_REPORTED"]
+  },
+  "/v1/assets/01a29e2a-42e9-749f-baf2-e3fcf32acfa7/history?limit=100": [
+    {
+      "id": "01a29e2a-42f1-710b-9374-65d89119e9bf",
+      "type": "LEND",
+      "occurredAt": "2026-12-20T10:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.505Z",
+      "source": "NFC_READER",
+      "fromPerson": null,
+      "toPerson": { "id": "01a29e2a-4268-71ac-a6c6-1c0024c539b8", "name": "Amal Wijesinghe" },
+      "fromSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "toSite": { "id": "01a29e2a-41f8-7209-a683-28e371bc5321", "name": "Katubedda Outlet" },
+      "fromLocation": {
+        "id": "01a29e2a-421a-7259-a584-4b223ca2dbae",
+        "name": "Bay B3",
+        "path": "R1/S05/B3"
+      },
+      "toLocation": null,
+      "forBusiness": {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "name": "STOPWASH",
+        "code": "STOPWASH"
+      },
+      "reader": null,
+      "dueBackAt": "2026-12-27T10:31:38.968Z",
+      "note": null
+    },
+    {
+      "id": "01a29e2a-42ed-718a-b387-6cdc0aa8abed",
+      "type": "MOVE_LOCATION",
+      "occurredAt": "2026-09-23T14:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.501Z",
+      "source": "IMPORT",
+      "fromPerson": null,
+      "toPerson": null,
+      "fromSite": null,
+      "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "fromLocation": null,
+      "toLocation": {
+        "id": "01a29e2a-421a-7259-a584-4b223ca2dbae",
+        "name": "Bay B3",
+        "path": "R1/S05/B3"
+      },
+      "forBusiness": null,
+      "reader": null,
+      "dueBackAt": null,
+      "note": "Initial registration"
+    }
+  ],
+  "/v1/assets/01a29e2a-42df-723e-84d7-4612ea16470d": {
+    "id": "01a29e2a-42df-723e-84d7-4612ea16470d",
+    "equipmentCode": "STTPSRPM001",
+    "name": "Rotary Heavy Polish Machine 1200W",
+    "description": "Heavy paint defect correction unit",
+    "colour": "#14B8A6",
+    "assetType": { "code": "RPM", "name": "Rotary polisher" },
+    "owner": {
+      "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+      "name": "POLISH STATION",
+      "code": "POLISH_STATION"
+    },
+    "status": "AVAILABLE",
+    "holder": null,
+    "usingBusiness": null,
+    "site": {
+      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+      "name": "Central Storage",
+      "code": "CENTRAL",
+      "type": "HUB"
+    },
+    "location": {
+      "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+      "name": "Bay B2",
+      "path": "R1/S05/B2"
+    },
+    "homeLocation": {
+      "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+      "name": "Bay B2",
+      "path": "R1/S05/B2"
+    },
+    "dueBackAt": null,
+    "overdue": false,
+    "kitId": null,
+    "serialNumber": "SN-RPM-0001",
+    "tags": [
+      {
+        "id": "01a29e2a-42e0-7255-97ee-a03bbe1d2cc0",
+        "uid": "04A00000000006",
+        "kind": "NFC",
+        "active": true
+      }
+    ],
+    "availableActions": ["CHECK_OUT", "LEND", "MOVE_LOCATION", "FAULT_REPORTED", "RETIRED"]
+  },
+  "/v1/assets/01a29e2a-42df-723e-84d7-4612ea16470d/history?limit=100": [
+    {
+      "id": "01a29e2a-42e3-7355-83f8-cfc8043ee5a3",
+      "type": "MOVE_LOCATION",
+      "occurredAt": "2026-09-23T14:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.491Z",
+      "source": "IMPORT",
+      "fromPerson": null,
+      "toPerson": null,
+      "fromSite": null,
+      "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "fromLocation": null,
+      "toLocation": {
+        "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+        "name": "Bay B2",
+        "path": "R1/S05/B2"
+      },
+      "forBusiness": null,
+      "reader": null,
+      "dueBackAt": null,
+      "note": "Initial registration"
+    }
+  ],
+  "/v1/assets/01a29e2a-42bc-70ad-8eba-a4909ad596b2": {
+    "id": "01a29e2a-42bc-70ad-8eba-a4909ad596b2",
+    "equipmentCode": "STTPSSEP001",
+    "name": "Submersible Sludge Extraction Pump",
+    "description": "Stainless steel pump for underground tank cleaning",
+    "colour": "#FACC15",
+    "assetType": { "code": "SEP", "name": "Sludge extraction pump" },
+    "owner": {
+      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+      "name": "TANK SUDDA",
+      "code": "TANK_SUDDA"
+    },
+    "status": "AVAILABLE",
+    "holder": null,
+    "usingBusiness": null,
+    "site": {
+      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+      "name": "Central Storage",
+      "code": "CENTRAL",
+      "type": "HUB"
+    },
+    "location": {
+      "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+      "name": "Bay A3",
+      "path": "R1/S06/A3"
+    },
+    "homeLocation": {
+      "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+      "name": "Bay A3",
+      "path": "R1/S06/A3"
+    },
+    "dueBackAt": null,
+    "overdue": false,
+    "kitId": null,
+    "serialNumber": "SN-SEP-0001",
+    "tags": [
+      {
+        "id": "01a29e2a-42be-712d-a809-5298ec117de5",
+        "uid": "04A00000000003",
+        "kind": "NFC",
+        "active": true
+      }
+    ],
+    "availableActions": ["CHECK_OUT", "LEND", "MOVE_LOCATION", "FAULT_REPORTED", "RETIRED"]
+  },
+  "/v1/assets/01a29e2a-42bc-70ad-8eba-a4909ad596b2/history?limit=100": [
+    {
+      "id": "01a29e2a-42c0-7462-b589-c69aa059dfee",
+      "type": "MOVE_LOCATION",
+      "occurredAt": "2026-09-23T14:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.456Z",
+      "source": "IMPORT",
+      "fromPerson": null,
+      "toPerson": null,
+      "fromSite": null,
+      "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "fromLocation": null,
+      "toLocation": {
+        "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+        "name": "Bay A3",
+        "path": "R1/S06/A3"
+      },
+      "forBusiness": null,
+      "reader": null,
+      "dueBackAt": null,
+      "note": "Initial registration"
+    }
+  ],
+  "/v1/assets/01a29e2a-42b0-72c9-8401-1a43f484fcaf": {
+    "id": "01a29e2a-42b0-72c9-8401-1a43f484fcaf",
+    "equipmentCode": "STTPSWPM001",
+    "name": "Petrol Pressure Washer Generator",
+    "description": "7HP engine fitted with brass pump head",
+    "colour": "#F97316",
+    "assetType": { "code": "WPM", "name": "Pressure washer" },
+    "owner": {
+      "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+      "name": "TANK SUDDA",
+      "code": "TANK_SUDDA"
+    },
+    "status": "AVAILABLE",
+    "holder": null,
+    "usingBusiness": null,
+    "site": {
+      "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+      "name": "Central Storage",
+      "code": "CENTRAL",
+      "type": "HUB"
+    },
+    "location": {
+      "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+      "name": "Bay A2",
+      "path": "R1/S06/A2"
+    },
+    "homeLocation": {
+      "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+      "name": "Bay A2",
+      "path": "R1/S06/A2"
+    },
+    "dueBackAt": null,
+    "overdue": false,
+    "kitId": null,
+    "serialNumber": "SN-WPM-0001",
+    "tags": [
+      {
+        "id": "01a29e2a-42b2-76b9-a85d-96accec3ef3b",
+        "uid": "04A00000000002",
+        "kind": "NFC",
+        "active": true
+      }
+    ],
+    "availableActions": ["CHECK_OUT", "LEND", "MOVE_LOCATION", "FAULT_REPORTED", "RETIRED"]
+  },
+  "/v1/assets/01a29e2a-42b0-72c9-8401-1a43f484fcaf/history?limit=100": [
+    {
+      "id": "01a29e2a-42b4-77dc-8f19-6ea110396562",
+      "type": "MOVE_LOCATION",
+      "occurredAt": "2026-09-23T14:31:38.968Z",
+      "recordedAt": "2026-12-22T14:31:39.444Z",
+      "source": "IMPORT",
+      "fromPerson": null,
+      "toPerson": null,
+      "fromSite": null,
+      "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+      "fromLocation": null,
+      "toLocation": {
+        "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+        "name": "Bay A2",
+        "path": "R1/S06/A2"
+      },
+      "forBusiness": null,
+      "reader": null,
+      "dueBackAt": null,
+      "note": "Initial registration"
+    }
+  ],
+  "/v1/events?limit=50": {
+    "events": [
+      {
+        "id": "01a29e2a-42aa-718d-a869-a1f1f27a7380",
+        "type": "CHECK_OUT",
+        "occurredAt": "2026-12-22T09:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.434Z",
+        "source": "NFC_READER",
+        "fromPerson": null,
+        "toPerson": { "id": "01a29e2a-426d-742f-9b11-07d42f14deb8", "name": "Nimal Ranasinghe" },
+        "fromSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "toSite": {
+          "id": "01a29e2a-41fb-75d8-b815-e8c873383eef",
+          "name": "Mobile Van #1 (Colombo South)"
+        },
+        "fromLocation": {
+          "id": "01a29e2a-420a-7089-bfc3-586b3509c02c",
+          "name": "Bay A1",
+          "path": "R1/S06/A1"
+        },
+        "toLocation": null,
+        "forBusiness": {
+          "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+          "name": "TANK SUDDA",
+          "code": "TANK_SUDDA"
+        },
+        "reader": null,
+        "dueBackAt": "2026-12-23T09:31:38.968Z",
+        "note": null,
+        "asset": {
+          "id": "01a29e2a-429a-7292-828d-9b676a5f48c0",
+          "equipmentCode": "STTPSHRE001",
+          "name": "High-Pressure Hose Reel (20m Heavy Duty)"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-42cf-716f-98bc-6ed357909538",
+        "type": "CHECK_OUT",
+        "occurredAt": "2026-12-21T08:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.472Z",
+        "source": "NFC_READER",
+        "fromPerson": null,
+        "toPerson": { "id": "01a29e2a-4274-732c-b4e9-97cfee295d32", "name": "Sanjeewa Rathnayake" },
+        "fromSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "toSite": {
+          "id": "01a29e2a-41fd-7419-9ede-07e1e626de05",
+          "name": "Mobile Van #2 (Kandy Route)"
+        },
+        "fromLocation": {
+          "id": "01a29e2a-4211-7308-9bc6-7ab62f219d4b",
+          "name": "Bay A4",
+          "path": "R1/S06/A4"
+        },
+        "toLocation": null,
+        "forBusiness": {
+          "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+          "name": "TANK SUDDA",
+          "code": "TANK_SUDDA"
+        },
+        "reader": null,
+        "dueBackAt": "2026-12-22T08:31:38.968Z",
+        "note": null,
+        "asset": {
+          "id": "01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0",
+          "equipmentCode": "STTPSINL001",
+          "name": "Mobile Van Inspection Lamp Kit"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-42f1-710b-9374-65d89119e9bf",
+        "type": "LEND",
+        "occurredAt": "2026-12-20T10:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.505Z",
+        "source": "NFC_READER",
+        "fromPerson": null,
+        "toPerson": { "id": "01a29e2a-4268-71ac-a6c6-1c0024c539b8", "name": "Amal Wijesinghe" },
+        "fromSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "toSite": { "id": "01a29e2a-41f8-7209-a683-28e371bc5321", "name": "Katubedda Outlet" },
+        "fromLocation": {
+          "id": "01a29e2a-421a-7259-a584-4b223ca2dbae",
+          "name": "Bay B3",
+          "path": "R1/S05/B3"
+        },
+        "toLocation": null,
+        "forBusiness": {
+          "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+          "name": "STOPWASH",
+          "code": "STOPWASH"
+        },
+        "reader": null,
+        "dueBackAt": "2026-12-27T10:31:38.968Z",
+        "note": null,
+        "asset": {
+          "id": "01a29e2a-42e9-749f-baf2-e3fcf32acfa7",
+          "equipmentCode": "STTPSNPO001",
+          "name": "Micro Cordless Nano Polisher"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-4341-734e-ba67-3faf4f6b8e1f",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.585Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4243-775e-b5f6-f7a403f8042b",
+          "name": "Bay F3",
+          "path": "R1/S01/F3"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-4340-7412-8ef4-d2e50077fafa",
+          "sku": "PPE-103",
+          "name": "Full-Face Respirator Mask Kit"
+        },
+        "qty": 4
+      },
+      {
+        "id": "01a29e2a-433c-77ae-8539-4936001e3b4e",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.580Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4240-724c-934a-04468c773334",
+          "name": "Bay F2",
+          "path": "R1/S01/F2"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-433a-7288-9c84-0fc5f4e3aaf9",
+          "sku": "PPE-102",
+          "name": "Waterproof Rubber Safety Boots"
+        },
+        "qty": 14
+      },
+      {
+        "id": "01a29e2a-4337-77de-b8dd-0859f4f4543e",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.575Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-423e-72a7-9e09-6bb1e870e81e",
+          "name": "Bay F1",
+          "path": "R1/S01/F1"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-4336-72bf-8ba7-9a2865764b11",
+          "sku": "PPE-101",
+          "name": "Nitrile Heavy Chemical Gloves"
+        },
+        "qty": 45
+      },
+      {
+        "id": "01a29e2a-4332-72b6-9923-756b23abb866",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.570Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-423a-731a-87de-ee4becd25678",
+          "name": "Bay E3",
+          "path": "R1/S02/E3"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-4331-70bb-a908-da0fb8be5d09",
+          "sku": "LIQ-203",
+          "name": "Heavy-Duty Engine Degreaser"
+        },
+        "qty": 22
+      },
+      {
+        "id": "01a29e2a-432d-7693-96cd-00b686559ae6",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.565Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4238-7263-b75a-6f0eac707751",
+          "name": "Bay E2",
+          "path": "R1/S02/E2"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-432b-7344-be02-d8d961607b9e",
+          "sku": "LIQ-202",
+          "name": "Tank Disinfectant & Anti-Bacterial Liquid"
+        },
+        "qty": 5
+      },
+      {
+        "id": "01a29e2a-4328-745b-b893-e437bb23c2c3",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.560Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4235-737f-a011-35b2e92d991c",
+          "name": "Bay E1",
+          "path": "R1/S02/E1"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-4326-74ff-b13b-1b7299204af1",
+          "sku": "LIQ-201",
+          "name": "High-Foam pH Neutral Shampoo (20L Drum)"
+        },
+        "qty": 18
+      },
+      {
+        "id": "01a29e2a-4323-77cf-bb49-edae9003563b",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.555Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4230-77e1-8ebb-def6595c87c0",
+          "name": "Bay D4",
+          "path": "R1/S03/D4"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-4322-71db-92a2-593117e3c02e",
+          "sku": "LIQ-304",
+          "name": "Ceramic Coating Compound"
+        },
+        "qty": 6
+      },
+      {
+        "id": "01a29e2a-431d-76e2-acc8-b5a30a66f944",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.549Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-422e-778f-8cbc-e8ab1540e7d2",
+          "name": "Bay D3",
+          "path": "R1/S03/D3"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-431b-7579-96c9-c4ba2d44c66b",
+          "sku": "LIQ-303",
+          "name": "Interior Protectant Dressing"
+        },
+        "qty": 16
+      },
+      {
+        "id": "01a29e2a-4317-71bb-8c23-877a44086ff4",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.543Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-422c-74e3-b90f-2bbac0a29a79",
+          "name": "Bay D2",
+          "path": "R1/S03/D2"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-4316-718f-9501-44e06a5e0f0b",
+          "sku": "LIQ-302",
+          "name": "Hydrophobic Spray Wax Liquid"
+        },
+        "qty": 8
+      },
+      {
+        "id": "01a29e2a-4310-772f-b27b-443fa71d71c3",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.536Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4229-7393-b27e-bb98b487a93e",
+          "name": "Bay D1",
+          "path": "R1/S03/D1"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-430e-7796-8e2f-402eb7cad589",
+          "sku": "LIQ-301",
+          "name": "High-Gloss Tyre Polish Gel (5L)"
+        },
+        "qty": 12
+      },
+      {
+        "id": "01a29e2a-430a-7379-b999-02c95ce494d6",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.530Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4223-73ee-a70b-16df86f44047",
+          "name": "Bay C3",
+          "path": "R1/S04/C3"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-4308-729a-a910-350b67732bcb",
+          "sku": "TS-403",
+          "name": "Rotary 360 Tank Cleaning Nozzle"
+        },
+        "qty": 2
+      },
+      {
+        "id": "01a29e2a-4303-74ee-8492-241da63c01da",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.523Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4220-770d-80f1-69f749b9e591",
+          "name": "Bay C2",
+          "path": "R1/S04/C2"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-4301-73bd-9a2b-407e37853841",
+          "sku": "SW-402",
+          "name": "Ultra-Soft Microfiber Wash Mitts"
+        },
+        "qty": 24
+      },
+      {
+        "id": "01a29e2a-42fb-7473-91f7-eb7e3993fdbf",
+        "type": "STOCK_RECEIVE",
+        "occurredAt": "2026-12-08T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.515Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-421e-7056-9429-11e2673e95e5",
+          "name": "Bay C1",
+          "path": "R1/S04/C1"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Opening stock",
+        "asset": null,
+        "stockItem": {
+          "id": "01a29e2a-42f7-75ac-9e1c-ef6779f4e857",
+          "sku": "SW-401",
+          "name": "Brass Foam Cannon Attachment (1L)"
+        },
+        "qty": 8
+      },
+      {
+        "id": "01a29e2a-42ed-718a-b387-6cdc0aa8abed",
+        "type": "MOVE_LOCATION",
+        "occurredAt": "2026-09-23T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.501Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-421a-7259-a584-4b223ca2dbae",
+          "name": "Bay B3",
+          "path": "R1/S05/B3"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Initial registration",
+        "asset": {
+          "id": "01a29e2a-42e9-749f-baf2-e3fcf32acfa7",
+          "equipmentCode": "STTPSNPO001",
+          "name": "Micro Cordless Nano Polisher"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-42e3-7355-83f8-cfc8043ee5a3",
+        "type": "MOVE_LOCATION",
+        "occurredAt": "2026-09-23T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.491Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4217-7509-ac91-616fbae5cbf7",
+          "name": "Bay B2",
+          "path": "R1/S05/B2"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Initial registration",
+        "asset": {
+          "id": "01a29e2a-42df-723e-84d7-4612ea16470d",
+          "equipmentCode": "STTPSRPM001",
+          "name": "Rotary Heavy Polish Machine 1200W"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-42d8-7639-8b71-3dfafd17d424",
+        "type": "MOVE_LOCATION",
+        "occurredAt": "2026-09-23T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.480Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4215-7603-aa29-b37d05696732",
+          "name": "Bay B1",
+          "path": "R1/S05/B1"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Initial registration",
+        "asset": {
+          "id": "01a29e2a-42d4-729a-a0fd-6b014e172e81",
+          "equipmentCode": "STTPSBUF001",
+          "name": "Dual-Action Buffer Polisher 15mm"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-42cb-730f-97d3-5cf976cafea2",
+        "type": "MOVE_LOCATION",
+        "occurredAt": "2026-09-23T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.467Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-4211-7308-9bc6-7ab62f219d4b",
+          "name": "Bay A4",
+          "path": "R1/S06/A4"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Initial registration",
+        "asset": {
+          "id": "01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0",
+          "equipmentCode": "STTPSINL001",
+          "name": "Mobile Van Inspection Lamp Kit"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-42c0-7462-b589-c69aa059dfee",
+        "type": "MOVE_LOCATION",
+        "occurredAt": "2026-09-23T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.456Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-420e-71d2-99c1-564adefa2804",
+          "name": "Bay A3",
+          "path": "R1/S06/A3"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Initial registration",
+        "asset": {
+          "id": "01a29e2a-42bc-70ad-8eba-a4909ad596b2",
+          "equipmentCode": "STTPSSEP001",
+          "name": "Submersible Sludge Extraction Pump"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-42b4-77dc-8f19-6ea110396562",
+        "type": "MOVE_LOCATION",
+        "occurredAt": "2026-09-23T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.444Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-420c-75d9-9521-4eb8ccff4c48",
+          "name": "Bay A2",
+          "path": "R1/S06/A2"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Initial registration",
+        "asset": {
+          "id": "01a29e2a-42b0-72c9-8401-1a43f484fcaf",
+          "equipmentCode": "STTPSWPM001",
+          "name": "Petrol Pressure Washer Generator"
+        },
+        "stockItem": null,
+        "qty": null
+      },
+      {
+        "id": "01a29e2a-42a2-727e-b062-f839f61a5e82",
+        "type": "MOVE_LOCATION",
+        "occurredAt": "2026-09-23T14:31:38.968Z",
+        "recordedAt": "2026-12-22T14:31:39.426Z",
+        "source": "IMPORT",
+        "fromPerson": null,
+        "toPerson": null,
+        "fromSite": null,
+        "toSite": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+        "fromLocation": null,
+        "toLocation": {
+          "id": "01a29e2a-420a-7089-bfc3-586b3509c02c",
+          "name": "Bay A1",
+          "path": "R1/S06/A1"
+        },
+        "forBusiness": null,
+        "reader": null,
+        "dueBackAt": null,
+        "note": "Initial registration",
+        "asset": {
+          "id": "01a29e2a-429a-7292-828d-9b676a5f48c0",
+          "equipmentCode": "STTPSHRE001",
+          "name": "High-Pressure Hose Reel (20m Heavy Duty)"
+        },
+        "stockItem": null,
+        "qty": null
+      }
+    ],
+    "nextBefore": null
+  },
+  "/v1/kits": [
+    {
+      "id": "01a29e2a-4295-721c-a296-30a96b252f3c",
+      "name": "Katubedda Outlet crate",
+      "colour": "#34B585",
+      "state": "READY",
+      "lead": { "id": "01a29e2a-4268-71ac-a6c6-1c0024c539b8", "name": "Amal Wijesinghe" },
+      "forBusiness": {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "name": "STOPWASH",
+        "code": "STOPWASH"
+      },
+      "outAt": null,
+      "dueBackAt": null,
+      "overdue": false,
+      "lines": []
+    },
+    {
+      "id": "01a29e2a-4297-76ab-b9cb-165954cbeeb0",
+      "name": "Tank Sudda Van 1 crate",
+      "colour": "#F59E0B",
+      "state": "READY",
+      "lead": { "id": "01a29e2a-426d-742f-9b11-07d42f14deb8", "name": "Nimal Ranasinghe" },
+      "forBusiness": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "name": "TANK SUDDA",
+        "code": "TANK_SUDDA"
+      },
+      "outAt": null,
+      "dueBackAt": null,
+      "overdue": false,
+      "lines": []
+    }
+  ],
+  "/v1/stock-items": [
+    {
+      "id": "01a29e2a-4326-74ff-b13b-1b7299204af1",
+      "sku": "LIQ-201",
+      "name": "High-Foam pH Neutral Shampoo (20L Drum)",
+      "description": "Concentrated car wash soap",
+      "unit": "Litres",
+      "owner": {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "code": "STOPWASH",
+        "name": "STOPWASH"
+      },
+      "reorderLevel": 15,
+      "maxQty": 50,
+      "colour": "#FB7185",
+      "total": 18,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-4235-737f-a011-35b2e92d991c",
+            "name": "Bay E1",
+            "path": "R1/S02/E1"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 18
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-432b-7344-be02-d8d961607b9e",
+      "sku": "LIQ-202",
+      "name": "Tank Disinfectant & Anti-Bacterial Liquid",
+      "description": "Food-grade sanitiser for overhead tanks",
+      "unit": "Litres",
+      "owner": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "code": "TANK_SUDDA",
+        "name": "TANK SUDDA"
+      },
+      "reorderLevel": 10,
+      "maxQty": 35,
+      "colour": "#B45309",
+      "total": 5,
+      "status": "LOW",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-4238-7263-b75a-6f0eac707751",
+            "name": "Bay E2",
+            "path": "R1/S02/E2"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-4331-70bb-a908-da0fb8be5d09",
+      "sku": "LIQ-203",
+      "name": "Heavy-Duty Engine Degreaser",
+      "description": "Solvent cleaner for grease and road grime",
+      "unit": "Litres",
+      "owner": null,
+      "reorderLevel": 10,
+      "maxQty": 40,
+      "colour": "#EF4444",
+      "total": 22,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-423a-731a-87de-ee4becd25678",
+            "name": "Bay E3",
+            "path": "R1/S02/E3"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 22
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-430e-7796-8e2f-402eb7cad589",
+      "sku": "LIQ-301",
+      "name": "High-Gloss Tyre Polish Gel (5L)",
+      "description": "Silicone tyre shine formula for outlet detailing",
+      "unit": "Litres",
+      "owner": {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "code": "STOPWASH",
+        "name": "STOPWASH"
+      },
+      "reorderLevel": 10,
+      "maxQty": 40,
+      "colour": "#D946EF",
+      "total": 12,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-4229-7393-b27e-bb98b487a93e",
+            "name": "Bay D1",
+            "path": "R1/S03/D1"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 12
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-4316-718f-9501-44e06a5e0f0b",
+      "sku": "LIQ-302",
+      "name": "Hydrophobic Spray Wax Liquid",
+      "description": "Quick wax protectant for clear coat finish",
+      "unit": "Litres",
+      "owner": {
+        "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+        "code": "POLISH_STATION",
+        "name": "POLISH STATION"
+      },
+      "reorderLevel": 10,
+      "maxQty": 30,
+      "colour": "#EC4899",
+      "total": 8,
+      "status": "LOW",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-422c-74e3-b90f-2bbac0a29a79",
+            "name": "Bay D2",
+            "path": "R1/S03/D2"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-431b-7579-96c9-c4ba2d44c66b",
+      "sku": "LIQ-303",
+      "name": "Interior Protectant Dressing",
+      "description": "UV defence dressing for car interiors",
+      "unit": "Litres",
+      "owner": {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "code": "STOPWASH",
+        "name": "STOPWASH"
+      },
+      "reorderLevel": 5,
+      "maxQty": 25,
+      "colour": "#0EA5E9",
+      "total": 16,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-422e-778f-8cbc-e8ab1540e7d2",
+            "name": "Bay D3",
+            "path": "R1/S03/D3"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 16
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-4322-71db-92a2-593117e3c02e",
+      "sku": "LIQ-304",
+      "name": "Ceramic Coating Compound",
+      "description": "Paint protection sealant for detailing bays",
+      "unit": "Bottles",
+      "owner": {
+        "id": "01a29e2a-41f1-7143-874d-5f96650f56e2",
+        "code": "POLISH_STATION",
+        "name": "POLISH STATION"
+      },
+      "reorderLevel": 3,
+      "maxQty": 15,
+      "colour": "#A3E635",
+      "total": 6,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-4230-77e1-8ebb-def6595c87c0",
+            "name": "Bay D4",
+            "path": "R1/S03/D4"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 6
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-4336-72bf-8ba7-9a2865764b11",
+      "sku": "PPE-101",
+      "name": "Nitrile Heavy Chemical Gloves",
+      "description": "Chemical-proof gloves for tank technicians",
+      "unit": "Pairs",
+      "owner": null,
+      "reorderLevel": 20,
+      "maxQty": 100,
+      "colour": "#F97316",
+      "total": 45,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-423e-72a7-9e09-6bb1e870e81e",
+            "name": "Bay F1",
+            "path": "R1/S01/F1"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 45
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-433a-7288-9c84-0fc5f4e3aaf9",
+      "sku": "PPE-102",
+      "name": "Waterproof Rubber Safety Boots",
+      "description": "Steel-toe rubber boots for mobile staff",
+      "unit": "Pairs",
+      "owner": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "code": "TANK_SUDDA",
+        "name": "TANK SUDDA"
+      },
+      "reorderLevel": 5,
+      "maxQty": 30,
+      "colour": "#FACC15",
+      "total": 14,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-4240-724c-934a-04468c773334",
+            "name": "Bay F2",
+            "path": "R1/S01/F2"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 14
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-4340-7412-8ef4-d2e50077fafa",
+      "sku": "PPE-103",
+      "name": "Full-Face Respirator Mask Kit",
+      "description": "Vapour protection for enclosed tank cleaning",
+      "unit": "Pcs",
+      "owner": null,
+      "reorderLevel": 5,
+      "maxQty": 12,
+      "colour": "#84CC16",
+      "total": 4,
+      "status": "LOW",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-4243-775e-b5f6-f7a403f8042b",
+            "name": "Bay F3",
+            "path": "R1/S01/F3"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-42f7-75ac-9e1c-ef6779f4e857",
+      "sku": "SW-401",
+      "name": "Brass Foam Cannon Attachment (1L)",
+      "description": "Snow foam lance for high pressure sprayers",
+      "unit": "Pcs",
+      "owner": {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "code": "STOPWASH",
+        "name": "STOPWASH"
+      },
+      "reorderLevel": 3,
+      "maxQty": 15,
+      "colour": "#3B82F6",
+      "total": 8,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-421e-7056-9429-11e2673e95e5",
+            "name": "Bay C1",
+            "path": "R1/S04/C1"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-4301-73bd-9a2b-407e37853841",
+      "sku": "SW-402",
+      "name": "Ultra-Soft Microfiber Wash Mitts",
+      "description": "Scratch-free chenille wash gloves",
+      "unit": "Pcs",
+      "owner": {
+        "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e",
+        "code": "STOPWASH",
+        "name": "STOPWASH"
+      },
+      "reorderLevel": 10,
+      "maxQty": 50,
+      "colour": "#6366F1",
+      "total": 24,
+      "status": "OK",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-4220-770d-80f1-69f749b9e591",
+            "name": "Bay C2",
+            "path": "R1/S04/C2"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 24
+        }
+      ]
+    },
+    {
+      "id": "01a29e2a-4308-729a-a910-350b67732bcb",
+      "sku": "TS-403",
+      "name": "Rotary 360 Tank Cleaning Nozzle",
+      "description": "Self-rotating stainless nozzle for internal tank wash",
+      "unit": "Pcs",
+      "owner": {
+        "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9",
+        "code": "TANK_SUDDA",
+        "name": "TANK SUDDA"
+      },
+      "reorderLevel": 3,
+      "maxQty": 10,
+      "colour": "#8B5CF6",
+      "total": 2,
+      "status": "LOW",
+      "levels": [
+        {
+          "location": {
+            "id": "01a29e2a-4223-73ee-a70b-16df86f44047",
+            "name": "Bay C3",
+            "path": "R1/S04/C3"
+          },
+          "site": { "id": "01a29e2a-41f4-74e9-9076-04152c03deb5", "name": "Central Storage" },
+          "qty": 2
+        }
+      ]
+    }
+  ],
+  "/v1/alerts?status=active": [
+    {
+      "id": "01a29f35-eccb-751c-918a-e823e5b1b06e",
+      "type": "OVERDUE_RETURN",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "STTPSINL001 Mobile Van Inspection Lamp Kit is overdue",
+      "detail": "Sanjeewa Rathnayake should have returned it 11 h ago.",
+      "asset": {
+        "id": "01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0",
+        "equipmentCode": "STTPSINL001",
+        "name": "Mobile Van Inspection Lamp Kit"
+      },
+      "stockItem": null,
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.102Z",
+      "updatedAt": "2026-12-22T19:32:00.129Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ed04-748e-a23f-3f221512d2b8",
+      "type": "READER_OFFLINE",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "Central rack reader is offline",
+      "detail": "It has never connected.",
+      "asset": null,
+      "stockItem": null,
+      "reader": { "id": "01a29e2a-4247-743c-a2f0-d03297293a67", "name": "Central rack reader" },
+      "createdAt": "2026-12-22T19:24:01.156Z",
+      "updatedAt": "2026-12-22T19:24:01.156Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ecff-7153-922f-7462585b06e7",
+      "type": "LOW_STOCK",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "TS-403 Rotary 360 Tank Cleaning Nozzle is low",
+      "detail": "2 Pcs left; reorder at 3.",
+      "asset": null,
+      "stockItem": {
+        "id": "01a29e2a-4308-729a-a910-350b67732bcb",
+        "sku": "TS-403",
+        "name": "Rotary 360 Tank Cleaning Nozzle"
+      },
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.151Z",
+      "updatedAt": "2026-12-22T19:24:01.151Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ecfa-7709-8a30-b25ef5c30cb9",
+      "type": "LOW_STOCK",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "PPE-103 Full-Face Respirator Mask Kit is low",
+      "detail": "4 Pcs left; reorder at 5.",
+      "asset": null,
+      "stockItem": {
+        "id": "01a29e2a-4340-7412-8ef4-d2e50077fafa",
+        "sku": "PPE-103",
+        "name": "Full-Face Respirator Mask Kit"
+      },
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.146Z",
+      "updatedAt": "2026-12-22T19:24:01.146Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ecf5-75a6-84bf-d83c6b3dc5ad",
+      "type": "LOW_STOCK",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "LIQ-302 Hydrophobic Spray Wax Liquid is low",
+      "detail": "8 Litres left; reorder at 10.",
+      "asset": null,
+      "stockItem": {
+        "id": "01a29e2a-4316-718f-9501-44e06a5e0f0b",
+        "sku": "LIQ-302",
+        "name": "Hydrophobic Spray Wax Liquid"
+      },
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.141Z",
+      "updatedAt": "2026-12-22T19:24:01.141Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ece9-7278-8b81-afd59c1b2242",
+      "type": "LOW_STOCK",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "LIQ-202 Tank Disinfectant & Anti-Bacterial Liquid is low",
+      "detail": "5 Litres left; reorder at 10.",
+      "asset": null,
+      "stockItem": {
+        "id": "01a29e2a-432b-7344-be02-d8d961607b9e",
+        "sku": "LIQ-202",
+        "name": "Tank Disinfectant & Anti-Bacterial Liquid"
+      },
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.132Z",
+      "updatedAt": "2026-12-22T19:24:01.132Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ece3-764f-92fe-326ecc9ff7a0",
+      "type": "MAINTENANCE_OVERDUE",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "STTPSSEP001 Submersible Sludge Extraction Pump: Sludge extraction pump service overdue",
+      "detail": "Due 2026-12-12.",
+      "asset": {
+        "id": "01a29e2a-42bc-70ad-8eba-a4909ad596b2",
+        "equipmentCode": "STTPSSEP001",
+        "name": "Submersible Sludge Extraction Pump"
+      },
+      "stockItem": null,
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.123Z",
+      "updatedAt": "2026-12-22T19:24:01.123Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ecdb-70eb-bd62-8565fbb84b24",
+      "type": "MAINTENANCE_DUE",
+      "severity": "INFO",
+      "status": "OPEN",
+      "title": "STTPSWPM001 Petrol Pressure Washer Generator: Pressure washer service due soon",
+      "detail": "Due 2026-12-26.",
+      "asset": {
+        "id": "01a29e2a-42b0-72c9-8401-1a43f484fcaf",
+        "equipmentCode": "STTPSWPM001",
+        "name": "Petrol Pressure Washer Generator"
+      },
+      "stockItem": null,
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.115Z",
+      "updatedAt": "2026-12-22T19:24:01.115Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    }
+  ],
+  "/v1/alerts?status=OPEN": [
+    {
+      "id": "01a29f35-eccb-751c-918a-e823e5b1b06e",
+      "type": "OVERDUE_RETURN",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "STTPSINL001 Mobile Van Inspection Lamp Kit is overdue",
+      "detail": "Sanjeewa Rathnayake should have returned it 11 h ago.",
+      "asset": {
+        "id": "01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0",
+        "equipmentCode": "STTPSINL001",
+        "name": "Mobile Van Inspection Lamp Kit"
+      },
+      "stockItem": null,
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.102Z",
+      "updatedAt": "2026-12-22T19:32:00.129Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ed04-748e-a23f-3f221512d2b8",
+      "type": "READER_OFFLINE",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "Central rack reader is offline",
+      "detail": "It has never connected.",
+      "asset": null,
+      "stockItem": null,
+      "reader": { "id": "01a29e2a-4247-743c-a2f0-d03297293a67", "name": "Central rack reader" },
+      "createdAt": "2026-12-22T19:24:01.156Z",
+      "updatedAt": "2026-12-22T19:24:01.156Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ecff-7153-922f-7462585b06e7",
+      "type": "LOW_STOCK",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "TS-403 Rotary 360 Tank Cleaning Nozzle is low",
+      "detail": "2 Pcs left; reorder at 3.",
+      "asset": null,
+      "stockItem": {
+        "id": "01a29e2a-4308-729a-a910-350b67732bcb",
+        "sku": "TS-403",
+        "name": "Rotary 360 Tank Cleaning Nozzle"
+      },
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.151Z",
+      "updatedAt": "2026-12-22T19:24:01.151Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ecfa-7709-8a30-b25ef5c30cb9",
+      "type": "LOW_STOCK",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "PPE-103 Full-Face Respirator Mask Kit is low",
+      "detail": "4 Pcs left; reorder at 5.",
+      "asset": null,
+      "stockItem": {
+        "id": "01a29e2a-4340-7412-8ef4-d2e50077fafa",
+        "sku": "PPE-103",
+        "name": "Full-Face Respirator Mask Kit"
+      },
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.146Z",
+      "updatedAt": "2026-12-22T19:24:01.146Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ecf5-75a6-84bf-d83c6b3dc5ad",
+      "type": "LOW_STOCK",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "LIQ-302 Hydrophobic Spray Wax Liquid is low",
+      "detail": "8 Litres left; reorder at 10.",
+      "asset": null,
+      "stockItem": {
+        "id": "01a29e2a-4316-718f-9501-44e06a5e0f0b",
+        "sku": "LIQ-302",
+        "name": "Hydrophobic Spray Wax Liquid"
+      },
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.141Z",
+      "updatedAt": "2026-12-22T19:24:01.141Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ece9-7278-8b81-afd59c1b2242",
+      "type": "LOW_STOCK",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "LIQ-202 Tank Disinfectant & Anti-Bacterial Liquid is low",
+      "detail": "5 Litres left; reorder at 10.",
+      "asset": null,
+      "stockItem": {
+        "id": "01a29e2a-432b-7344-be02-d8d961607b9e",
+        "sku": "LIQ-202",
+        "name": "Tank Disinfectant & Anti-Bacterial Liquid"
+      },
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.132Z",
+      "updatedAt": "2026-12-22T19:24:01.132Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ece3-764f-92fe-326ecc9ff7a0",
+      "type": "MAINTENANCE_OVERDUE",
+      "severity": "WARNING",
+      "status": "OPEN",
+      "title": "STTPSSEP001 Submersible Sludge Extraction Pump: Sludge extraction pump service overdue",
+      "detail": "Due 2026-12-12.",
+      "asset": {
+        "id": "01a29e2a-42bc-70ad-8eba-a4909ad596b2",
+        "equipmentCode": "STTPSSEP001",
+        "name": "Submersible Sludge Extraction Pump"
+      },
+      "stockItem": null,
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.123Z",
+      "updatedAt": "2026-12-22T19:24:01.123Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "01a29f35-ecdb-70eb-bd62-8565fbb84b24",
+      "type": "MAINTENANCE_DUE",
+      "severity": "INFO",
+      "status": "OPEN",
+      "title": "STTPSWPM001 Petrol Pressure Washer Generator: Pressure washer service due soon",
+      "detail": "Due 2026-12-26.",
+      "asset": {
+        "id": "01a29e2a-42b0-72c9-8401-1a43f484fcaf",
+        "equipmentCode": "STTPSWPM001",
+        "name": "Petrol Pressure Washer Generator"
+      },
+      "stockItem": null,
+      "reader": null,
+      "createdAt": "2026-12-22T19:24:01.115Z",
+      "updatedAt": "2026-12-22T19:24:01.115Z",
+      "acknowledgedAt": null,
+      "resolvedAt": null
+    }
+  ],
+  "/v1/alerts?status=ACKNOWLEDGED": [],
+  "/v1/alerts?status=RESOLVED": [],
+  "/v1/maintenance/due": [
+    {
+      "asset": {
+        "id": "01a29e2a-42bc-70ad-8eba-a4909ad596b2",
+        "equipmentCode": "STTPSSEP001",
+        "name": "Submersible Sludge Extraction Pump"
+      },
+      "plan": {
+        "id": "01a29e2a-4287-74bc-8576-414249372717",
+        "name": "Sludge extraction pump service",
+        "intervalDays": 60
+      },
+      "lastDoneAt": "2026-10-13T14:31:38.968Z",
+      "nextDueAt": "2026-12-12T14:31:38.968Z",
+      "state": "OVERDUE"
+    },
+    {
+      "asset": {
+        "id": "01a29e2a-42b0-72c9-8401-1a43f484fcaf",
+        "equipmentCode": "STTPSWPM001",
+        "name": "Petrol Pressure Washer Generator"
+      },
+      "plan": {
+        "id": "01a29e2a-4283-7198-a271-50530c31766e",
+        "name": "Pressure washer service",
+        "intervalDays": 30
+      },
+      "lastDoneAt": "2026-11-26T14:31:38.968Z",
+      "nextDueAt": "2026-12-26T14:31:38.968Z",
+      "state": "DUE"
+    },
+    {
+      "asset": {
+        "id": "01a29e2a-42df-723e-84d7-4612ea16470d",
+        "equipmentCode": "STTPSRPM001",
+        "name": "Rotary Heavy Polish Machine 1200W"
+      },
+      "plan": {
+        "id": "01a29e2a-4290-740d-8183-aa9a059136d6",
+        "name": "Rotary polisher service",
+        "intervalDays": 90
+      },
+      "lastDoneAt": "2026-11-07T14:31:38.968Z",
+      "nextDueAt": "2027-02-05T14:31:38.968Z",
+      "state": "OK"
+    },
+    {
+      "asset": {
+        "id": "01a29e2a-429a-7292-828d-9b676a5f48c0",
+        "equipmentCode": "STTPSHRE001",
+        "name": "High-Pressure Hose Reel (20m Heavy Duty)"
+      },
+      "plan": {
+        "id": "01a29e2a-4280-77fc-a864-1e25ec12e6be",
+        "name": "Hose reel service",
+        "intervalDays": 90
+      },
+      "lastDoneAt": "2026-11-12T14:31:38.968Z",
+      "nextDueAt": "2027-02-10T14:31:38.968Z",
+      "state": "OK"
+    },
+    {
+      "asset": {
+        "id": "01a29e2a-42d4-729a-a0fd-6b014e172e81",
+        "equipmentCode": "STTPSBUF001",
+        "name": "Dual-Action Buffer Polisher 15mm"
+      },
+      "plan": {
+        "id": "01a29e2a-428c-76e8-89cb-34fcf87d3005",
+        "name": "Buffer polisher service",
+        "intervalDays": 90
+      },
+      "lastDoneAt": "2026-12-02T14:31:38.968Z",
+      "nextDueAt": "2027-03-02T14:31:38.968Z",
+      "state": "OK"
+    },
+    {
+      "asset": {
+        "id": "01a29e2a-42e9-749f-baf2-e3fcf32acfa7",
+        "equipmentCode": "STTPSNPO001",
+        "name": "Micro Cordless Nano Polisher"
+      },
+      "plan": {
+        "id": "01a29e2a-4293-769a-bdfa-1aa05f4ad48a",
+        "name": "Nano polisher service",
+        "intervalDays": 120
+      },
+      "lastDoneAt": "2026-12-07T14:31:38.968Z",
+      "nextDueAt": "2027-04-06T14:31:38.968Z",
+      "state": "OK"
+    },
+    {
+      "asset": {
+        "id": "01a29e2a-42c6-74df-b1d7-c7fbe0f1cfe0",
+        "equipmentCode": "STTPSINL001",
+        "name": "Mobile Van Inspection Lamp Kit"
+      },
+      "plan": {
+        "id": "01a29e2a-4289-71cf-aeb0-a299ad95fe16",
+        "name": "Inspection lamp service",
+        "intervalDays": 180
+      },
+      "lastDoneAt": "2026-11-22T14:31:38.968Z",
+      "nextDueAt": "2027-05-21T14:31:38.968Z",
+      "state": "OK"
+    }
+  ],
+  "/v1/admin/users": [
+    {
+      "id": "01a29e2a-4377-768d-8cf7-221abb8f5179",
+      "email": "detail@sttps.example",
+      "role": "STAFF",
+      "active": true,
+      "person": { "id": "01a29e2a-4271-7362-acf9-687c611c75c8", "name": "Tharindu Gamage" },
+      "lastLoginAt": null,
+      "createdAt": "2026-12-22T14:31:39.639Z",
+      "totpEnabled": false
+    },
+    {
+      "id": "01a29e2a-436c-755e-80c0-e066b7dd860f",
+      "email": "owner@sttps.example",
+      "role": "OWNER",
+      "active": true,
+      "person": null,
+      "lastLoginAt": "2026-12-22T19:36:02.618Z",
+      "createdAt": "2026-12-22T14:31:39.628Z",
+      "totpEnabled": false
+    },
+    {
+      "id": "01a29e2a-4371-7169-a005-6d5af284c96d",
+      "email": "store@sttps.example",
+      "role": "MANAGER",
+      "active": true,
+      "person": { "id": "01a29e2a-425e-709d-9b2f-d8a50551dcfb", "name": "Ishara Mendis" },
+      "lastLoginAt": null,
+      "createdAt": "2026-12-22T14:31:39.633Z",
+      "totpEnabled": false
+    },
+    {
+      "id": "01a29e2a-4374-704f-b3e8-4c1e5a887717",
+      "email": "van1@sttps.example",
+      "role": "LEAD",
+      "active": true,
+      "person": { "id": "01a29e2a-426d-742f-9b11-07d42f14deb8", "name": "Nimal Ranasinghe" },
+      "lastLoginAt": null,
+      "createdAt": "2026-12-22T14:31:39.636Z",
+      "totpEnabled": false
+    }
+  ],
+  "/v1/admin/people": [
+    {
+      "id": "01a29e2a-4268-71ac-a6c6-1c0024c539b8",
+      "name": "Amal Wijesinghe",
+      "jobTitle": "Outlet Specialist",
+      "homeBusiness": { "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e", "name": "STOPWASH" },
+      "active": true,
+      "cards": [
+        { "id": "01a29e2a-426a-775e-903e-36796f530209", "uid": "04C00000000002", "active": true }
+      ],
+      "hasLogin": false
+    },
+    {
+      "id": "01a29e2a-425e-709d-9b2f-d8a50551dcfb",
+      "name": "Ishara Mendis",
+      "jobTitle": "Storekeeper",
+      "homeBusiness": null,
+      "active": true,
+      "cards": [
+        { "id": "01a29e2a-4262-7738-9a7d-68c2c98575a0", "uid": "04C00000000001", "active": true }
+      ],
+      "hasLogin": true
+    },
+    {
+      "id": "01a29e2a-4278-724f-858b-f60fab4df892",
+      "name": "Lahiru Dissanayake",
+      "jobTitle": "Polish Station Specialist",
+      "homeBusiness": { "id": "01a29e2a-41f1-7143-874d-5f96650f56e2", "name": "POLISH STATION" },
+      "active": true,
+      "cards": [
+        { "id": "01a29e2a-427a-767a-a1bc-2357462cf219", "uid": "04C00000000006", "active": true }
+      ],
+      "hasLogin": false
+    },
+    {
+      "id": "01a29e2a-426d-742f-9b11-07d42f14deb8",
+      "name": "Nimal Ranasinghe",
+      "jobTitle": "Van 1 Lead",
+      "homeBusiness": { "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9", "name": "TANK SUDDA" },
+      "active": true,
+      "cards": [
+        { "id": "01a29e2a-426e-7220-bd5f-7915e16ca48b", "uid": "04C00000000003", "active": true }
+      ],
+      "hasLogin": true
+    },
+    {
+      "id": "01a29e2a-4274-732c-b4e9-97cfee295d32",
+      "name": "Sanjeewa Rathnayake",
+      "jobTitle": "Van 2 Technician",
+      "homeBusiness": { "id": "01a29e2a-41ef-7690-97e9-bc1edd7395b9", "name": "TANK SUDDA" },
+      "active": true,
+      "cards": [
+        { "id": "01a29e2a-4276-742a-a34c-448ac6d6e620", "uid": "04C00000000005", "active": true }
+      ],
+      "hasLogin": false
+    },
+    {
+      "id": "01a29e2a-4271-7362-acf9-687c611c75c8",
+      "name": "Tharindu Gamage",
+      "jobTitle": "Detailing Technician",
+      "homeBusiness": { "id": "01a29e2a-41eb-72f1-8e71-dbd9b1409e5e", "name": "STOPWASH" },
+      "active": true,
+      "cards": [
+        { "id": "01a29e2a-4272-740c-92eb-e7239f5c785f", "uid": "04C00000000004", "active": true }
+      ],
+      "hasLogin": true
+    }
+  ],
+  "/v1/admin/readers": [
+    {
+      "id": "01a29e2a-4247-743c-a2f0-d03297293a67",
+      "name": "Central rack reader",
+      "site": {
+        "id": "01a29e2a-41f4-74e9-9076-04152c03deb5",
+        "name": "Central Storage",
+        "type": "HUB"
+      },
+      "location": { "id": "01a29e2a-4203-73dc-9d17-198e578660ea", "path": "R1" },
+      "active": true,
+      "hasKey": true,
+      "lastSeenAt": null
+    }
+  ]
+}
