@@ -13,6 +13,7 @@ const NAV = [
   { to: '/alerts', label: 'Alerts' },
   { to: '/audit', label: 'Audit log' },
   { to: '/tap', label: 'Tap' },
+  { to: '/data', label: 'Import/export' },
 ];
 
 export interface LayoutContext {
