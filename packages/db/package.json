@@ -1,0 +1,33 @@
+{
+  "name": "@fyp/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@fyp/config": "workspace:*",
+    "@fyp/shared": "workspace:*",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:reset": "prisma migrate reset --force",
+    "seed": "prisma db seed",
+    "studio": "prisma studio",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}
