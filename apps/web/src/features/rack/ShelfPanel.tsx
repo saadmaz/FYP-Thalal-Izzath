@@ -1,5 +1,8 @@
 import type { AssetSummary, RackShelf, RackStockLine } from '@fyp/shared';
+import { useState } from 'react';
 import { Link } from 'react-router';
+import { startDrag } from '../../lib/dnd';
+import { StockMovementDialog } from '../stock/StockMovementDialog';
 import { Badge, Card, Empty } from '../../components/ui';
 import { STATUS_LABEL, STATUS_TONE, STOCK_LABEL, STOCK_TONE, relativeTime } from '../../lib/format';
 import { shelfNumber } from './shelfTone';
@@ -7,7 +10,7 @@ import { shelfNumber } from './shelfTone';
 export function ShelfPanel({ shelf }: { shelf: RackShelf }) {
   const items = shelf.bays.flatMap((bay) => [
     ...bay.assets.map((asset) => ({ kind: 'asset' as const, bay: bay.code, asset })),
-    ...bay.stock.map((line) => ({ kind: 'stock' as const, bay: bay.code, line })),
+    ...bay.stock.map((line) => ({ kind: 'stock' as const, bay: bay.code, bayId: bay.id, line })),
   ]);
   return (
     <Card className="overflow-hidden">
@@ -41,7 +44,12 @@ export function ShelfPanel({ shelf }: { shelf: RackShelf }) {
             item.kind === 'asset' ? (
               <AssetBayCard key={item.asset.id} bay={item.bay} asset={item.asset} />
             ) : (
-              <StockBayCard key={`${item.bay}-${item.line.id}`} bay={item.bay} line={item.line} />
+              <StockBayCard
+                key={`${item.bay}-${item.line.id}`}
+                bay={item.bay}
+                bayId={item.bayId}
+                line={item.line}
+              />
             ),
           )}
         </div>
@@ -66,6 +74,9 @@ function AssetBayCard({ bay, asset }: { bay: string; asset: AssetSummary }) {
   return (
     <Link
       to={`/assets/${asset.id}`}
+      draggable={asset.status === 'AVAILABLE' && !asset.kitId}
+      onDragStart={(e) => startDrag(e, { kind: 'asset', id: asset.id, name: asset.name })}
+      title={asset.status === 'AVAILABLE' ? 'Drag onto a crate to pack it' : undefined}
       className={`block rounded-xl border p-4 transition hover:shadow-md ${
         out
           ? 'border-dashed border-slate-300 bg-slate-50'
@@ -123,38 +134,63 @@ function AssetBayCard({ bay, asset }: { bay: string; asset: AssetSummary }) {
   );
 }
 
-function StockBayCard({ bay, line }: { bay: string; line: RackStockLine }) {
+function StockBayCard({ bay, bayId, line }: { bay: string; bayId: string; line: RackStockLine }) {
+  const [open, setOpen] = useState(false);
   const pct = line.maxQty ? Math.min(100, Math.round((line.qty / line.maxQty) * 100)) : null;
   const bar = { OK: 'bg-mint', LOW: 'bg-amber-400', OUT: 'bg-rose-500' }[line.status];
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="flex gap-3">
-        <BayCode code={bay} />
-        <div className="min-w-0 space-y-1.5">
-          <p className="line-clamp-2 text-sm font-bold text-charcoal">{line.name}</p>
-          <p className="font-mono text-[11px] text-slate-400">{line.sku}</p>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone={STOCK_TONE[line.status]}>{STOCK_LABEL[line.status]}</Badge>
-            <span className="text-[10px] font-semibold uppercase text-slate-400">
-              {line.owner?.name ?? 'Shared'}
+    <>
+      <button
+        type="button"
+        draggable={line.qty > 0}
+        onDragStart={(e) =>
+          startDrag(e, {
+            kind: 'stock',
+            id: line.id,
+            name: line.name,
+            unit: line.unit,
+            available: line.qty,
+          })
+        }
+        onClick={() => setOpen(true)}
+        title="Click to issue, receive or count. Drag onto a crate to pack it."
+        className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:shadow-md"
+      >
+        <div className="flex gap-3">
+          <BayCode code={bay} />
+          <div className="min-w-0 space-y-1.5">
+            <p className="line-clamp-2 text-sm font-bold text-charcoal">{line.name}</p>
+            <p className="font-mono text-[11px] text-slate-400">{line.sku}</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge tone={STOCK_TONE[line.status]}>{STOCK_LABEL[line.status]}</Badge>
+              <span className="text-[10px] font-semibold uppercase text-slate-400">
+                {line.owner?.name ?? 'Shared'}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 space-y-1">
+          <div className="flex justify-between text-xs">
+            <span className="font-semibold text-slate-600">
+              {line.qty}
+              {line.maxQty ? ` / ${line.maxQty}` : ''} {line.unit}
             </span>
+            <span className="text-slate-400">reorder at {line.reorderLevel}</span>
           </div>
+          {pct !== null && (
+            <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div className={`h-full ${bar}`} style={{ width: `${pct}%` }} />
+            </div>
+          )}
         </div>
-      </div>
-      <div className="mt-3 space-y-1">
-        <div className="flex justify-between text-xs">
-          <span className="font-semibold text-slate-600">
-            {line.qty}
-            {line.maxQty ? ` / ${line.maxQty}` : ''} {line.unit}
-          </span>
-          <span className="text-slate-400">reorder at {line.reorderLevel}</span>
-        </div>
-        {pct !== null && (
-          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-            <div className={`h-full ${bar}`} style={{ width: `${pct}%` }} />
-          </div>
-        )}
-      </div>
-    </div>
+      </button>
+      {open && (
+        <StockMovementDialog
+          item={line}
+          locations={[{ id: bayId, label: `Bay ${bay}`, qty: line.qty }]}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
   );
 }

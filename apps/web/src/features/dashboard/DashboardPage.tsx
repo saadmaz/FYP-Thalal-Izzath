@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRack, useReference, useSummary } from '../../api/queries';
 import { Card, ErrorNote, Loading, SectionTitle } from '../../components/ui';
 import { RackVisualizer } from '../rack/RackVisualizer';
+import { CratesColumn } from '../kits/CratesColumn';
 import { ShelfPanel } from '../rack/ShelfPanel';
 import { ActivityFeed } from './ActivityFeed';
 import { KpiCards } from './KpiCards';
@@ -52,7 +53,7 @@ export function DashboardPage() {
           }
         />
         {rack.error && <ErrorNote error={rack.error} />}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_14rem_1fr]">
           <div className="space-y-6">
             <Card className="p-5">
               <div className="mb-4 flex justify-between text-xs font-bold uppercase tracking-wide text-slate-400">
@@ -66,6 +67,9 @@ export function DashboardPage() {
               )}
             </Card>
             <ActivityFeed />
+          </div>
+          <div>
+            <CratesColumn />
           </div>
           {selected && <ShelfPanel shelf={selected} />}
         </div>

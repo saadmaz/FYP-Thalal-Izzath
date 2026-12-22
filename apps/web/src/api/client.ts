@@ -40,6 +40,10 @@ export function apiPost<T>(
   });
 }
 
+export function apiDelete<T>(schema: z.ZodType<T>, path: string): Promise<T> {
+  return request(schema, path, { method: 'DELETE' });
+}
+
 /** Builds a query string from defined, non-empty values. */
 export function qs(params: Record<string, string | number | boolean | undefined | null>): string {
   const search = new URLSearchParams();

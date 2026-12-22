@@ -9,12 +9,12 @@ import {
   CustodyEventView,
   HistoryQuery,
   type AssetCommand,
-  type Destination,
 } from '@fyp/shared';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { HttpError, notFound } from '../../plugins/errors';
+import { notFound } from '../../plugins/errors';
 import { executeAssetCommand } from '../custody/custody.service';
+import { References } from '../references';
 import {
   assetDetailInclude,
   assetSummaryInclude,
@@ -206,71 +206,17 @@ async function buildCommand(
     case 'RETURN_LEND':
     case 'MOVE_LOCATION':
     case 'REPAIRED':
-      return { action: body.action, to: await refs.destination(body.to, asset) };
+      return {
+        action: body.action,
+        to: await refs.destination(body.to, asset.homeLocation?.id ?? null),
+      };
     case 'SENT_FOR_REPAIR':
       return {
         action: 'SENT_FOR_REPAIR',
-        to: body.to ? await refs.destination(body.to, asset) : null,
+        to: body.to ? await refs.destination(body.to, asset.homeLocation?.id ?? null) : null,
       };
     case 'FAULT_REPORTED':
     case 'RETIRED':
       return { action: body.action };
-  }
-}
-
-/** Checks that ids in a request belong to the organisation. */
-class References {
-  constructor(
-    private readonly db: Db,
-    private readonly orgId: string,
-  ) {}
-
-  async person(id: string) {
-    const person = await this.db.person.findFirst({
-      where: { id, orgId: this.orgId, active: true },
-    });
-    if (!person)
-      throw new HttpError(422, 'UNKNOWN_PERSON', 'That person does not exist or is inactive.');
-    return person;
-  }
-
-  async business(id: string) {
-    const found = await this.db.business.count({ where: { id, orgId: this.orgId } });
-    if (!found) throw new HttpError(422, 'UNKNOWN_BUSINESS', 'That business does not exist.');
-    return id;
-  }
-
-  async site(id: string) {
-    const found = await this.db.site.count({ where: { id, orgId: this.orgId } });
-    if (!found) throw new HttpError(422, 'UNKNOWN_SITE', 'That site does not exist.');
-    return id;
-  }
-
-  /** An explicit destination, or else the asset's home bay. */
-  async destination(to: Destination | undefined, asset: LoadedAsset): Promise<Destination> {
-    if (to) {
-      await this.site(to.siteId);
-      if (to.locationId) {
-        const found = await this.db.storageLocation.count({
-          where: { id: to.locationId, siteId: to.siteId },
-        });
-        if (!found) {
-          throw new HttpError(422, 'UNKNOWN_LOCATION', 'That location is not at the given site.');
-        }
-      }
-      return to;
-    }
-    if (!asset.homeLocation) {
-      throw new HttpError(
-        422,
-        'DESTINATION_REQUIRED',
-        'This asset has no home bay; say where it goes.',
-      );
-    }
-    const home = await this.db.storageLocation.findUniqueOrThrow({
-      where: { id: asset.homeLocation.id },
-      select: { id: true, siteId: true },
-    });
-    return { siteId: home.siteId, locationId: home.id };
   }
 }

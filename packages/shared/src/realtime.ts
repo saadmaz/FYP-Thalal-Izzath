@@ -20,6 +20,12 @@ export const RealtimeMessage = z.discriminatedUnion('type', [
     at: z.iso.datetime(),
   }),
   z.object({
+    type: z.literal('kit.changed'),
+    orgId: z.string(),
+    kitId: z.string(),
+    at: z.iso.datetime(),
+  }),
+  z.object({
     type: z.literal('alert.changed'),
     orgId: z.string(),
     alertId: z.string(),

@@ -4,6 +4,7 @@ import { AssetsPage } from './features/assets/AssetsPage';
 import { AuditLogPage } from './features/audit/AuditLogPage';
 import { WhoHasWhatPage } from './features/custody/WhoHasWhatPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { StockPage } from './features/stock/StockPage';
 import { Layout } from './layout/Layout';
 
 export const router = createBrowserRouter([
@@ -15,6 +16,7 @@ export const router = createBrowserRouter([
       { path: 'who-has-what', element: <WhoHasWhatPage /> },
       { path: 'assets', element: <AssetsPage /> },
       { path: 'assets/:id', element: <AssetDetailPage /> },
+      { path: 'stock', element: <StockPage /> },
       { path: 'audit', element: <AuditLogPage /> },
     ],
   },

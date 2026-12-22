@@ -11,6 +11,10 @@ export type TapDecision =
   | { kind: 'REJECT'; reason: string };
 
 export function decideTap(asset: AssetSnapshot, personId: string): TapDecision {
+  if (asset.kitId) {
+    // Single taps can't split a kit; the whole kit is returned from the dashboard.
+    return { kind: 'REJECT', reason: 'This asset is out in a kit. Return it with the kit.' };
+  }
   switch (asset.status) {
     case 'AVAILABLE':
       return { kind: 'CHECK_OUT' };

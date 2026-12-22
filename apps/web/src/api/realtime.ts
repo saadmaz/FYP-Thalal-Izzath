@@ -5,7 +5,7 @@ import { keys } from './queries';
 
 export type StreamStatus = 'connecting' | 'open' | 'reconnecting';
 
-const EVENT_TYPES = ['asset.changed', 'stock.changed', 'alert.changed'] as const;
+const EVENT_TYPES = ['asset.changed', 'stock.changed', 'kit.changed', 'alert.changed'] as const;
 
 /** Subscribes to GET /v1/realtime. EventSource reconnects by itself after a drop. */
 export function useRealtime(handlers: {

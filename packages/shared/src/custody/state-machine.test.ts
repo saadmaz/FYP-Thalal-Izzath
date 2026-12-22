@@ -302,3 +302,67 @@ describe('decideTap', () => {
     expect(decideTap({ ...inStore, status }, 'alice').kind).toBe('REJECT');
   });
 });
+
+describe('kits', () => {
+  const kitOut: AssetCommand = {
+    action: 'KIT_OUT',
+    kitId: 'kit-1',
+    toPersonId: 'lead',
+    forBusinessId: OTHER_BIZ,
+    dueBackAt: DUE,
+    toSiteId: 'site-van1',
+  };
+
+  it('sends an available asset out with the kit lead and records the kit', () => {
+    const { next, event } = expectOk(inStore, kitOut);
+    expect(next).toMatchObject({
+      status: 'IN_USE',
+      holderPersonId: 'lead',
+      usingBusinessId: OTHER_BIZ,
+      kitId: 'kit-1',
+      siteId: 'site-van1',
+      locationId: null,
+    });
+    expect(event).toMatchObject({
+      type: 'KIT_OUT',
+      toPersonId: 'lead',
+      fromLocationId: HUB.locationId,
+    });
+  });
+
+  it('blocks single-asset actions while out in a kit, except reporting a fault', () => {
+    const out = expectOk(inStore, kitOut).next;
+    expectRejected(out, { action: 'CHECK_IN', to: HUB }, 'IN_KIT');
+    expectRejected(out, { action: 'TRANSFER', toPersonId: 'bob' }, 'IN_KIT');
+    expect(expectOk(out, { action: 'FAULT_REPORTED' }).next).toMatchObject({
+      status: 'FAULTY',
+      kitId: 'kit-1',
+    });
+    expect(availableActions(out)).toEqual(['FAULT_REPORTED']);
+  });
+
+  it('returns with the same kit only, keeping a fault', () => {
+    const out = expectOk(inStore, kitOut).next;
+    expectRejected(out, { action: 'KIT_IN', kitId: 'kit-2', to: HUB }, 'NOT_IN_THIS_KIT');
+    expect(expectOk(out, { action: 'KIT_IN', kitId: 'kit-1', to: HUB }).next).toEqual(inStore);
+    const faulty = expectOk(out, { action: 'FAULT_REPORTED' }).next;
+    expect(expectOk(faulty, { action: 'KIT_IN', kitId: 'kit-1', to: HUB }).next).toMatchObject({
+      status: 'FAULTY',
+      kitId: null,
+      holderPersonId: null,
+    });
+  });
+
+  it('cannot send an asset that is already out', () => {
+    expectRejected(inUse(), kitOut, 'INVALID_TRANSITION');
+  });
+
+  it('rejects a tap on an asset that is out in a kit', () => {
+    const out = expectOk(inStore, kitOut).next;
+    expect(decideTap(out, 'lead')).toMatchObject({ kind: 'REJECT' });
+  });
+
+  it('never offers kit actions for a single asset', () => {
+    expect(availableActions(inStore)).not.toContain('KIT_OUT');
+  });
+});

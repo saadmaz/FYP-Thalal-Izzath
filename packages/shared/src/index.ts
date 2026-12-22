@@ -8,3 +8,4 @@ export * from './realtime';
 export * from './scans';
 export * from './stock';
 export * from './dashboard';
+export * from './kits';

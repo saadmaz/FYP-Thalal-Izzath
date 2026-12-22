@@ -27,7 +27,12 @@ export type AssetAction =
   | 'FAULT_REPORTED'
   | 'SENT_FOR_REPAIR'
   | 'REPAIRED'
-  | 'RETIRED';
+  | 'RETIRED'
+  | 'KIT_OUT'
+  | 'KIT_IN';
+
+/** Actions taken on one asset by itself. KIT_OUT and KIT_IN only happen as part of a whole kit. */
+export type SingleAssetAction = Exclude<AssetAction, 'KIT_OUT' | 'KIT_IN'>;
 
 export interface Destination {
   siteId: string;
@@ -61,7 +66,16 @@ export type AssetCommand =
   | { action: 'FAULT_REPORTED' }
   | { action: 'SENT_FOR_REPAIR'; to?: Destination | null }
   | { action: 'REPAIRED'; to: Destination }
-  | { action: 'RETIRED' };
+  | { action: 'RETIRED' }
+  | {
+      action: 'KIT_OUT';
+      kitId: string;
+      toPersonId: string;
+      forBusinessId: string;
+      dueBackAt: Date;
+      toSiteId?: string | null;
+    }
+  | { action: 'KIT_IN'; kitId: string; to: Destination };
 
 /** The custody fields of the event to append, alongside the next state. */
 export interface EventFields {
@@ -83,7 +97,8 @@ export type RejectionCode =
   | 'NOT_A_LOAN'
   | 'STILL_HELD'
   | 'NOT_HELD'
-  | 'IN_KIT';
+  | 'IN_KIT'
+  | 'NOT_IN_THIS_KIT';
 
 export type TransitionResult =
   | { ok: true; next: AssetSnapshot; event: EventFields }
@@ -107,6 +122,9 @@ export const ALLOWED_FROM: Readonly<Record<AssetAction, readonly AssetStatus[]>>
   SENT_FOR_REPAIR: ['FAULTY'],
   REPAIRED: ['FAULTY', 'IN_REPAIR'],
   RETIRED: ['AVAILABLE', 'FAULTY', 'IN_REPAIR'],
+  KIT_OUT: ['AVAILABLE'],
+  // A fault reported while out keeps the asset in the kit, so a faulty one comes back with it.
+  KIT_IN: ['IN_USE', 'FAULTY'],
 };
 
 export function applyCommand(current: AssetSnapshot, command: AssetCommand): TransitionResult {
@@ -117,8 +135,8 @@ export function applyCommand(current: AssetSnapshot, command: AssetCommand): Tra
       `Cannot ${describe(action)} an asset that is ${current.status.toLowerCase().replace('_', ' ')}.`,
     );
   }
-  if (current.kitId && action !== 'FAULT_REPORTED') {
-    return reject('IN_KIT', 'This asset is in a kit. Move it with the kit, or remove it first.');
+  if (current.kitId && action !== 'FAULT_REPORTED' && action !== 'KIT_IN') {
+    return reject('IN_KIT', 'This asset is out in a kit. Return it with the kit.');
   }
 
   const base: EventFields = {
@@ -242,6 +260,37 @@ export function applyCommand(current: AssetSnapshot, command: AssetCommand): Tra
         return reject('STILL_HELD', 'Check the asset in before retiring it.');
       }
       return ok({ ...current, status: 'RETIRED' }, { ...base });
+
+    case 'KIT_OUT': {
+      const siteId = command.toSiteId ?? current.siteId;
+      return ok(
+        {
+          ...current,
+          status: 'IN_USE',
+          holderPersonId: command.toPersonId,
+          usingBusinessId: command.forBusinessId,
+          siteId,
+          locationId: null,
+          kitId: command.kitId,
+          dueBackAt: command.dueBackAt,
+        },
+        {
+          ...base,
+          toPersonId: command.toPersonId,
+          toSiteId: siteId,
+          forBusinessId: command.forBusinessId,
+          dueBackAt: command.dueBackAt,
+        },
+      );
+    }
+
+    case 'KIT_IN': {
+      if (current.kitId !== command.kitId) {
+        return reject('NOT_IN_THIS_KIT', 'This asset did not go out with this kit.');
+      }
+      const back = returnToStore(current, base, command.to);
+      return back.ok ? ok({ ...back.next, kitId: null }, back.event) : back;
+    }
   }
 }
 
@@ -279,6 +328,8 @@ const DESCRIPTIONS: Record<AssetAction, string> = {
   SENT_FOR_REPAIR: 'send for repair',
   REPAIRED: 'mark repaired',
   RETIRED: 'retire',
+  KIT_OUT: 'send out in a kit',
+  KIT_IN: 'return in a kit',
 };
 
 function describe(action: AssetAction): string {
@@ -286,23 +337,26 @@ function describe(action: AssetAction): string {
 }
 
 /** Actions a UI may offer for an asset in this state (before checking role permissions). */
-export function availableActions(current: AssetSnapshot): AssetAction[] {
-  return (Object.keys(ALLOWED_FROM) as AssetAction[]).filter((action) => {
-    if (!ALLOWED_FROM[action].includes(current.status)) return false;
-    if (current.kitId && action !== 'FAULT_REPORTED') return false;
-    const held = current.holderPersonId !== null;
-    switch (action) {
-      case 'RETURN_LEND':
-        return current.usingBusinessId !== current.ownerBusinessId;
-      case 'CHECK_IN':
-        return held;
-      case 'MOVE_LOCATION':
-      case 'SENT_FOR_REPAIR':
-      case 'REPAIRED':
-      case 'RETIRED':
-        return !held;
-      default:
-        return true;
-    }
-  });
+export function availableActions(current: AssetSnapshot): SingleAssetAction[] {
+  return (Object.keys(ALLOWED_FROM) as AssetAction[]).filter(
+    (action): action is SingleAssetAction => {
+      if (action === 'KIT_OUT' || action === 'KIT_IN') return false;
+      if (!ALLOWED_FROM[action].includes(current.status)) return false;
+      if (current.kitId && action !== 'FAULT_REPORTED') return false;
+      const held = current.holderPersonId !== null;
+      switch (action) {
+        case 'RETURN_LEND':
+          return current.usingBusinessId !== current.ownerBusinessId;
+        case 'CHECK_IN':
+          return held;
+        case 'MOVE_LOCATION':
+        case 'SENT_FOR_REPAIR':
+        case 'REPAIRED':
+        case 'RETIRED':
+          return !held;
+        default:
+          return true;
+      }
+    },
+  );
 }

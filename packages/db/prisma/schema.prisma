@@ -408,14 +408,17 @@ model StockLevel {
 
 /// A named group of items checked out together (a "crate" in the prototype).
 model Kit {
-  id            String   @id @default(uuid(7)) @db.Uuid
-  orgId         String   @db.Uuid
+  id            String    @id @default(uuid(7)) @db.Uuid
+  orgId         String    @db.Uuid
   name          String
   colour        String?
-  leadPersonId  String?  @db.Uuid
-  forBusinessId String?  @db.Uuid
-  state         KitState @default(READY)
-  createdAt     DateTime @default(now())
+  leadPersonId  String?   @db.Uuid
+  forBusinessId String?   @db.Uuid
+  state         KitState  @default(READY)
+  /// Set while the kit is OUT (projection of its last KIT_OUT; the events stay the record).
+  outAt         DateTime?
+  dueBackAt     DateTime?
+  createdAt     DateTime  @default(now())
 
   org         Organisation   @relation(fields: [orgId], references: [id], onDelete: Cascade)
   leadPerson  Person?        @relation(fields: [leadPersonId], references: [id], onDelete: SetNull)
