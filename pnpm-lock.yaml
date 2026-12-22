@@ -225,6 +225,28 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
 
+  apps/worker:
+    dependencies:
+      node-cron:
+        specifier: ^4.6.0
+        version: 4.6.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@fyp/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(postcss@8.5.35)(tsx@4.23.16)(typescript@6.0.3)
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+
   packages/config: {}
 
   packages/shared:
@@ -1445,6 +1467,10 @@ packages:
 
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
+
+  node-cron@4.6.0:
+    resolution: {integrity: sha512-Si/bzYiKRHOB8/a99T2+SDGN582ONDMSTlJr5oCkT6GtnqPjZ2s10eoQRYkW9ZHwjVxONL+W8Fb+qR0AHMQsdg==}
+    engines: {node: '>=20'}
 
   node-releases@2.0.70:
     resolution: {integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==}
@@ -2903,6 +2929,8 @@ snapshots:
     optional: true
 
   natural-compare@1.4.0: {}
+
+  node-cron@4.6.0: {}
 
   node-releases@2.0.70: {}
 
