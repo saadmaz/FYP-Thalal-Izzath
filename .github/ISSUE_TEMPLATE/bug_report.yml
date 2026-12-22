@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Equipment Tracker doesn't work as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Web dashboard
+        - API
+        - Worker / alerts
+        - NFC reader agent
+        - Data model / seed
+        - Import / export
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Tap card NFC-EMP-8821 on the reader at Central Storage
+        2. Tap asset tag NFC-TS-602
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser, Node version, reader hardware (if relevant), commit SHA.
+  - type: markdown
+    attributes:
+      value: Don't paste real staff names, card UIDs or business data. Use seed data or anonymise.
