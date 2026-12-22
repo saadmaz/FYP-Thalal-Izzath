@@ -60,7 +60,7 @@ flowchart LR
 | Cross-venture lending    | Lend from one brand to another with a due-back date, fully logged                                              |
 | Maintenance              | Service plans by interval, fault reports, repair workflow                                                      |
 | Alerts                   | Overdue returns, maintenance due/overdue, low stock, open faults, offline readers                              |
-| Live dashboard           | KPIs, rack visualiser, who-has-what, per-item history timeline, audit log                                      |
+| Live dashboard           | KPIs, rack visualiser, who-has-what, per-item history timeline, audit log with CSV/XLSX download               |
 | Import / export          | CSV / XLSX onboarding with dry-run preview                                                                     |
 
 Progress against each phase is tracked in the [roadmap](#roadmap).
