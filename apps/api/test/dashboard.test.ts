@@ -61,6 +61,7 @@ describe.skipIf(!TEST_DATABASE_URL)('dashboard, rack, reference and audit', () =
 
   it('lists reference data', async () => {
     const ref = await get<ReferenceData>('/v1/reference');
+    expect(ref.org.slug).toBe('sttps');
     expect(ref.businesses).toHaveLength(3);
     expect(ref.sites.length).toBeGreaterThanOrEqual(5);
     expect(ref.people).toHaveLength(6);

@@ -84,6 +84,7 @@ export type RackView = z.infer<typeof RackView>;
 
 /** GET /v1/reference — lists for filters and dialogs. */
 export const ReferenceData = z.object({
+  org: z.object({ id: z.string(), slug: z.string(), name: z.string() }),
   businesses: z.array(
     z.object({ id: z.string(), code: z.string(), name: z.string(), colour: z.string().nullable() }),
   ),

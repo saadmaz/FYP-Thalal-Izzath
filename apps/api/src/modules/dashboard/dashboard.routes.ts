@@ -195,7 +195,11 @@ export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async () => {
       const orgId = await app.resolveOrgId();
-      const [businesses, sites, people] = await Promise.all([
+      const [org, businesses, sites, people] = await Promise.all([
+        app.db.organisation.findUniqueOrThrow({
+          where: { id: orgId },
+          select: { id: true, slug: true, name: true },
+        }),
         app.db.business.findMany({
           where: { orgId },
           select: { id: true, code: true, name: true, colour: true },
@@ -213,6 +217,7 @@ export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
         }),
       ]);
       return {
+        org,
         businesses,
         sites,
         people: people.map(({ displayName, ...p }) => ({ ...p, name: displayName })),
