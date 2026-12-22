@@ -20,7 +20,7 @@ export interface UserContext {
 /** Who may call a route: a signed-in user (default), a reader key, or anyone. */
 export type RouteAuth = 'user' | 'reader' | 'public';
 
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
+export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 function readCookie(request: FastifyRequest, name: string): string | null {
   for (const part of (request.headers.cookie ?? '').split(';')) {
