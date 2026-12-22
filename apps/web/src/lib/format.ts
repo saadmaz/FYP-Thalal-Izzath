@@ -1,4 +1,4 @@
-import type { AssetStatus, CustodyEventType, StockStatus } from '@fyp/shared';
+import type { AssetStatus, CustodyEventType, Role, StockStatus } from '@fyp/shared';
 
 export const STATUS_LABEL: Record<AssetStatus, string> = {
   AVAILABLE: 'In store',
@@ -66,3 +66,11 @@ export function dateTime(iso: string): string {
     timeStyle: 'short',
   });
 }
+
+export const ROLE_LABEL: Record<Role, string> = {
+  OWNER: 'Owner',
+  MANAGER: 'Store manager',
+  LEAD: 'Team lead',
+  STAFF: 'Staff',
+  MAINTAINER: 'Maintenance',
+};

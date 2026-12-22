@@ -155,6 +155,7 @@ export const UpdateReaderRequest = z.object({
   name: z.string().trim().min(1).max(100).optional(),
   active: z.boolean().optional(),
 });
+export type UpdateReaderRequest = z.infer<typeof UpdateReaderRequest>;
 
 /** The key is shown once, at creation or rotation; only its hash is stored. */
 export const ReaderKeyResponse = z.object({ reader: AdminReader, apiKey: z.string() });
