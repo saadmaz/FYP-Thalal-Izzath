@@ -1,8 +1,16 @@
-import { ApiError, ScanRequest, ScanResponse, TapRequest, TapResponse } from '@fyp/shared';
+import {
+  ApiError,
+  MobileTapRequest,
+  ScanRequest,
+  ScanResponse,
+  TapRequest,
+  TapResponse,
+} from '@fyp/shared';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { authenticateReader } from '../../plugins/reader-auth';
 import { handleScan } from './scans.service';
-import { handleTap } from './taps.service';
+import { currentUser } from '../../plugins/session';
+import { handleMobileTap, handleTap } from './taps.service';
 
 export const tapRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
@@ -39,5 +47,19 @@ export const tapRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (request) =>
       handleScan(app.db, request.reader!, request.body, app.config.DEFAULT_DUE_HOURS),
+  );
+
+  app.post(
+    '/v1/taps/mobile',
+    {
+      schema: {
+        tags: ['custody'],
+        summary: 'Record a tap from a signed-in phone (Web NFC); the user is the card holder',
+        body: MobileTapRequest,
+        response: { 200: TapResponse, 401: ApiError, 409: ApiError, 422: ApiError },
+      },
+    },
+    async (request) =>
+      handleMobileTap(app.db, currentUser(request), request.body, app.config.DEFAULT_DUE_HOURS),
   );
 };

@@ -1,5 +1,11 @@
 import type { Db } from '@fyp/db';
-import { decideTap, type AssetCommand, type TapRequest, type TapResponse } from '@fyp/shared';
+import {
+  decideTap,
+  type AssetCommand,
+  type MobileTapRequest,
+  type TapRequest,
+  type TapResponse,
+} from '@fyp/shared';
 import { HttpError } from '../../plugins/errors';
 import type { ReaderContext } from '../../types';
 import { assetSummaryInclude, toSnapshot } from '../assets/assets.mapper';
@@ -21,6 +27,27 @@ const STATUS_TEXT: Record<string, string> = {
   RETIRED: 'retired',
 };
 
+/** Where a tap happened and who records it: a fixed reader, or a signed-in phone. */
+interface TapContext {
+  orgId: string;
+  siteId: string;
+  locationId: string | null;
+  readerId: string | null;
+  actorUserId: string | null;
+  source: 'NFC_READER' | 'MOBILE_WEB_NFC';
+}
+
+type TaggedAsset = NonNullable<Awaited<ReturnType<typeof findTag>>>['asset'];
+
+function findTag(db: Db, orgId: string, uid: string) {
+  return db.tag.findUnique({
+    where: { orgId_uid: { orgId, uid } },
+    include: { asset: { include: assetSummaryInclude } },
+  });
+}
+
+const assetLabel = (asset: TaggedAsset) => `${asset.equipmentCode} ${asset.name}`;
+
 /** Handles a card-then-tag tap from a reader (HANDOFF.md §7.1). */
 export async function handleTap(
   db: Db,
@@ -28,22 +55,18 @@ export async function handleTap(
   tap: TapRequest,
   defaultDueHours: number,
 ): Promise<TapResponse> {
-  const tappedAt = tap.tappedAt ? new Date(tap.tappedAt) : new Date();
   await db.reader.update({ where: { id: reader.id }, data: { lastSeenAt: new Date() } });
 
-  const tag = await db.tag.findUnique({
-    where: { orgId_uid: { orgId: reader.orgId, uid: tap.tagUid } },
-    include: { asset: { include: assetSummaryInclude } },
-  });
+  const tag = await findTag(db, reader.orgId, tap.tagUid);
   if (!tag || !tag.active) {
     return { outcome: 'UNKNOWN_TAG', message: 'This tag is not registered.', replayed: false };
   }
   const asset = tag.asset;
-  const label = `${asset.equipmentCode} ${asset.name}`;
 
   if (!tap.cardUid) {
     const holder = asset.state?.holderPerson?.displayName;
     const status = STATUS_TEXT[asset.state?.status ?? 'AVAILABLE'];
+    const label = assetLabel(asset);
     return {
       outcome: 'INFO',
       message: holder ? `${label}: ${status}, held by ${holder}.` : `${label}: ${status}.`,
@@ -59,7 +82,76 @@ export async function handleTap(
   if (!card || !card.active || !card.person.active) {
     return { outcome: 'UNKNOWN_CARD', message: 'This card is not registered.', replayed: false };
   }
-  const person = card.person;
+  return applyTap(
+    db,
+    {
+      orgId: reader.orgId,
+      siteId: reader.siteId,
+      locationId: reader.locationId,
+      readerId: reader.id,
+      actorUserId: null,
+      source: 'NFC_READER',
+    },
+    asset,
+    card.person,
+    tap,
+    defaultDueHours,
+  );
+}
+
+/**
+ * A tap from a signed-in phone: the user's own linked person plays the part of the card, at
+ * the site they say they are on. It is decided exactly like a reader tap.
+ */
+export async function handleMobileTap(
+  db: Db,
+  user: { id: string; orgId: string; personId: string | null },
+  tap: MobileTapRequest,
+  defaultDueHours: number,
+): Promise<TapResponse> {
+  if (!user.personId) {
+    throw new HttpError(
+      409,
+      'NO_LINKED_PERSON',
+      'Your login is not linked to a member of staff, so a tap has nobody to record.',
+    );
+  }
+  const [site, person, tag] = await Promise.all([
+    db.site.findFirst({ where: { id: tap.siteId, orgId: user.orgId } }),
+    db.person.findUniqueOrThrow({ where: { id: user.personId } }),
+    findTag(db, user.orgId, tap.tagUid),
+  ]);
+  if (!site) throw new HttpError(422, 'UNKNOWN_SITE', 'That site does not exist.');
+  if (!tag || !tag.active) {
+    return { outcome: 'UNKNOWN_TAG', message: 'This tag is not registered.', replayed: false };
+  }
+  return applyTap(
+    db,
+    {
+      orgId: user.orgId,
+      siteId: site.id,
+      locationId: null,
+      readerId: null,
+      actorUserId: user.id,
+      source: 'MOBILE_WEB_NFC',
+    },
+    tag.asset,
+    person,
+    tap,
+    defaultDueHours,
+  );
+}
+
+async function applyTap(
+  db: Db,
+  ctx: TapContext,
+  asset: TaggedAsset,
+  person: { id: string; displayName: string; homeBusinessId: string | null },
+  tap: { tappedAt?: string; idempotencyKey: string },
+  defaultDueHours: number,
+): Promise<TapResponse> {
+  const tappedAt = tap.tappedAt ? new Date(tap.tappedAt) : new Date();
+  const label = assetLabel(asset);
 
   // A retried tap: report what the first one did, without deciding again.
   const earlier = await db.custodyEvent.findUnique({
@@ -98,7 +190,7 @@ export async function handleTap(
         toPersonId: person.id,
         forBusinessId: person.homeBusinessId ?? asset.ownerBusinessId,
         dueBackAt,
-        toSiteId: reader.siteId,
+        toSiteId: ctx.siteId,
       };
       message = `${label} checked out to ${person.displayName}.`;
       break;
@@ -108,13 +200,13 @@ export async function handleTap(
       const homeSiteMatches =
         asset.homeLocationId !== null &&
         (await db.storageLocation.count({
-          where: { id: asset.homeLocationId, siteId: reader.siteId },
+          where: { id: asset.homeLocationId, siteId: ctx.siteId },
         })) > 0;
       command = {
         action: 'CHECK_IN',
         to: {
-          siteId: reader.siteId,
-          locationId: homeSiteMatches ? asset.homeLocationId : reader.locationId,
+          siteId: ctx.siteId,
+          locationId: homeSiteMatches ? asset.homeLocationId : ctx.locationId,
         },
       };
       message = `${label} checked in by ${person.displayName}.`;
@@ -125,19 +217,21 @@ export async function handleTap(
         action: 'TRANSFER',
         toPersonId: person.id,
         forBusinessId: person.homeBusinessId ?? snapshot.usingBusinessId,
-        toSiteId: reader.siteId,
+        toSiteId: ctx.siteId,
       };
       message = `${label} handed over to ${person.displayName}.`;
       break;
   }
 
   const { event, replayed } = await executeAssetCommand(db, {
-    orgId: reader.orgId,
+    orgId: ctx.orgId,
     assetId: asset.id,
     command,
-    source: 'NFC_READER',
+    source: ctx.source,
     occurredAt: tappedAt,
-    readerId: reader.id,
+    readerId: ctx.readerId,
+    actorUserId: ctx.actorUserId,
+    actorPersonId: person.id,
     idempotencyKey: tap.idempotencyKey,
   });
 
