@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useOutletContext } from 'react-router';
+import { Link, NavLink, Outlet, useOutletContext } from 'react-router';
 import { useCan, useLogout, useMe } from '../api/auth';
 import { useHealth, useReference } from '../api/queries';
 import { ROLE_LABEL } from '../lib/format';
@@ -75,12 +75,16 @@ export function Layout() {
             <LiveIndicator status={status} />
             {me && (
               <span className="flex items-center gap-2 border-l border-slate-200 pl-4">
-                <span className="text-right leading-tight">
+                <Link
+                  to="/account"
+                  title="Your account and two-factor sign-in"
+                  className="rounded-lg px-2 py-1 text-right leading-tight hover:bg-slate-100"
+                >
                   <span className="block font-semibold text-charcoal">
                     {me.person?.name ?? me.email}
                   </span>
                   <span className="block">{ROLE_LABEL[me.role]}</span>
-                </span>
+                </Link>
                 <button
                   type="button"
                   className="rounded-lg px-2 py-1 font-semibold text-slate-500 hover:bg-slate-100"

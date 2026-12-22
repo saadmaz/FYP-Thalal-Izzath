@@ -631,12 +631,18 @@ model User {
   active       Boolean   @default(true)
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
+  /// TOTP secret, AES-256-GCM encrypted (TOTP_ENCRYPTION_KEY). Set but not enabled while enrolling.
+  totpSecret   String?
+  totpEnabled  Boolean   @default(false)
+  /// The last 30-second step a code was accepted for; a code is never accepted twice.
+  totpLastStep Int?
 
   org            Organisation         @relation(fields: [orgId], references: [id], onDelete: Cascade)
   person         Person?              @relation(fields: [personId], references: [id], onDelete: SetNull)
   sessions       Session[]
   events         CustodyEvent[]
   passwordResets PasswordResetToken[]
+  recoveryCodes  RecoveryCode[]
 
   @@index([orgId])
   @@map("users")
@@ -669,4 +675,18 @@ model PasswordResetToken {
 
   @@index([userId])
   @@map("password_reset_tokens")
+}
+
+/// One-time codes for signing in without the authenticator app. Only SHA-256 hashes are stored.
+model RecoveryCode {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, codeHash])
+  @@map("recovery_codes")
 }
