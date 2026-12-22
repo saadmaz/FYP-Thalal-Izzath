@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
+import { hashReaderKey } from '../reader-key';
 import {
   ASSETS,
+  DEV_READER_KEY,
   ASSET_TYPES,
   BUSINESSES,
   KITS,
@@ -135,7 +137,13 @@ async function seedInto(tx: Tx, now: Date): Promise<SeedSummary> {
   };
 
   await tx.reader.create({
-    data: { orgId, siteId: centralId, locationId: rack.id, name: 'Central rack reader' },
+    data: {
+      orgId,
+      siteId: centralId,
+      locationId: rack.id,
+      name: 'Central rack reader',
+      apiKeyHash: hashReaderKey(DEV_READER_KEY),
+    },
   });
 
   const personId = new Map<string, string>();

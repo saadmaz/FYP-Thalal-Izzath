@@ -1,8 +1,13 @@
+import { createPrismaClient } from '@fyp/db';
 import { loadConfig } from './config';
 import { buildServer } from './server';
 
 const config = loadConfig();
-const app = await buildServer(config);
+const db = createPrismaClient(config.DATABASE_URL);
+const app = await buildServer({ config, db });
+app.addHook('onClose', async () => {
+  await db.$disconnect();
+});
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

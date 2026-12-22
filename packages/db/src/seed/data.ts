@@ -1,6 +1,9 @@
 // Reference scenario ported from docs/reference/INVCv1.0.html (INITIAL_SHELVES).
 // People, card UIDs, tag UIDs and supplier contacts are fictional.
 
+/** Dev-only key for the seeded central rack reader (also in .env.example as READER_API_KEY). */
+export const DEV_READER_KEY = 'rdr_dev_central_rack_only_for_local_use';
+
 export const ORG = { slug: 'sttps', name: 'STTPS Group' } as const;
 
 export const BUSINESSES = [
