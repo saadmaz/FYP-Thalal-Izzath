@@ -5,7 +5,10 @@ import { z } from 'zod';
  * colon-separated lower case ("04:a2:3b:1c:5d:80:00"). Every UID is stored as plain upper hex.
  */
 export function normaliseUid(raw: string): string {
-  return raw.trim().replace(/[\s:-]/g, '').toUpperCase();
+  return raw
+    .trim()
+    .replace(/[\s:-]/g, '')
+    .toUpperCase();
 }
 
 /** A card or tag UID: 4, 7 or 10 bytes for ISO 14443, so 8–20 hex digits. */
