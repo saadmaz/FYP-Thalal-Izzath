@@ -68,7 +68,7 @@ function UsersTab() {
   if (users.error) return <ErrorNote error={users.error} />;
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-100 p-4">
+      <div className="flex flex-col gap-3 border-b border-slate-200/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p className="text-sm text-slate-500">
           Changing a role or deactivating a login signs that person out everywhere.
         </p>
@@ -81,94 +81,96 @@ function UsersTab() {
           <ErrorNote error={update.error} />
         </div>
       )}
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Person</th>
-            <th>Last sign-in</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {users.data.map((u) => (
-            <tr key={u.id} className={u.active ? '' : 'text-slate-500'}>
-              <td className="font-semibold">
-                {u.email} {!u.active && <Badge tone="grey">Inactive</Badge>}{' '}
-                {u.totpEnabled && <Badge tone="green">2FA</Badge>}
-              </td>
-              <td>
-                <select
-                  aria-label={`Role for ${u.email}`}
-                  className={inputClass}
-                  value={u.role}
-                  disabled={update.isPending}
-                  onChange={(e) =>
-                    update.mutate({ id: u.id, body: { role: e.target.value as Role } })
-                  }
-                >
-                  {Role.options.map((r) => (
-                    <option key={r} value={r}>
-                      {ROLE_LABEL[r]}
-                    </option>
-                  ))}
-                </select>
-              </td>
-              <td>
-                <select
-                  aria-label={`Person for ${u.email}`}
-                  className={inputClass}
-                  value={u.person?.id ?? ''}
-                  disabled={update.isPending}
-                  onChange={(e) =>
-                    update.mutate({ id: u.id, body: { personId: e.target.value || null } })
-                  }
-                >
-                  <option value="">— none —</option>
-                  {people.data
-                    ?.filter((p) => p.id === u.person?.id || !p.hasLogin)
-                    .map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
+      <div className="overflow-x-auto">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Person</th>
+              <th>Last sign-in</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {users.data.map((u) => (
+              <tr key={u.id} className={u.active ? '' : 'text-slate-500'}>
+                <td className="font-semibold">
+                  {u.email} {!u.active && <Badge tone="grey">Inactive</Badge>}{' '}
+                  {u.totpEnabled && <Badge tone="green">2FA</Badge>}
+                </td>
+                <td>
+                  <select
+                    aria-label={`Role for ${u.email}`}
+                    className={inputClass}
+                    value={u.role}
+                    disabled={update.isPending}
+                    onChange={(e) =>
+                      update.mutate({ id: u.id, body: { role: e.target.value as Role } })
+                    }
+                  >
+                    {Role.options.map((r) => (
+                      <option key={r} value={r}>
+                        {ROLE_LABEL[r]}
                       </option>
                     ))}
-                </select>
-              </td>
-              <td className="text-slate-500">
-                {u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'Never'}
-              </td>
-              <td className="space-x-2 whitespace-nowrap px-4 py-2 text-right">
-                <Button onClick={() => setPasswordFor(u)}>Password</Button>
-                {u.totpEnabled && u.id !== me?.id && (
-                  <Button
-                    disabled={resetTotp.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `Turn off two-factor sign-in for ${u.email}? They will be signed out and can sign in with their password alone until they set it up again.`,
-                        )
-                      )
-                        resetTotp.mutate(u.id);
-                    }}
-                  >
-                    Reset 2FA
-                  </Button>
-                )}
-                {u.id !== me?.id && (
-                  <Button
-                    variant={u.active ? 'danger' : 'secondary'}
+                  </select>
+                </td>
+                <td>
+                  <select
+                    aria-label={`Person for ${u.email}`}
+                    className={inputClass}
+                    value={u.person?.id ?? ''}
                     disabled={update.isPending}
-                    onClick={() => update.mutate({ id: u.id, body: { active: !u.active } })}
+                    onChange={(e) =>
+                      update.mutate({ id: u.id, body: { personId: e.target.value || null } })
+                    }
                   >
-                    {u.active ? 'Deactivate' : 'Reactivate'}
-                  </Button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                    <option value="">— none —</option>
+                    {people.data
+                      ?.filter((p) => p.id === u.person?.id || !p.hasLogin)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                  </select>
+                </td>
+                <td className="text-slate-500">
+                  {u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'Never'}
+                </td>
+                <td className="space-x-2 whitespace-nowrap px-4 py-2 text-right">
+                  <Button onClick={() => setPasswordFor(u)}>Password</Button>
+                  {u.totpEnabled && u.id !== me?.id && (
+                    <Button
+                      disabled={resetTotp.isPending}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Turn off two-factor sign-in for ${u.email}? They will be signed out and can sign in with their password alone until they set it up again.`,
+                          )
+                        )
+                          resetTotp.mutate(u.id);
+                      }}
+                    >
+                      Reset 2FA
+                    </Button>
+                  )}
+                  {u.id !== me?.id && (
+                    <Button
+                      variant={u.active ? 'danger' : 'secondary'}
+                      disabled={update.isPending}
+                      onClick={() => update.mutate({ id: u.id, body: { active: !u.active } })}
+                    >
+                      {u.active ? 'Deactivate' : 'Reactivate'}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {creating && (
         <CreateUserDialog people={people.data ?? []} onClose={() => setCreating(false)} />
       )}
@@ -305,7 +307,7 @@ function PeopleTab() {
   if (people.error) return <ErrorNote error={people.error} />;
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-100 p-4">
+      <div className="flex flex-col gap-3 border-b border-slate-200/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p className="text-sm text-slate-500">
           A card UID identifies the person at a reader. Retire a lost card and it stops working at
           once.
@@ -491,7 +493,7 @@ function ReadersTab() {
   if (readers.error) return <ErrorNote error={readers.error} />;
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-100 p-4">
+      <div className="flex flex-col gap-3 border-b border-slate-200/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p className="text-sm text-slate-500">
           A reader key can post taps and nothing else. It is shown once; issuing a new one stops the
           old one.
@@ -505,47 +507,49 @@ function ReadersTab() {
           <ErrorNote error={rotate.error ?? update.error} />
         </div>
       )}
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Reader</th>
-            <th>Where</th>
-            <th>Last seen</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {readers.data.map((r) => (
-            <tr key={r.id} className={r.active ? '' : 'text-slate-500'}>
-              <td className="font-semibold">
-                {r.name} {!r.active && <Badge tone="grey">Inactive</Badge>}
-                {!r.hasKey && <Badge tone="amber">No key</Badge>}
-              </td>
-              <td>
-                {r.site.name}
-                {r.location && <span className="text-slate-500"> · {r.location.path}</span>}
-              </td>
-              <td className="text-slate-500">
-                {r.lastSeenAt ? relativeTime(r.lastSeenAt) : 'Never'}
-              </td>
-              <td className="space-x-2 whitespace-nowrap px-4 py-2 text-right">
-                <Button
-                  disabled={rotate.isPending}
-                  onClick={() => rotate.mutate(r.id, { onSuccess: setIssued })}
-                >
-                  New key
-                </Button>
-                <Button
-                  disabled={update.isPending}
-                  onClick={() => update.mutate({ id: r.id, body: { active: !r.active } })}
-                >
-                  {r.active ? 'Deactivate' : 'Reactivate'}
-                </Button>
-              </td>
+      <div className="overflow-x-auto">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Reader</th>
+              <th>Where</th>
+              <th>Last seen</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {readers.data.map((r) => (
+              <tr key={r.id} className={r.active ? '' : 'text-slate-500'}>
+                <td className="font-semibold">
+                  {r.name} {!r.active && <Badge tone="grey">Inactive</Badge>}
+                  {!r.hasKey && <Badge tone="amber">No key</Badge>}
+                </td>
+                <td>
+                  {r.site.name}
+                  {r.location && <span className="text-slate-500"> · {r.location.path}</span>}
+                </td>
+                <td className="text-slate-500">
+                  {r.lastSeenAt ? relativeTime(r.lastSeenAt) : 'Never'}
+                </td>
+                <td className="space-x-2 whitespace-nowrap px-4 py-2 text-right">
+                  <Button
+                    disabled={rotate.isPending}
+                    onClick={() => rotate.mutate(r.id, { onSuccess: setIssued })}
+                  >
+                    New key
+                  </Button>
+                  <Button
+                    disabled={update.isPending}
+                    onClick={() => update.mutate({ id: r.id, body: { active: !r.active } })}
+                  >
+                    {r.active ? 'Deactivate' : 'Reactivate'}
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {creating && (
         <CreateReaderDialog
           onClose={() => setCreating(false)}
