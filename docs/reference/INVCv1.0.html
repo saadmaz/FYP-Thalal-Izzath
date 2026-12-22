@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STTPS.CO - Inventory Control System</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F8FAFC',
+            mint: { light: '#F0FDF4', DEFAULT: '#10B981', dark: '#059669' },
+            coral: '#EF4444',
+            charcoal: '#0F172A',
+            slate: { 925: '#0B0F17' }
+          },
+          boxShadow: {
+            'card': '0 1px 2px 0 rgba(0,0,0,0.03), 0 1px 3px 0 rgba(0,0,0,0.02)',
+            'card-hover': '0 6px 16px -2px rgba(0,0,0,0.05), 0 2px 6px -1px rgba(0,0,0,0.03)',
+            'modal': '0 20px 60px -12px rgba(0,0,0,0.12)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: #F8FAFC;
+      color: #334155;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slide-in {
+      animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 3D Rack Stage & Perspective */
+    .perspective-rack {
+      perspective: 1200px;
+      perspective-origin: 50% 30%;
+    }
+
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+
+    .rack-bay-3d {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+    }
+
+    .rack-bay-3d:hover {
+      transform: translateY(-2px) scale(1.008);
+    }
+
+    .shelf-depth-plate {
+      background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+      box-shadow: 0 14px 28px -6px rgba(15, 23, 42, 0.35), 0 6px 12px -4px rgba(15, 23, 42, 0.2);
+    }
+
+    .shelf-beam-3d {
+      background: linear-gradient(90deg, #475569 0%, #64748B 20%, #94A3B8 50%, #64748B 80%, #334155 100%);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    /* ── SVG Icons ── */
+    const ip = { xmlns: "http://www.w3.org/2000/svg", width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" };
+    const Warehouse = (p) => <svg {...ip} {...p}><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z" /><path d="M6 18h12" /><path d="M6 14v4" /><path d="M10 14v4" /><path d="M14 14v4" /></svg>;
+    const CheckCircle2 = (p) => <svg {...ip} {...p}><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" /><path d="m9 12 2 2 4-4" /></svg>;
+    const LogOut = (p) => <svg {...ip} {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>;
+    const Search = (p) => <svg {...ip} {...p}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>;
+    const PanelLeftClose = (p) => <svg {...ip} {...p}><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M9 3v18" /><path d="m16 15-3-3 3-3" /></svg>;
+    const PanelLeftOpen = (p) => <svg {...ip} {...p}><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M9 3v18" /><path d="m14 9 3 3-3 3" /></svg>;
+    const Plus = (p) => <svg {...ip} {...p}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>;
+    const Download = (p) => <svg {...ip} {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>;
+    const Upload = (p) => <svg {...ip} {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>;
+    const QrCode = (p) => <svg {...ip} {...p}><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>;
+    const Volume2 = (p) => <svg {...ip} {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg>;
+    const VolumeX = (p) => <svg {...ip} {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="22" y1="9" x2="16" y2="15" /><line x1="16" y1="9" x2="22" y2="15" /></svg>;
+    const ChevronUp = (p) => <svg {...ip} {...p}><polyline points="18 15 12 9 6 15" /></svg>;
+    const ChevronDown = (p) => <svg {...ip} {...p}><polyline points="6 9 12 15 18 9" /></svg>;
+    const X = (p) => <svg {...ip} {...p}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>;
+    const Box = (p) => <svg {...ip} {...p}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line x1="12" y1="22.08" x2="12" y2="12" /></svg>;
+    const Layers = (p) => <svg {...ip} {...p}><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></svg>;
+    const BookOpen = (p) => <svg {...ip} {...p}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>;
+    const ArrowRightLeft = (p) => <svg {...ip} {...p}><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg>;
+    const Sparkles = (p) => <svg {...ip} {...p}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /></svg>;
+    const Phone = (p) => <svg {...ip} {...p}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>;
+    const Mail = (p) => <svg {...ip} {...p}><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>;
+    const User = (p) => <svg {...ip} {...p}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>;
+    const Trash2 = (p) => <svg {...ip} {...p}><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></svg>;
+    const Pencil = (p) => <svg {...ip} {...p}><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg>;
+    const MapPin = (p) => <svg {...ip} {...p}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>;
+    const MoreVertical = (p) => <svg {...ip} {...p}><circle cx="12" cy="12" r="1" /><circle cx="12" cy="5" r="1" /><circle cx="12" cy="19" r="1" /></svg>;
+    const TrendingUp = (p) => <svg {...ip} {...p}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg>;
+    const TrendingDown = (p) => <svg {...ip} {...p}><polyline points="22 17 13.5 8.5 8.5 13.5 2 7" /><polyline points="16 17 22 17 22 11" /></svg>;
+    const AlertTriangle = (p) => <svg {...ip} {...p}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>;
+    const Package = (p) => <svg {...ip} {...p}><path d="m7.5 4.27 9 5.15" /><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>;
+    const Truck = (p) => <svg {...ip} {...p}><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /><path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /><circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" /></svg>;
+
+    /* ── Sound ── */
+    const playSound = (type = 'success') => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        if (type === 'error') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(180, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.25); gain.gain.setValueAtTime(0.15, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25); osc.start(); osc.stop(ctx.currentTime + 0.25); }
+        else if (type === 'scan') { osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.12); gain.gain.setValueAtTime(0.15, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12); osc.start(); osc.stop(ctx.currentTime + 0.12); }
+        else { osc.type = 'sine'; osc.frequency.setValueAtTime(520, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.15); gain.gain.setValueAtTime(0.12, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15); osc.start(); osc.stop(ctx.currentTime + 0.15); }
+      } catch (e) { }
+    };
+
+    const downloadTextFile = (filename, content, mimeType = 'text/plain') => {
+      const blob = new Blob([content], { type: `${mimeType};charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url); link.setAttribute('download', filename);
+      document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
+    };
+
+    /* ── Data ── */
+    const EMPLOYEES = [
+      { id: 'EMP-101', name: 'Kasun Perera', role: 'Katubedda Outlet Specialist', cardUid: 'NFC-EMP-8821', brand: 'STOPWASH' },
+      { id: 'EMP-102', name: 'Chamara Fernando', role: 'Tank Sudda Lead (Van 1)', cardUid: 'NFC-EMP-3342', brand: 'TANK SUDDA' },
+      { id: 'EMP-103', name: 'Dinesh Silva', role: 'Detailing Technician', cardUid: 'NFC-EMP-1093', brand: 'STOPWASH' },
+      { id: 'EMP-104', name: 'Ruwan Jayasinghe', role: 'Tank Sudda Tech (Van 2)', cardUid: 'NFC-EMP-7712', brand: 'TANK SUDDA' },
+      { id: 'EMP-105', name: 'Nuwan Bandara', role: 'Polish Station Specialist', cardUid: 'NFC-EMP-9014', brand: 'POLISH STATION' }
+    ];
+    const INITIAL_SUPPLIERS = [
+      { id: 'SUP-101', name: 'Lanka Car Care Supplies', contactPerson: 'Sunil Wickramasinghe', phone: '+94 77 123 4567', email: 'sales@lankacarcare.lk', category: 'Detailing Solvents & Waxes', address: 'No. 45, Galle Road, Colombo 03', notes: 'Primary supplier for high-gloss waxes and hydrophobic spray formulas.' },
+      { id: 'SUP-102', name: 'HydroTech Equipment Lanka', contactPerson: 'Kishan Silva', phone: '+94 71 987 6543', email: 'support@hydrotech.lk', category: 'High-Pressure Washers & Spares', address: 'Plot 12, Industrial Zone, Kelaniya', notes: 'Provides maintenance parts and rotary spray nozzles for Tank Sudda.' },
+      { id: 'SUP-103', name: 'AutoClean Chemical Products', contactPerson: 'Nalin Perera', phone: '+94 75 555 1212', email: 'orders@autoclean.lk', category: 'Shampoos & Disinfectants', address: 'No. 88, High Level Road, Maharagama', notes: 'Bulk supplier for pH-neutral shampoo drums and disinfectant liquids.' }
+    ];
+    const INITIAL_SHELVES = [
+      {
+        shelfNumber: '06', title: 'Heavy Equipment', category: 'Pressure washers, extraction pumps, hose reels and inspection kits for Tank Sudda mobile vans.', compartments: [
+          { id: 'COMP-601', color: '#EF4444', equipmentCode: 'STTPSHRE001', name: 'High-Pressure Hose Reel (20m Heavy Duty)', barcode: 'BC-TS-601', tagUid: 'NFC-TS-601', brand: 'TANK SUDDA', status: 'DISPATCHED', location: 'Shelf 06 \u2022 Bay A1', description: 'Reinforced 300 bar hose for mobile cleaning van', holder: 'Mobile Van #1 (Colombo South)' },
+          { id: 'COMP-602', color: '#F97316', equipmentCode: 'STTPSWPM001', name: 'Petrol Pressure Washer Generator', barcode: 'BC-TS-602', tagUid: 'NFC-TS-602', brand: 'TANK SUDDA', status: 'IN_STOCK', location: 'Shelf 06 \u2022 Bay A2', description: '7HP engine fitted with brass pump head', holder: 'Central Storage · Saranankara Road' },
+          { id: 'COMP-603', color: '#FACC15', equipmentCode: 'STTPSSEP001', name: 'Submersible Sludge Extraction Pump', barcode: 'BC-TS-603', tagUid: 'NFC-TS-603', brand: 'TANK SUDDA', status: 'IN_STOCK', location: 'Shelf 06 \u2022 Bay A3', description: 'Stainless steel pump for underground tank cleaning', holder: 'Central Storage · Saranankara Road' },
+          { id: 'COMP-604', color: '#84CC16', equipmentCode: 'STTPSINL001', name: 'Mobile Van Inspection Lamp Kit', barcode: 'BC-TS-604', tagUid: 'NFC-TS-604', brand: 'TANK SUDDA', status: 'DISPATCHED', location: 'Shelf 06 \u2022 Bay A4', description: 'Waterproof explosion-proof LED beam set', holder: 'Mobile Van #2 (Kandy Route)' }
+        ]
+      },
+      {
+        shelfNumber: '05', title: 'Polish Machines', category: 'Dual-action, rotary and nano polishers used across Polish Station bays and the Katubedda outlet.', compartments: [
+          { id: 'COMP-501', color: '#22C55E', equipmentCode: 'STTPSBUF001', name: 'Dual-Action Buffer Polisher 15mm', barcode: 'BC-PS-501', tagUid: 'NFC-PS-501', brand: 'POLISH STATION', status: 'IN_STOCK', location: 'Shelf 05 \u2022 Bay B1', description: 'Variable speed orbital polisher for clear coat correction', holder: 'Central Storage · Saranankara Road' },
+          { id: 'COMP-502', color: '#14B8A6', equipmentCode: 'STTPSRPM001', name: 'Rotary Heavy Polish Machine 1200W', barcode: 'BC-PS-502', tagUid: 'NFC-PS-502', brand: 'POLISH STATION', status: 'IN_STOCK', location: 'Shelf 05 \u2022 Bay B2', description: 'Heavy paint defect correction unit', holder: 'Central Storage · Saranankara Road' },
+          { id: 'COMP-503', color: '#06B6D4', equipmentCode: 'STTPSNPO001', name: 'Micro Cordless Nano Polisher', barcode: 'BC-PS-503', tagUid: 'NFC-PS-503', brand: 'POLISH STATION', status: 'DISPATCHED', location: 'Shelf 05 \u2022 Bay B3', description: 'Precision polisher for door jambs and logos', holder: 'Katubedda Outlet' }
+        ]
+      },
+      {
+        shelfNumber: '04', title: 'Washing Hardware', category: 'Foam cannons, microfiber mitts, rotary nozzles and other high-pressure washing accessories.', compartments: [
+          { id: 'COMP-401', color: '#3B82F6', name: 'Brass Foam Cannon Attachment (1L)', barcode: 'BC-SW-401', tagUid: 'NFC-SW-401', brand: 'STOPWASH', qty: 8, maxQty: 15, unit: 'Pcs', status: 'IN_STOCK', location: 'Shelf 04 \u2022 Bay C1', description: 'Snow foam lance for high pressure sprayers' },
+          { id: 'COMP-402', color: '#6366F1', name: 'Ultra-Soft Microfiber Wash Mitts', barcode: 'BC-SW-402', tagUid: 'NFC-SW-402', brand: 'STOPWASH', qty: 24, maxQty: 50, unit: 'Pcs', status: 'IN_STOCK', location: 'Shelf 04 \u2022 Bay C2', description: 'Scratch-free plush chenille wash gloves' },
+          { id: 'COMP-403', color: '#8B5CF6', name: 'Rotary 360 Tank Cleaning Nozzle', barcode: 'BC-TS-403', tagUid: 'NFC-TS-403', brand: 'TANK SUDDA', qty: 2, maxQty: 10, unit: 'Pcs', status: 'LOW', location: 'Shelf 04 \u2022 Bay C3', description: 'Self-rotating stainless nozzle for internal tank wash' }
+        ]
+      },
+      {
+        shelfNumber: '03', title: 'Detailing Solvents', category: 'Tire polish gels, spray waxes, interior dressings and ceramic coatings for finishing work.', compartments: [
+          { id: 'COMP-301', color: '#D946EF', name: 'High-Gloss Tire Polish Gel (5L)', barcode: 'BC-LIQ-301', tagUid: 'NFC-LIQ-301', brand: 'STOPWASH', qty: 12, maxQty: 40, unit: 'Liters', status: 'IN_STOCK', location: 'Shelf 03 \u2022 Bay D1', description: 'Silicone tire shine formula for outlet detailing' },
+          { id: 'COMP-302', color: '#EC4899', name: 'Hydrophobic Spray Wax Liquid', barcode: 'BC-LIQ-302', tagUid: 'NFC-LIQ-302', brand: 'POLISH STATION', qty: 8, maxQty: 30, unit: 'Liters', status: 'LOW', location: 'Shelf 03 \u2022 Bay D2', description: 'Quick wax protectant for vehicle clear coat finish' },
+          { id: 'COMP-303', color: '#0EA5E9', name: 'Interior Protectant Dressing', barcode: 'BC-LIQ-303', tagUid: 'NFC-LIQ-303', brand: 'STOPWASH', qty: 16, maxQty: 25, unit: 'Liters', status: 'IN_STOCK', location: 'Shelf 03 \u2022 Bay D3', description: 'UV defense dressing for car interiors' },
+          { id: 'COMP-304', color: '#A3E635', name: 'Ceramic Coating Compound', barcode: 'BC-LIQ-304', tagUid: 'NFC-LIQ-304', brand: 'POLISH STATION', qty: 6, maxQty: 15, unit: 'Bottles', status: 'IN_STOCK', location: 'Shelf 03 \u2022 Bay D4', description: 'Paint protection sealant for Polish Station bays' }
+        ]
+      },
+      {
+        shelfNumber: '02', title: 'Cleaning Liquids', category: 'pH-neutral shampoos, tank disinfectants and heavy-duty degreasers in bulk drum quantities.', compartments: [
+          { id: 'COMP-201', color: '#FB7185', name: 'High-Foam pH Neutral Shampoo (20L Drum)', barcode: 'BC-LIQ-201', tagUid: 'NFC-LIQ-201', brand: 'STOPWASH', qty: 18, maxQty: 50, unit: 'Liters', status: 'IN_STOCK', location: 'Shelf 02 \u2022 Bay E1', description: 'Concentrated car wash soap drum' },
+          { id: 'COMP-202', color: '#B45309', name: 'Tank Disinfectant & Anti-Bacterial Liquid', barcode: 'BC-LIQ-202', tagUid: 'NFC-LIQ-202', brand: 'TANK SUDDA', qty: 5, maxQty: 35, unit: 'Liters', status: 'CRITICAL', location: 'Shelf 02 \u2022 Bay E2', description: 'Food-grade sanitizing chemical for overhead tanks' },
+          { id: 'COMP-203', color: '#EF4444', name: 'Heavy-Duty Engine Degreaser', barcode: 'BC-LIQ-203', tagUid: 'NFC-LIQ-203', brand: 'BOTH', qty: 22, maxQty: 40, unit: 'Liters', status: 'IN_STOCK', location: 'Shelf 02 \u2022 Bay E3', description: 'Solvent cleaner for grease and road grime' }
+        ]
+      },
+      {
+        shelfNumber: '01', title: 'Staff Gear', category: 'Chemical-resistant gloves, steel-toe rubber boots and respirator masks for field technicians.', compartments: [
+          { id: 'COMP-101', color: '#F97316', name: 'Nitrile Heavy Chemical Gloves (Pairs)', barcode: 'BC-PPE-101', tagUid: 'NFC-PPE-101', brand: 'BOTH', qty: 45, maxQty: 100, unit: 'Pairs', status: 'IN_STOCK', location: 'Shelf 01 \u2022 Bay F1', description: 'Chemical proof gloves for tank technicians' },
+          { id: 'COMP-102', color: '#FACC15', name: 'Waterproof Rubber Safety Boots', barcode: 'BC-PPE-102', tagUid: 'NFC-PPE-102', brand: 'TANK SUDDA', qty: 14, maxQty: 30, unit: 'Pairs', status: 'IN_STOCK', location: 'Shelf 01 \u2022 Bay F2', description: 'Steel toe rubber boots for mobile cleaning staff' },
+          { id: 'COMP-103', color: '#84CC16', name: 'Full-Face Respirator Mask Kit', barcode: 'BC-PPE-103', tagUid: 'NFC-PPE-103', brand: 'BOTH', qty: 4, maxQty: 12, unit: 'Pcs', status: 'LOW', location: 'Shelf 01 \u2022 Bay F3', description: 'Vapor protection masks for enclosed tank cleaning' }
+        ]
+      }
+    ];
+    const INITIAL_LOGS = [
+      { id: 'LOG-891', date: '2026-08-18 14:30', type: 'DISPATCH', item: 'High-Pressure Hose Reel', destination: 'Mobile Van #1', user: 'Sahan M.', note: 'Issued for scheduled residential tank cleaning route.' },
+      { id: 'LOG-890', date: '2026-08-18 11:15', type: 'CHECKOUT', item: 'Micro Cordless Nano Polisher', destination: 'Katubedda Outlet', user: 'Kasun Perera', note: 'Checked out via physical rack reader terminal.' },
+      { id: 'LOG-889', date: '2026-08-17 16:45', type: 'RESTOCK', item: 'High-Foam pH Neutral Shampoo (+20L)', destination: 'Central Storage · Saranankara Road', user: 'Sahan M.', note: 'Received shipment from AutoClean Chemical Products.' }
+    ];
+
+    /* ── Central Hub Identity ── */
+    const HUB_NAME = 'Central Storage';
+    const HUB_ADDRESS = 'Saranankara Road';
+    const HUB_LABEL = `${HUB_NAME} · ${HUB_ADDRESS}`;
+
+    /* ── Reusable Card Components ── */
+    const IconChip = ({ icon: Icon, color = 'mint', size = 'md' }) => {
+      const colorMap = {
+        mint: 'bg-mint-light text-mint-dark',
+        blue: 'bg-blue-50 text-blue-600',
+        amber: 'bg-amber-50 text-amber-600',
+        red: 'bg-red-50 text-coral',
+        teal: 'bg-teal-50 text-teal-600',
+        purple: 'bg-purple-50 text-purple-600',
+        slate: 'bg-slate-100 text-slate-600',
+        coral: 'bg-orange-50 text-orange-500',
+      };
+      const sizeMap = { sm: 'w-8 h-8', md: 'w-10 h-10', lg: 'w-12 h-12' };
+      const iconSizeMap = { sm: 'w-4 h-4', md: 'w-5 h-5', lg: 'w-6 h-6' };
+      return (
+        <div className={`${sizeMap[size]} ${colorMap[color]} rounded-xl flex items-center justify-center shrink-0`}>
+          <Icon className={iconSizeMap[size]} />
+        </div>
+      );
+    };
+
+    const StatusBadge = ({ status }) => {
+      const map = {
+        IN_STOCK: { dot: 'bg-emerald-500', text: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200/60', label: 'In Stock' },
+        LOW: { dot: 'bg-amber-500', text: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200/60', label: 'Low Stock' },
+        CRITICAL: { dot: 'bg-rose-500', text: 'text-rose-700', bg: 'bg-rose-50', border: 'border-rose-200/60', label: 'Critical' },
+        DISPATCHED: { dot: 'bg-slate-400', text: 'text-slate-600', bg: 'bg-slate-100', border: 'border-slate-200', label: 'Dispatched' },
+        MALFUNCTION: { dot: 'bg-rose-500', text: 'text-rose-700', bg: 'bg-rose-50', border: 'border-rose-200', label: 'Malfunction' },
+      };
+      const s = map[status] || map.IN_STOCK;
+      return (
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${s.bg} ${s.text} ${s.border}`}>
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${s.dot}`} />
+          {s.label}
+        </span>
+      );
+    };
+
+    const EquipmentStatus = ({ status }) => {
+      const map = {
+        IN_STOCK: { label: 'Available', cls: 'bg-emerald-100 text-emerald-700' },
+        DISPATCHED: { label: 'In Use', cls: 'bg-amber-100 text-amber-700' },
+        MALFUNCTION: { label: 'Not Working', cls: 'bg-rose-100 text-rose-600' },
+      };
+      const s = map[status] || { label: status, cls: 'bg-slate-100 text-slate-600' };
+      return <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${s.cls}`}>{s.label}</span>;
+    };
+
+    const PRODUCT_COLORS = ['#EF4444', '#F97316', '#FACC15', '#84CC16', '#22C55E', '#14B8A6', '#06B6D4', '#3B82F6', '#6366F1', '#8B5CF6', '#D946EF', '#EC4899', '#0EA5E9', '#A3E635', '#FB7185', '#B45309'];
+    const ColorDot = ({ color, title, className = '' }) => (
+      <span className={`w-2.5 h-2.5 rounded-full ring-2 ring-white shadow-sm shrink-0 ${className}`} style={{ backgroundColor: color || '#94A3B8' }} title={title || ''} />
+    );
+
+    const EqCode = ({ code, className = '' }) => {
+      const m = /^(STTPS)(.+)$/.exec(code || '');
+      if (!m) return <span className={`font-sans font-normal text-slate-600 ${className}`}>{code}</span>;
+      return (
+        <span className={`font-sans truncate ${className}`}>
+          <span className="text-slate-400 font-normal mr-0.5 text-[0.85em]">{m[1]}</span>
+          <span className="font-normal text-slate-700">{m[2]}</span>
+        </span>
+      );
+    };
+
+    const eqTypeOf = (name) => {
+      const n = name.toLowerCase();
+      if (n.includes('pressure') || n.includes('washer')) return 'WPM';
+      if (n.includes('pump')) return 'SEP';
+      if (n.includes('hose') || n.includes('reel')) return 'HRE';
+      if (n.includes('lamp') || n.includes('inspection')) return 'INL';
+      if (n.includes('nano')) return 'NPO';
+      if (n.includes('buffer')) return 'BUF';
+      if (n.includes('rotary')) return 'RPM';
+      if (n.includes('polish')) return 'POL';
+      return 'EQM';
+    };
+
+    const equipmentCodeFor = (type, seq) => `STTPS${type}${String(seq).padStart(3, '0')}`;
+
+    const typeIconOf = (name) => {
+      const n = name.toLowerCase();
+      const map = [
+        ['foam cannon', 'fa-spray-can-sparkles'],
+        ['pressure', 'fa-shower'], ['washer', 'fa-shower'], ['gun', 'fa-shower'],
+        ['pump', 'fa-faucet-drip'],
+        ['hose', 'fa-arrows-rotate'], ['reel', 'fa-arrows-rotate'],
+        ['polish', 'fa-fan'], ['buffer', 'fa-fan'], ['rotary', 'fa-fan'], ['nano', 'fa-fan'],
+        ['mitt', 'fa-hand-sparkles'], ['cloth', 'fa-hand-sparkles'],
+        ['glove', 'fa-hand'],
+        ['boot', 'fa-shoe-prints'],
+        ['respirator', 'fa-mask-face'], ['mask', 'fa-mask-face'],
+        ['nozzle', 'fa-shower'],
+        ['spray', 'fa-spray-can'],
+        ['lamp', 'fa-lightbulb'], ['light', 'fa-lightbulb'], ['inspection', 'fa-lightbulb'],
+        ['gel', 'fa-bottle-droplet'], ['wax', 'fa-bottle-droplet'], ['dressing', 'fa-bottle-droplet'], ['coating', 'fa-bottle-droplet'], ['degreaser', 'fa-bottle-droplet'], ['shampoo', 'fa-bottle-droplet'], ['disinfectant', 'fa-bottle-droplet'], ['liquid', 'fa-bottle-droplet'], ['chemical', 'fa-bottle-droplet'],
+      ];
+      for (const [kw, icon] of map) if (n.includes(kw)) return `fa-solid ${icon}`;
+      return 'fa-solid fa-box';
+    };
+
+    const shade = (hex, amt) => {
+      hex = (hex || '#0284C7').replace('#', '');
+      if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+      const n = parseInt(hex, 16);
+      let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      if (amt >= 0) {
+        r = Math.round(r + (255 - r) * amt);
+        g = Math.round(g + (255 - g) * amt);
+        b = Math.round(b + (255 - b) * amt);
+      } else {
+        const k = 1 + amt;
+        r = Math.round(r * k);
+        g = Math.round(g * k);
+        b = Math.round(b * k);
+      }
+      return `#${[r, g, b].map(v => Math.min(255, v).toString(16).padStart(2, '0')).join('')}`;
+    };
+
+    const shortName = (name) => {
+      const words = String(name || '').trim().split(/\s+/);
+      if (words.length === 0) return '';
+      const capped = words.slice(0, 2).join(' ');
+      return capped.length > 20 ? capped.substring(0, 20).trim() + '...' : capped;
+    };
+
+    /* ── App ── */
+    function App() {
+      const [isAuthenticated, setIsAuthenticated] = useState(false);
+      const [pinInput, setPinInput] = useState('');
+      const [pinError, setPinError] = useState(false);
+      const [companies, setCompanies] = useState(['STOPWASH', 'TANK SUDDA', 'POLISH STATION']);
+      const [showAddCompanyModal, setShowAddCompanyModal] = useState(false);
+      const [newCompanyName, setNewCompanyName] = useState('');
+      const [suppliers, setSuppliers] = useState(INITIAL_SUPPLIERS);
+      const [showAddSupplierModal, setShowAddSupplierModal] = useState(false);
+      const [newSupplierForm, setNewSupplierForm] = useState({ name: '', contactPerson: '', phone: '', email: '', category: '', address: '', notes: '' });
+      const [activeTab, setActiveTab] = useState('rack');
+      const [selectedBrand, setSelectedBrand] = useState('ALL');
+      const [searchTerm, setSearchTerm] = useState('');
+      const [soundEnabled, setSoundEnabled] = useState(true);
+      const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
+      const [shelves, setShelves] = useState(INITIAL_SHELVES);
+      const [logs, setLogs] = useState(INITIAL_LOGS);
+      const [showAddShelfModal, setShowAddShelfModal] = useState(false);
+      const [newShelfTitle, setNewShelfTitle] = useState('');
+      const [newShelfCategory, setNewShelfCategory] = useState('');
+      const [newShelfNumInput, setNewShelfNumInput] = useState('');
+      const [showAddItemModal, setShowAddItemModal] = useState(false);
+      const [targetShelfNumForNewItem, setTargetShelfNumForNewItem] = useState('');
+      const [newItemForm, setNewItemForm] = useState({ name: '', barcode: '', tagUid: '', brand: 'STOPWASH', qty: 10, maxQty: 50, unit: 'Pcs', location: '', description: '', isEquipment: false, holder: 'Central Storage · Saranankara Road' });
+      const [showMoveModal, setShowMoveModal] = useState(false);
+      const [targetMoveShelfNum, setTargetMoveShelfNum] = useState('');
+      const [expandedShelves, setExpandedShelves] = useState({ '06': true, '05': false, '04': false, '03': false, '02': false, '01': true });
+      const [expandedCardId, setExpandedCardId] = useState(null);
+      const [editingItemId, setEditingItemId] = useState(null);
+      const [showCrateModal, setShowCrateModal] = useState(false);
+      const [activeCrate, setActiveCrate] = useState(null);
+      const [selectedItem, setSelectedItem] = useState(null);
+      const [showDispatchModal, setShowDispatchModal] = useState(false);
+      const [showRestockModal, setShowRestockModal] = useState(false);
+      const [dispatchDest, setDispatchDest] = useState('KATUBEDDA');
+      const [customDispatchDest, setCustomDispatchDest] = useState('');
+      const [dispatchCompany, setDispatchCompany] = useState('STOPWASH');
+      const [dispatchQty, setDispatchQty] = useState(5);
+      const [restockQty, setRestockQty] = useState(20);
+      const [showCheckOutModal, setShowCheckOutModal] = useState(false);
+      const [showCheckInModal, setShowCheckInModal] = useState(false);
+      const [checkOutDest, setCheckOutDest] = useState('');
+      const [checkOutPerson, setCheckOutPerson] = useState('');
+      const [checkInPerson, setCheckInPerson] = useState('');
+      const [buckets, setBuckets] = useState([
+        { id: 'BKT-1', project: 'Katubedda Outlet', owner: 'Kasun Perera', ownerRole: 'Outlet Specialist', color: '#34B585', items: [], confirmed: false },
+        { id: 'BKT-2', project: 'Tank Sudda Van 1', owner: 'Chamara Fernando', ownerRole: 'Tank Sudda Lead', color: '#F59E0B', items: [], confirmed: false },
+      ]);
+      const [draggedItem, setDraggedItem] = useState(null);
+      const [dragOverBucket, setDragOverBucket] = useState(null);
+      const [showAddBucketModal, setShowAddBucketModal] = useState(false);
+      const [showDispatchConfirmModal, setShowDispatchConfirmModal] = useState(false);
+      const [pendingDropItem, setPendingDropItem] = useState(null);
+      const [pendingDropBucket, setPendingDropBucket] = useState(null);
+      const [dispatchStaffName, setDispatchStaffName] = useState('');
+      const [dispatchProductCode, setDispatchProductCode] = useState('');
+      const [newBucketProject, setNewBucketProject] = useState('');
+      const [newBucketOwner, setNewBucketOwner] = useState('');
+      const [newBucketCustomOwner, setNewBucketCustomOwner] = useState('');
+      const [showExcelUploadModal, setShowExcelUploadModal] = useState(false);
+      const [excelFileName, setExcelFileName] = useState('');
+      const [excelPreview, setExcelPreview] = useState([]);
+      const [toast, setToast] = useState(null);
+
+      const triggerToast = (msg, type = 'success') => {
+        setToast({ msg, type });
+        if (soundEnabled) playSound(type === 'error' ? 'error' : type === 'scan' ? 'scan' : 'success');
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      const handleLoginSubmit = (e) => { if (e) e.preventDefault(); if (pinInput === '5252') { setIsAuthenticated(true); setPinError(false); if (soundEnabled) playSound('success'); } else { setPinError(true); if (soundEnabled) playSound('error'); } };
+      const handleAddCompany = (e) => { e.preventDefault(); const f = newCompanyName.trim().toUpperCase(); if (!f) return; if (companies.includes(f)) { triggerToast('Company already exists', 'error'); return; } setCompanies(p => [...p, f]); setNewCompanyName(''); setShowAddCompanyModal(false); triggerToast(`Added company "${f}"`); };
+      const handleAddSupplier = (e) => { e.preventDefault(); if (!newSupplierForm.name.trim()) return; const obj = { id: `SUP-${Date.now().toString().slice(-3)}`, name: newSupplierForm.name.trim(), contactPerson: newSupplierForm.contactPerson.trim() || 'N/A', phone: newSupplierForm.phone.trim() || 'N/A', email: newSupplierForm.email.trim() || 'N/A', category: newSupplierForm.category.trim() || 'General Vendor', address: newSupplierForm.address.trim() || 'N/A', notes: newSupplierForm.notes.trim() || 'No additional notes provided.' }; setSuppliers(p => [obj, ...p]); setShowAddSupplierModal(false); setNewSupplierForm({ name: '', contactPerson: '', phone: '', email: '', category: '', address: '', notes: '' }); triggerToast(`Added Supplier "${obj.name}"`); };
+      const handleDeleteSupplier = (id, name) => { if (!window.confirm(`Remove supplier "${name}"?`)) return; setSuppliers(p => p.filter(s => s.id !== id)); triggerToast(`Removed "${name}"`, 'error'); };
+
+      const downloadFullInventoryCSV = () => {
+        const h = ['Shelf', 'Title', 'Category', 'ID', 'Name', 'Brand', 'Barcode', 'NFC', 'Qty', 'Max', 'Unit', 'Status', 'Location', 'Desc'];
+        const rows = []; shelves.forEach(sh => sh.compartments.forEach(c => rows.push([`Shelf ${sh.shelfNumber}`, sh.title, sh.category, c.id, c.name, c.brand, c.barcode, c.tagUid, c.qty ?? 'N/A', c.maxQty ?? 'N/A', c.unit || 'Units', c.status, c.holder || c.location, c.description || ''])));
+        downloadTextFile(`STTPS_Inventory_${new Date().toISOString().slice(0, 10)}.csv`, [h.join(','), ...rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n'), 'text/csv');
+        triggerToast('Inventory CSV Downloaded');
+      };
+
+      const toggleShelfExpand = (n) => setExpandedShelves(p => ({ ...p, [n]: !p[n] }));
+
+      const filteredShelves = useMemo(() => shelves.map(sh => ({ ...sh, compartments: sh.compartments.filter(c => (selectedBrand === 'ALL' || c.brand === 'BOTH' || c.brand === selectedBrand) && (c.name.toLowerCase().includes(searchTerm.toLowerCase()) || c.barcode.toLowerCase().includes(searchTerm.toLowerCase()) || c.tagUid.toLowerCase().includes(searchTerm.toLowerCase()) || c.location.toLowerCase().includes(searchTerm.toLowerCase()))) })), [shelves, selectedBrand, searchTerm]);
+      const filteredSuppliers = useMemo(() => suppliers.filter(s => [s.name, s.contactPerson, s.category, s.phone, s.email].some(v => v.toLowerCase().includes(searchTerm.toLowerCase()))), [suppliers, searchTerm]);
+      const allCompartmentsList = useMemo(() => { const l = []; shelves.forEach(sh => sh.compartments.forEach(c => { if ((selectedBrand === 'ALL' || c.brand === 'BOTH' || c.brand === selectedBrand) && (c.name.toLowerCase().includes(searchTerm.toLowerCase()) || c.barcode.toLowerCase().includes(searchTerm.toLowerCase()) || c.tagUid.toLowerCase().includes(searchTerm.toLowerCase()) || c.location.toLowerCase().includes(searchTerm.toLowerCase()))) l.push({ ...c, shelfNum: sh.shelfNumber, shelfTitle: sh.title }); })); return l; }, [shelves, selectedBrand, searchTerm]);
+      const lowStockCount = useMemo(() => { let n = 0; shelves.forEach(s => s.compartments.forEach(c => { if (c.status === 'LOW' || c.status === 'CRITICAL') n++; })); return n; }, [shelves]);
+      const totalItems = useMemo(() => shelves.reduce((a, s) => a + s.compartments.length, 0), [shelves]);
+      const dispatchedCount = useMemo(() => { let n = 0; shelves.forEach(s => s.compartments.forEach(c => { if (c.status === 'DISPATCHED') n++; })); return n; }, [shelves]);
+
+      const handleExecuteDispatch = () => {
+        if (!selectedItem) return;
+        const destLabel = dispatchDest === 'KATUBEDDA' ? 'Katubedda STOPWASH Car Wash Outlet' : dispatchDest === 'VAN1' ? 'TANK SUDDA Mobile Van #1' : dispatchDest === 'VAN2' ? 'TANK SUDDA Mobile Van #2' : dispatchDest === 'POLISH_STATION' ? 'Polish Station Detailing Bay' : customDispatchDest.trim() || 'Custom Field Site';
+        const qty = selectedItem.qty !== undefined ? Number(dispatchQty) : 1;
+        const logId = `LOG-${Date.now().toString().slice(-4)}`;
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        setShelves(p => p.map(sh => ({ ...sh, compartments: sh.compartments.map(c => c.id === selectedItem.id ? (c.qty !== undefined ? { ...c, qty: Math.max(0, c.qty - qty), status: Math.max(0, c.qty - qty) <= 5 ? 'LOW' : 'IN_STOCK' } : { ...c, status: 'DISPATCHED', holder: destLabel }) : c) })));
+        setLogs(p => [{ id: logId, date: ts, type: 'DISPATCH', item: `${selectedItem.name} (${selectedItem.qty !== undefined ? `${qty} ${selectedItem.unit}` : '1 Unit'})`, destination: destLabel, user: 'Sahan M. (Warehouse Manager)', note: `Dispatched under company: ${dispatchCompany}` }, ...p]);
+        const rpt = `\n===================================================================\nSTTPS GROUP - OFFICIAL DISPATCH NOTE\n===================================================================\nDispatch Reference : ${logId}\nDate & Time        : ${ts}\nCompany / Division : ${dispatchCompany}\nDispatched By      : Sahan M. (Warehouse Manager)\nDispatch Origin    : ${HUB_LABEL} (${selectedItem.location})\n-------------------------------------------------------------------\nDISPATCHED ITEM DETAILS:\n-------------------------------------------------------------------\nItem Code / ID     : ${selectedItem.id}\nItem Name          : ${selectedItem.name}\nBarcode            : ${selectedItem.barcode}\nNFC Tag UID        : ${selectedItem.tagUid}\nBrand Tag          : ${selectedItem.brand}\nQuantity Dispatched: ${qty} ${selectedItem.unit || 'Unit(s)'}\n\nDESTINATION & DELIVERY DETAILS:\n-------------------------------------------------------------------\nTarget Destination : ${destLabel}\nNotes              : Item verified & checked out from ${HUB_LABEL}.\n\n===================================================================\nAuthorized Signature: _______________________ (Manager Sign-Off)\n===================================================================`;
+        downloadTextFile(`STTPS_Dispatch_${logId}_${new Date().toISOString().slice(0, 10)}.txt`, rpt, 'text/plain');
+        setShowDispatchModal(false); setSelectedItem(null); triggerToast(`Dispatched to ${destLabel} & Report Downloaded!`);
+      };
+
+      const handleExecuteRestock = () => {
+        if (!selectedItem) return;
+        setShelves(p => p.map(sh => ({ ...sh, compartments: sh.compartments.map(c => c.id === selectedItem.id ? (c.qty !== undefined ? { ...c, qty: Math.min(c.maxQty, c.qty + Number(restockQty)), status: 'IN_STOCK' } : { ...c, status: 'IN_STOCK', holder: HUB_LABEL }) : c) })));
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }), type: 'RESTOCK', item: `${selectedItem.name} (+${restockQty} ${selectedItem.unit || 'Units'})`, destination: HUB_LABEL, user: 'Sahan M. (Manager)', note: 'Restocked at Central Warehouse' }, ...p]);
+        setShowRestockModal(false); setSelectedItem(null); triggerToast(`Restocked ${selectedItem.name}`);
+      };
+
+      const handleCheckOut = () => {
+        if (!selectedItem || !checkOutPerson.trim()) return;
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const dest = checkOutDest.trim() || 'Field Assignment';
+        setShelves(p => p.map(sh => ({ ...sh, compartments: sh.compartments.map(c => c.id === selectedItem.id ? { ...c, checkedOutBy: checkOutPerson.trim(), checkedOutDate: ts, checkedOutTo: dest, checkedInBy: null, checkedInDate: null } : c) })));
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: ts, type: 'CHECKOUT', item: selectedItem.name, destination: dest, user: checkOutPerson.trim(), note: `Checked out from shelf` }, ...p]);
+        setShowCheckOutModal(false); setSelectedItem(null); setCheckOutPerson(''); setCheckOutDest('');
+        triggerToast(`Checked out to ${checkOutPerson.trim()}`);
+      };
+
+      const handleCheckIn = () => {
+        if (!selectedItem || !checkInPerson.trim()) return;
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        setShelves(p => p.map(sh => ({ ...sh, compartments: sh.compartments.map(c => c.id === selectedItem.id ? { ...c, checkedInBy: checkInPerson.trim(), checkedInDate: ts, checkedOutBy: null, checkedOutDate: null, checkedOutTo: null } : c) })));
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: ts, type: 'CHECKOUT', item: selectedItem.name, destination: HUB_LABEL, user: checkInPerson.trim(), note: `Checked in to shelf` }, ...p]);
+        setShowCheckInModal(false); setSelectedItem(null); setCheckInPerson('');
+        triggerToast(`Checked in by ${checkInPerson.trim()}`);
+      };
+
+      const handleAddShelf = (e) => {
+        e.preventDefault(); if (!newShelfTitle.trim()) return;
+        const n = newShelfNumInput.trim() || String(shelves.length + 1).padStart(2, '0');
+        const obj = { shelfNumber: n, title: newShelfTitle.trim(), category: newShelfCategory.trim() || 'General Storage', compartments: [] };
+        setShelves(p => [obj, ...p]); setExpandedShelves(p => ({ ...p, [n]: true })); setShowAddShelfModal(false); setNewShelfTitle(''); setNewShelfCategory(''); setNewShelfNumInput('');
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }), type: 'RESTOCK', item: `Created Shelf ${n}: ${obj.title}`, destination: HUB_LABEL, user: 'Sahan M. (Manager)', note: 'New shelf tier added to Master Rack' }, ...p]);
+        triggerToast(`Created Shelf ${n}`);
+      };
+      const handleDeleteShelf = (n) => { if (!window.confirm(`Delete Shelf ${n} and all items?`)) return; setShelves(p => p.filter(s => s.shelfNumber !== n)); triggerToast(`Deleted Shelf ${n}`, 'error'); };
+      const handleReorderShelf = (i, d) => { const a = [...shelves]; const t = d === 'UP' ? i - 1 : i + 1; if (t < 0 || t >= a.length) return; const tmp = a[i]; a[i] = a[t]; a[t] = tmp; setShelves(a); triggerToast('Shelf reordered'); };
+
+      const handleAddItem = (e) => {
+        e.preventDefault(); if (!newItemForm.name.trim()) return;
+        const obj = { id: `COMP-${Date.now().toString().slice(-4)}`, name: newItemForm.name.trim(), barcode: newItemForm.barcode.trim() || `BC-NEW-${Date.now().toString().slice(-4)}`, tagUid: newItemForm.tagUid.trim() || `NFC-NEW-${Date.now().toString().slice(-4)}`, brand: newItemForm.brand, status: 'IN_STOCK', location: newItemForm.location.trim() || `Shelf ${targetShelfNumForNewItem} \u2022 Bin Auto`, description: newItemForm.description.trim() || 'Newly cataloged item', color: (() => { const used = new Set(); shelves.forEach(sh => sh.compartments.forEach(c => c.color && used.add(c.color))); return PRODUCT_COLORS.find(c => !used.has(c)) || PRODUCT_COLORS[0]; })() };
+        if (newItemForm.isEquipment) {
+          let max = 0;
+          shelves.forEach(sh => sh.compartments.forEach(c => { if (c.qty === undefined && (c.equipmentCode || '').startsWith('STTPS' + eqTypeOf(obj.name))) { const m = /(\d+)$/.exec(c.equipmentCode || ''); if (m) max = Math.max(max, parseInt(m[1], 10)); } }));
+          obj.equipmentCode = equipmentCodeFor(eqTypeOf(obj.name), max + 1);
+          obj.holder = newItemForm.holder || HUB_LABEL;
+          obj.serial = `SER-${Date.now().toString().slice(-4)}`;
+        } else { obj.qty = Number(newItemForm.qty) || 10; obj.maxQty = Number(newItemForm.maxQty) || 50; obj.unit = newItemForm.unit || 'Pcs'; }
+
+        if (editingItemId) {
+          setShelves(p => p.map(sh => ({
+            ...sh, compartments: sh.compartments.map(c => {
+              if (c.id !== editingItemId) return c;
+              const merged = { ...c, name: obj.name, barcode: obj.barcode, tagUid: obj.tagUid, brand: obj.brand, location: obj.location, description: obj.description };
+              if (newItemForm.isEquipment) { merged.holder = newItemForm.holder || c.holder || HUB_LABEL; if (!merged.equipmentCode) merged.equipmentCode = obj.equipmentCode; } else { merged.qty = obj.qty; merged.maxQty = obj.maxQty; merged.unit = obj.unit; }
+              return merged;
+            })
+          })));
+          setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }), type: 'UPDATE', item: obj.name, destination: HUB_LABEL, user: 'Sahan M. (Manager)', note: 'Item details updated' }, ...p]);
+          triggerToast(`Updated "${obj.name}"`);
+        } else {
+          setShelves(p => p.map(sh => sh.shelfNumber === targetShelfNumForNewItem ? { ...sh, compartments: [obj, ...sh.compartments] } : sh));
+          triggerToast(`Added "${obj.name}" to Shelf ${targetShelfNumForNewItem}`);
+        }
+        setShowAddItemModal(false); setEditingItemId(null); setExpandedCardId(null); setNewItemForm({ name: '', barcode: '', tagUid: '', brand: 'STOPWASH', qty: 10, maxQty: 50, unit: 'Pcs', location: '', description: '', isEquipment: false, holder: 'Central Storage · Saranankara Road' });
+      };
+      const handleOpenEdit = (comp) => {
+        setNewItemForm({ name: comp.name, barcode: comp.barcode || '', tagUid: comp.tagUid || '', brand: comp.brand, qty: comp.qty ?? 10, maxQty: comp.maxQty ?? 50, unit: comp.unit || 'Pcs', location: comp.location || '', description: comp.description || '', isEquipment: comp.qty === undefined, holder: comp.holder || HUB_LABEL });
+        setEditingItemId(comp.id);
+        setShowAddItemModal(true);
+      };
+      const handleCloseAddItemModal = () => { setShowAddItemModal(false); setEditingItemId(null); };
+      const handleDeleteCard = (comp) => { handleDeleteItem(comp.id); setExpandedCardId(prev => prev === comp.id ? null : prev); };
+      const handleDeleteItem = (id) => { if (!window.confirm('Permanently remove this item?')) return; setShelves(p => p.map(sh => ({ ...sh, compartments: sh.compartments.filter(c => c.id !== id) }))); setSelectedItem(null); triggerToast('Item removed', 'error'); };
+      const handleMoveItemToShelf = () => {
+        if (!selectedItem || !targetMoveShelfNum) return; let item = null;
+        setShelves(p => p.map(sh => { const f = sh.compartments.find(c => c.id === selectedItem.id); if (f) item = { ...f, location: `Shelf ${targetMoveShelfNum} \u2022 Bin Relocated` }; return { ...sh, compartments: sh.compartments.filter(c => c.id !== selectedItem.id) }; }));
+        if (item) setShelves(p => p.map(sh => sh.shelfNumber === targetMoveShelfNum ? { ...sh, compartments: [item, ...sh.compartments] } : sh));
+        setShowMoveModal(false); setSelectedItem(null); triggerToast(`Moved to Shelf ${targetMoveShelfNum}`);
+      };
+
+      const handleDragStart = (e, comp, shelfNum) => {
+        setDraggedItem({ ...comp, fromShelf: shelfNum });
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', comp.id);
+      };
+
+      const handleDragEnd = () => {
+        setDraggedItem(null);
+        setDragOverBucket(null);
+      };
+
+      const handleBucketDragOver = (e, bucketId) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        setDragOverBucket(bucketId);
+      };
+
+      const handleBucketDragLeave = () => {
+        setDragOverBucket(null);
+      };
+
+      const handleBucketDrop = (e, bucket) => {
+        e.preventDefault();
+        if (!draggedItem) return;
+        if (bucket.confirmed) { triggerToast('Crate is checked out — touch back in before adding', 'error'); return; }
+        setPendingDropItem(draggedItem);
+        setPendingDropBucket(bucket);
+        setDispatchStaffName(bucket.owner || '');
+        setDispatchProductCode(draggedItem.barcode || '');
+        setDispatchQty(1);
+        setShowDispatchConfirmModal(true);
+      };
+
+      const handleConfirmBucketDispatch = () => {
+        if (!pendingDropItem || !pendingDropBucket) return;
+        if (!dispatchStaffName.trim()) { triggerToast('Enter the staff name', 'error'); return; }
+        if (!dispatchProductCode.trim()) { triggerToast('Enter the product code', 'error'); return; }
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const item = pendingDropItem;
+        const bucket = pendingDropBucket;
+        const isStock = item.qty !== undefined;
+        if (isStock && Math.max(0, item.qty) < 1) { triggerToast('No stock available on the central rack for this item', 'error'); return; }
+        const takenQty = isStock ? Math.max(1, Math.min(Number(dispatchQty) || 1, Math.max(0, item.qty))) : 1;
+        setBuckets(p => p.map(b => b.id === bucket.id
+          ? { ...b, items: [...b.items, { ...item, stagedAt: ts, bucketId: bucket.id, dispatchedBy: dispatchStaffName.trim(), productCode: dispatchProductCode.trim(), dispatchedQty: takenQty, dispatchStatus: 'DISPATCHED', malfunction: null }] }
+          : b));
+        setShelves(p => p.map(sh => ({
+          ...sh, compartments: sh.compartments.map(c => c.id === item.id
+            ? (isStock
+              ? (() => { const nq = Math.max(0, c.qty - takenQty); const st = nq === 0 ? 'DISPATCHED' : nq <= 5 ? 'LOW' : 'IN_STOCK'; return { ...c, qty: nq, status: st, holder: nq === 0 ? bucket.project : c.holder || HUB_LABEL, checkedOutBy: nq === 0 ? dispatchStaffName.trim() : null, checkedOutDate: nq === 0 ? ts : null, checkedOutTo: nq === 0 ? bucket.project : null, checkedInBy: null, checkedInDate: null }; })()
+              : { ...c, status: 'DISPATCHED', checkedOutBy: dispatchStaffName.trim(), checkedOutDate: ts, checkedOutTo: bucket.project, checkedInBy: null, checkedInDate: null })
+            : c)
+        })));
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-4)}`, date: ts, type: 'DISPATCH', item: `${item.name} (${dispatchProductCode.trim()}) · ${takenQty}${item.unit ? ' ' + item.unit : ''}`, destination: bucket.project, user: dispatchStaffName.trim(), note: isStock ? `Team took ${takenQty}${item.unit ? ' ' + item.unit : ''} from central rack into ${bucket.project} crate` : `Equipment dispatched to ${bucket.project} crate` }, ...p]);
+        setShowDispatchConfirmModal(false); setPendingDropItem(null); setPendingDropBucket(null); setDraggedItem(null); setDragOverBucket(null); setDispatchStaffName(''); setDispatchProductCode(''); setDispatchQty(1);
+        triggerToast(`${takenQty} × ${item.name} dispatched to ${bucket.project}`);
+      };
+
+      const handleCancelBucketDispatch = () => {
+        setShowDispatchConfirmModal(false); setPendingDropItem(null); setPendingDropBucket(null); setDraggedItem(null); setDragOverBucket(null); setDispatchStaffName(''); setDispatchProductCode(''); setDispatchQty(1);
+      };
+
+      const handleReturnFromBucket = (bucketId, item) => {
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const crateName = (buckets.find(b => b.id === bucketId) || {}).project || 'crate';
+        const isStock = item.qty !== undefined;
+        const returnedQty = item.dispatchedQty || 1;
+        const wasFaulty = item.dispatchStatus === 'MALFUNCTION';
+        setBuckets(p => p.map(b => b.id === bucketId ? { ...b, items: b.items.filter(i => i.id !== item.id) } : b));
+        setShelves(p => p.map(sh => ({
+          ...sh, compartments: sh.compartments.map(c => c.id === item.id
+            ? (isStock
+              ? (() => { const nq = Math.min(c.maxQty ?? item.maxQty ?? 1000, c.qty + returnedQty); const st = nq <= 5 ? 'LOW' : 'IN_STOCK'; return { ...c, qty: nq, status: st, holder: HUB_LABEL, checkedOutBy: null, checkedOutDate: null, checkedOutTo: null, faultNote: null }; })()
+              : { ...c, status: wasFaulty ? 'MALFUNCTION' : 'IN_STOCK', holder: HUB_LABEL, checkedOutBy: null, checkedOutDate: null, checkedOutTo: null, faultNote: wasFaulty ? (item.malfunction?.note || 'Returned faulty for repair') : null })
+            : c)
+        })));
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: ts, type: wasFaulty ? 'MALFUNCTION' : 'CHECKIN', item: `${item.name} (${item.productCode || item.barcode || ''}) · ${returnedQty}${item.unit ? ' ' + item.unit : ''}`, destination: HUB_LABEL, user: item.dispatchedBy || 'Staff', note: wasFaulty ? `Faulty unit stored at ${HUB_NAME} for repair` : `Returned to ${HUB_NAME} from ${crateName}` }, ...p]);
+        triggerToast(wasFaulty ? `${item.name} stored at central — flagged for repair` : `${item.name} returned to central inventory`);
+      };
+
+      const handleMarkMalfunction = (bucketId, item) => {
+        const note = (window.prompt('Describe the fault (optional)') || '').trim();
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const crateName = (buckets.find(b => b.id === bucketId) || {}).project || 'crate';
+        setBuckets(p => p.map(b => b.id === bucketId ? { ...b, items: b.items.map(i => i.id === item.id ? { ...i, dispatchStatus: 'MALFUNCTION', malfunction: { note, date: ts, by: i.dispatchedBy || 'Staff' } } : i) } : b));
+        setShelves(p => p.map(sh => ({ ...sh, compartments: sh.compartments.map(c => c.id === item.id ? { ...c, status: 'MALFUNCTION', faultNote: note || null, holder: HUB_NAME + ' — Repair Queue', checkedOutBy: null, checkedOutDate: null, checkedOutTo: null } : c) })));
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: ts, type: 'MALFUNCTION', item: item.name, destination: HUB_LABEL, user: item.dispatchedBy || 'Staff', note: note ? `Fault: ${note} — unit stored at ${HUB_NAME}` : `Marked malfunctioning — stored at ${HUB_NAME} for repair` }, ...p]);
+        triggerToast(`${item.name} marked malfunctioning`, 'error');
+      };
+
+      const handleMarkRepaired = (bucketId, item) => {
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        setBuckets(p => p.map(b => b.id === bucketId ? { ...b, items: b.items.map(i => i.id === item.id ? { ...i, dispatchStatus: 'DISPATCHED', malfunction: null } : i) } : b));
+        setShelves(p => p.map(sh => ({ ...sh, compartments: sh.compartments.map(c => c.id === item.id ? { ...c, status: (c.qty !== undefined && c.qty > 0) ? c.status : 'DISPATCHED', holder: c.status === 'MALFUNCTION' ? HUB_NAME + ' — Repair Queue' : c.holder, faultNote: null } : c) })));
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: ts, type: 'RESTOCK', item: item.name, destination: 'Repair Queue', user: 'Maintenance', note: 'Repaired — fault flag cleared, unit ready for dispatch' }, ...p]);
+        triggerToast(`${item.name} marked repaired`);
+      };
+
+      const handleConfirmCheckout = (bucket) => {
+        if (bucket.items.length === 0) { triggerToast('Crate is empty', 'error'); return; }
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+        setShelves(p => p.map(sh => ({
+          ...sh,
+          compartments: sh.compartments.map(c => {
+            const inBucket = bucket.items.find(i => i.id === c.id);
+            if (inBucket) {
+              return { ...c, checkedOutBy: bucket.owner, checkedOutDate: ts, checkedOutTo: bucket.owner, checkedInBy: null, checkedInDate: null };
+            }
+            return c;
+          })
+        })));
+
+        bucket.items.forEach(item => {
+          setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: ts, type: 'CHECKOUT', item: item.name, destination: bucket.project, user: bucket.owner, note: `Confirmed checkout from ${bucket.project} crate` }, ...p]);
+        });
+
+        setBuckets(p => p.map(b => b.id === bucket.id ? { ...b, items: [], confirmed: true } : b));
+        triggerToast(`${bucket.items.length} item(s) checked out`);
+        setShowCrateModal(false); setActiveCrate(null);
+      };
+
+      const handleCheckInAll = (bucket) => {
+        const ts = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+        setShelves(p => p.map(sh => ({
+          ...sh,
+          compartments: sh.compartments.map(c => {
+            if (c.checkedOutTo === bucket.owner) {
+              return { ...c, checkedInBy: bucket.owner, checkedInDate: ts, checkedOutBy: null, checkedOutDate: null, checkedOutTo: null };
+            }
+            return c;
+          })
+        })));
+
+        setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: ts, type: 'CHECKOUT', item: `All items from ${bucket.project}`, destination: HUB_LABEL, user: bucket.owner, note: 'Check-in — returned all items to shelf' }, ...p]);
+
+        setBuckets(p => p.map(b => b.id === bucket.id ? { ...b, confirmed: false } : b));
+        triggerToast(`Items returned to rack`);
+        setShowCrateModal(false); setActiveCrate(null);
+      };
+
+      const handleAddBucket = (e) => {
+        e.preventDefault();
+        if (!newBucketProject.trim()) return;
+        const ownerName = newBucketOwner === 'custom' ? newBucketCustomOwner.trim() : newBucketOwner;
+        if (!ownerName) return;
+        const empData = EMPLOYEES.find(emp => emp.name === ownerName);
+        const colors = ['#34B585', '#F59E0B', '#E25858', '#6366F1', '#8B5CF6', '#EC4899', '#06B6D4'];
+        const obj = { id: `BKT-${Date.now().toString().slice(-3)}`, project: newBucketProject.trim(), owner: ownerName, ownerRole: empData ? empData.role : 'Staff', color: colors[buckets.length % colors.length], items: [] };
+        setBuckets(p => [...p, obj]);
+        setShowAddBucketModal(false); setNewBucketProject(''); setNewBucketOwner(''); setNewBucketCustomOwner('');
+        triggerToast(`Created crate for ${obj.project}`);
+      };
+
+      const handleRemoveBucket = (id) => {
+        const bucket = buckets.find(b => b.id === id);
+        if (!bucket) return;
+        if (bucket.items.length > 0) { triggerToast('Return all items before removing', 'error'); return; }
+        setBuckets(p => p.filter(b => b.id !== id));
+        triggerToast(`Removed ${bucket.project} crate`);
+      };
+
+      const allItemsFlat = () => shelves.flatMap(sh => sh.compartments.map(c => ({ ...c, shelfNumber: sh.shelfNumber })));
+
+      const handleExcelFile = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setExcelFileName(file.name);
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const wb = XLSX.read(evt.target.result, { type: 'binary' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            const items = allItemsFlat();
+            const preview = rows.map((row, idx) => {
+              const name = String(row['Name'] || row['name'] || row['Item'] || row['item'] || row['Item Name'] || row['itemName'] || '').trim();
+              const qty = parseFloat(row['Quantity'] || row['quantity'] || row['Qty'] || row['qty'] || row['Stock'] || row['stock'] || '');
+              const matched = items.find(it => it.name.toLowerCase() === name.toLowerCase());
+              return {
+                rowIdx: idx + 2,
+                fileName: name,
+                fileQty: isNaN(qty) ? null : qty,
+                matched: !!matched,
+                existingItem: matched || null,
+                shelfNumber: matched ? matched.shelfNumber : null,
+                currentQty: matched && matched.qty !== undefined ? matched.qty : null,
+              };
+            });
+            setExcelPreview(preview);
+            setShowExcelUploadModal(true);
+          } catch (err) {
+            triggerToast('Failed to parse Excel file', 'error');
+          }
+        };
+        reader.readAsBinaryString(file);
+        e.target.value = '';
+      };
+
+      const handleExcelConfirm = () => {
+        const updates = excelPreview.filter(r => r.matched && r.fileQty !== null);
+        if (updates.length === 0) { triggerToast('No valid updates to apply', 'error'); return; }
+        let updated = 0;
+        setShelves(p => p.map(sh => ({
+          ...sh,
+          compartments: sh.compartments.map(c => {
+            const upd = updates.find(u => u.existingItem && u.existingItem.id === c.id);
+            if (upd) {
+              updated++;
+              const newQty = upd.fileQty;
+              let newStatus = c.status;
+              if (c.maxQty) {
+                const pct = newQty / c.maxQty;
+                if (newQty === 0) newStatus = 'CRITICAL';
+                else if (pct <= 0.2) newStatus = 'CRITICAL';
+                else if (pct <= 0.4) newStatus = 'LOW';
+                else newStatus = 'IN_STOCK';
+              }
+              return { ...c, qty: newQty, status: newStatus };
+            }
+            return c;
+          })
+        })));
+
+        updates.forEach(u => {
+          setLogs(p => [{ id: `LOG-${Date.now().toString().slice(-3)}`, date: new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }), type: 'RESTOCK', item: u.existingItem.name, destination: `Shelf ${u.existingItem.shelfNumber}`, user: 'Excel Upload', note: `Qty: ${u.currentQty} → ${u.fileQty} (via Excel)` }, ...p]);
+        });
+
+        const skipped = excelPreview.filter(r => !r.matched).length;
+        triggerToast(`Updated ${updated} item(s)${skipped > 0 ? `, ${skipped} skipped (no match)` : ''}`);
+        setShowExcelUploadModal(false);
+        setExcelPreview([]);
+        setExcelFileName('');
+      };
+
+      /* ── LOGIN ── */
+      if (!isAuthenticated) {
+        return (
+          <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+            <div className="max-w-sm w-full bg-white rounded-2xl p-8 space-y-6 text-center shadow-card">
+              <div className="flex flex-col items-center space-y-3">
+                <IconChip icon={Warehouse} color="mint" size="lg" />
+                <div>
+                  <h1 className="text-2xl font-extrabold text-charcoal tracking-tight">STTPS.CO</h1>
+                  <p className="text-sm text-slate-500 font-medium mt-0.5">Central Inventory Control — {HUB_ADDRESS}</p>
+                </div>
+              </div>
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div className="space-y-2 text-left">
+                  <label className="text-xs font-semibold text-slate-500 block text-center uppercase tracking-wider">Manager Passcode</label>
+                  <input type="password" maxLength={8} placeholder="\u2022\u2022\u2022\u2022" value={pinInput} onChange={(e) => { setPinInput(e.target.value); if (pinError) setPinError(false); }}
+                    className={`w-full text-center tracking-widest text-xl font-bold py-3 px-4 rounded-xl border-2 transition focus:outline-none ${pinError ? 'border-coral bg-red-50 text-coral' : 'border-slate-200 bg-canvas text-charcoal focus:border-mint focus:bg-white'}`} autoFocus />
+                  {pinError && <p className="text-xs text-coral font-semibold text-center">Invalid Passcode. Please try again.</p>}
+                </div>
+                <button type="submit" className="w-full py-3 bg-charcoal hover:bg-slate-800 text-white font-bold text-sm rounded-xl transition">Access System</button>
+              </form>
+              <button onClick={() => { setPinInput('5252'); setIsAuthenticated(true); if (soundEnabled) playSound('success'); }}
+                className="text-xs font-medium text-slate-500 hover:text-charcoal bg-canvas hover:bg-slate-200 border border-slate-200 px-4 py-2 rounded-xl transition">
+                Demo Passcode: 5252
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      /* ── MAIN APP ── */
+      return (
+        <div className="min-h-screen bg-canvas text-charcoal font-sans flex flex-col">
+
+          {/* Toast */}
+          {toast && (
+            <div className="fixed top-5 right-5 z-[100]">
+              <div className={`px-4 py-3 rounded-xl border text-sm font-semibold flex items-center space-x-2 shadow-card-hover ${toast.type === 'error' ? 'bg-red-50 text-coral border-red-200' : 'bg-charcoal text-white border-slate-800'}`}>
+                <CheckCircle2 className="w-4 h-4 shrink-0" /><span>{toast.msg}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Header */}
+          <header className="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-card">
+            <div className="w-full px-6">
+              <div className="flex items-center justify-between h-16">
+                <div className="flex items-center space-x-3">
+                  <button
+                    onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
+                    className="p-2 -ml-1 text-slate-500 hover:text-charcoal hover:bg-canvas rounded-xl transition flex items-center justify-center"
+                    title={isSidebarExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
+                  >
+                    {isSidebarExpanded ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
+                  </button>
+                  <IconChip icon={Warehouse} color="mint" size="sm" />
+                  <div className="flex items-center space-x-3">
+                    <span className="font-extrabold text-charcoal tracking-tight text-lg">STTPS.CO</span>
+                    <span className="text-xs font-semibold text-slate-400 border-l border-slate-200 pl-3 hidden md:inline">Central Storage — {HUB_ADDRESS}</span>
+                  </div>
+                </div>
+                <div className="flex items-center">
+                  <label className="text-xs font-semibold text-slate-500 hover:text-emerald-700 flex items-center space-x-1.5 transition px-3 py-2 rounded-xl hover:bg-canvas cursor-pointer" title="Upload Excel File">
+                    <Upload className="w-4 h-4" /><span className="hidden md:inline">Upload Excel</span>
+                    <input type="file" accept=".xlsx,.xls,.csv" onChange={handleExcelFile} className="hidden" />
+                  </label>
+                  <button onClick={downloadFullInventoryCSV} className="text-xs font-semibold text-slate-500 hover:text-emerald-700 flex items-center space-x-1.5 transition px-3 py-2 rounded-xl hover:bg-canvas" title="Download Full Inventory CSV">
+                    <Download className="w-4 h-4" /><span className="hidden md:inline">Download CSV</span>
+                  </button>
+                  <button onClick={() => setIsAuthenticated(false)} className="text-xs font-semibold text-slate-400 hover:text-charcoal flex items-center space-x-1.5 transition px-3 py-2 rounded-xl hover:bg-canvas" title="Lock Session">
+                    <LogOut className="w-4 h-4" /><span className="hidden sm:inline">Logout</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Layout Body */}
+          <div className="flex-1 flex min-w-0">
+            {/* ── LEFT SIDEBAR ── */}
+            <aside className={`bg-white border-r border-slate-200/80 flex flex-col shrink-0 transition-all duration-300 ease-in-out ${isSidebarExpanded ? 'w-72' : 'w-16'}`}>
+              <div className="sticky top-16 h-[calc(100vh-4rem)] flex flex-col overflow-y-auto hide-scrollbar">
+                {isSidebarExpanded ? (
+                  <div className="p-4 space-y-4 flex-1">
+                    <div className="flex items-center justify-between py-0.5">
+                      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Navigation</p>
+                      <button onClick={() => setIsSidebarExpanded(false)} className="p-1.5 hover:bg-canvas rounded-xl text-slate-400 hover:text-charcoal transition" title="Collapse Sidebar">
+                        <PanelLeftClose className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input type="text" placeholder="Search inventory..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full bg-canvas pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-charcoal focus:outline-none focus:border-mint focus:bg-white transition" />
+                    </div>
+
+                    <div className="space-y-1">
+                      {[
+                        { id: 'rack', label: 'Shelf Visualizer', icon: Box, badge: lowStockCount ? `${lowStockCount}` : null },
+                        { id: 'inventory', label: 'Master Table', icon: Layers },
+                        { id: 'suppliers', label: 'Suppliers', icon: BookOpen, badge: `${suppliers.length}` },
+                        { id: 'logs', label: 'Audit Logs', icon: ArrowRightLeft }
+                      ].map((item) => {
+                        const Icon = item.icon; const isActive = activeTab === item.id;
+                        return (
+                          <button key={item.id} onClick={() => setActiveTab(item.id)}
+                            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${isActive ? 'bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200/60' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'}`}>
+                            <div className="flex items-center space-x-2.5 min-w-0">
+                              <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
+                              <span className="truncate">{item.label}</span>
+                            </div>
+                            {item.badge && (
+                              <span className={`px-2 py-0.5 text-[11px] font-semibold rounded-full ${isActive ? 'bg-emerald-200/60 text-emerald-900' : 'bg-slate-100 text-slate-600'}`}>{item.badge}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="border-t border-slate-100 pt-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Company</span>
+                        <button onClick={() => setShowAddCompanyModal(true)} className="text-xs font-bold text-mint-dark hover:text-mint flex items-center space-x-0.5 transition">
+                          <Plus className="w-3 h-3" /><span>Add</span>
+                        </button>
+                      </div>
+                      <div className="space-y-1 mt-2">
+                        <button onClick={() => setSelectedBrand('ALL')} className={`w-full text-left px-3 py-2 rounded-xl text-sm font-medium transition ${selectedBrand === 'ALL' ? 'bg-mint-light text-mint-dark font-bold' : 'text-slate-500 hover:bg-canvas'}`}>
+                          All Companies ({companies.length})
+                        </button>
+                        {companies.map(c => (
+                          <button key={c} onClick={() => setSelectedBrand(c)} className={`w-full text-left px-3 py-2 rounded-xl text-sm font-medium transition flex items-center justify-between ${selectedBrand === c ? 'bg-mint-light text-mint-dark font-bold' : 'text-slate-500 hover:bg-canvas'}`}>
+                            <span className="truncate">{c}</span>
+                            {selectedBrand === c && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Collapsed Mini-Sidebar Icon Rail */
+                  <div className="p-2.5 flex flex-col items-center space-y-3 flex-1">
+                    <button onClick={() => setIsSidebarExpanded(true)} className="p-2 hover:bg-canvas rounded-xl text-slate-400 hover:text-charcoal transition" title="Expand Sidebar">
+                      <PanelLeftOpen className="w-5 h-5" />
+                    </button>
+                    <div className="w-full h-px bg-slate-100 my-1"></div>
+                    {[
+                      { id: 'rack', label: 'Shelf Visualizer', icon: Box },
+                      { id: 'inventory', label: 'Master Table', icon: Layers },
+                      { id: 'suppliers', label: 'Suppliers', icon: BookOpen },
+                      { id: 'logs', label: 'Audit Logs', icon: ArrowRightLeft }
+                    ].map((item) => {
+                      const Icon = item.icon; const isActive = activeTab === item.id;
+                      return (
+                        <button key={item.id} onClick={() => setActiveTab(item.id)} title={item.label}
+                          className={`w-10 h-10 flex items-center justify-center rounded-xl transition ${isActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-700'}`}>
+                          <Icon className="w-5 h-5" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </aside>
+
+            {/* Main Content Area */}
+            <main className="flex-1 min-w-0 p-8 space-y-8 overflow-y-auto">
+
+              {/* Content */}
+              <div className="min-w-0 space-y-8">
+
+                {/* ── 3D RACK WORKSPACE ── */}
+                {activeTab === 'rack' && (
+                  <div>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+                      <div>
+                        <h2 className="text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2.5">
+                          <Warehouse className="w-5 h-5 text-emerald-600" />
+                          <span>Central Rack — {HUB_ADDRESS}</span>
+                        </h2>
+                        <p className="text-sm text-slate-400 mt-0.5">Central storage hub. Restock items here, then teams take equipment &amp; stock into their crates to run operations.</p>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <button onClick={() => setShowAddShelfModal(true)} className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+                          <Plus className="w-3.5 h-3.5" /><span>Add Shelf</span>
+                        </button>
+                        <button onClick={() => { const all = Object.values(expandedShelves).every(Boolean); const ns = {}; shelves.forEach(s => { ns[s.shelfNumber] = !all; }); setExpandedShelves(ns); }}
+                          className="px-3.5 py-2 bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-50 text-xs font-medium rounded-xl transition shadow-sm">Toggle All</button>
+                      </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-3 gap-3 mb-6">
+                      <div className="bg-emerald-50/60 border border-emerald-200/50 rounded-xl p-3 flex items-start gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><Download className="w-4 h-4" /></div>
+                        <div>
+                          <p className="text-xs font-bold text-emerald-800">1 · Receive &amp; Restock</p>
+                          <p className="text-[11px] text-emerald-700/80 mt-0.5 leading-snug">Suppliers deliver stock to {HUB_ADDRESS}. Restock items into their shelf bays on this rack.</p>
+                        </div>
+                      </div>
+                      <div className="bg-blue-50/60 border border-blue-200/50 rounded-xl p-3 flex items-start gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0"><Truck className="w-4 h-4" /></div>
+                        <div>
+                          <p className="text-xs font-bold text-blue-700">2 · Teams Take Stock</p>
+                          <p className="text-[11px] text-blue-700/80 mt-0.5 leading-snug">Each company team drags what they need into their crate and confirms dispatch (staff + code + qty).</p>
+                        </div>
+                      </div>
+                      <div className="bg-rose-50/60 border border-rose-200/50 rounded-xl p-3 flex items-start gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><ArrowRightLeft className="w-4 h-4" /></div>
+                        <div>
+                          <p className="text-xs font-bold text-rose-700">3 · Return or Repair</p>
+                          <p className="text-[11px] text-rose-700/80 mt-0.5 leading-snug">Return equipment to central to be stored, or flag it as malfunctioning for repair.</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col xl:flex-row gap-6 items-start">
+                      {/* 1. 3D Storage Rack with Flat Colors & Connecting Dotted Lines */}
+                      <div className="w-full xl:w-[480px] flex-shrink-0">
+                        <div className="bg-white rounded-2xl shadow-card border border-slate-200/60 p-5">
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-2">
+                              <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
+                              <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">3D Warehouse Rack</p>
+                            </div>
+                            <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/50">{filteredShelves.length} Tiered Bays</span>
+                          </div>
+
+                          {/* 3D SVG Warehouse Rack with Flat Colors & Dotted Connecting Pointer Lines */}
+                          <div className="w-full">
+                            <svg viewBox="0 0 520 540" className="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                              <defs>
+                                <linearGradient id="steelV" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#64748B" />
+                                  <stop offset="45%" stopColor="#334155" />
+                                  <stop offset="100%" stopColor="#0F172A" />
+                                </linearGradient>
+                                <linearGradient id="steelSide" x1="0" y1="0" x2="1" y2="0">
+                                  <stop offset="0%" stopColor="#2A3A52" />
+                                  <stop offset="100%" stopColor="#0B1120" />
+                                </linearGradient>
+                                <linearGradient id="steelBar" x1="0" y1="0" x2="1" y2="0">
+                                  <stop offset="0%" stopColor="#475569" />
+                                  <stop offset="35%" stopColor="#94A3B8" />
+                                  <stop offset="65%" stopColor="#94A3B8" />
+                                  <stop offset="100%" stopColor="#334155" />
+                                </linearGradient>
+                                <linearGradient id="steelBarGreen" x1="0" y1="0" x2="1" y2="0">
+                                  <stop offset="0%" stopColor="#059669" />
+                                  <stop offset="45%" stopColor="#34D399" />
+                                  <stop offset="100%" stopColor="#047857" />
+                                </linearGradient>
+                                <linearGradient id="steelBarAmber" x1="0" y1="0" x2="1" y2="0">
+                                  <stop offset="0%" stopColor="#B45309" />
+                                  <stop offset="45%" stopColor="#FBBF24" />
+                                  <stop offset="100%" stopColor="#D97706" />
+                                </linearGradient>
+                                <linearGradient id="deckTop" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#FFFFFF" />
+                                  <stop offset="45%" stopColor="#E7EDF3" />
+                                  <stop offset="100%" stopColor="#C7D2DE" />
+                                </linearGradient>
+                                <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+                                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                                </linearGradient>
+                                <linearGradient id="occl" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#0F172A" stopOpacity="0" />
+                                  <stop offset="100%" stopColor="#0F172A" stopOpacity="0.4" />
+                                </linearGradient>
+                                <radialGradient id="floorShade" cx="0.5" cy="0.5" r="0.5">
+                                  <stop offset="0%" stopColor="#0F172A" stopOpacity="0.3" />
+                                  <stop offset="60%" stopColor="#0F172A" stopOpacity="0.12" />
+                                  <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
+                                </radialGradient>
+                                <filter id="softShadow" x="-60%" y="-60%" width="220%" height="220%">
+                                  <feDropShadow dx="0" dy="3" stdDeviation="2.6" floodColor="#0F172A" floodOpacity="0.16" />
+                                </filter>
+                              </defs>
+
+                              {/* Floor stage: soft studio shadow + concrete slab */}
+                              <ellipse cx="132" cy="526" rx="152" ry="16" fill="url(#floorShade)" />
+                              <rect x="0" y="512" width="252" height="10" rx="3" fill="#E2E8F0" />
+                              <rect x="0" y="520" width="252" height="5" rx="1.5" fill="#CBD5E1" opacity="0.9" />
+                              <line x1="2" y1="520" x2="250" y2="520" stroke="#FFFFFF" strokeWidth="1" opacity="0.7" />
+
+                              {/* Rear depth columns */}
+                              <rect x="42" y="24" width="7" height="482" rx="1" fill="#1E293B" />
+                              <rect x="49" y="24" width="3" height="482" rx="1" fill="#0F172A" />
+                              <rect x="201" y="24" width="7" height="482" rx="1" fill="#1E293B" />
+                              <rect x="208" y="24" width="3" height="482" rx="1" fill="#0F172A" />
+
+                              {/* Rear diagonal steel bracing with corner plates */}
+                              <g opacity="0.9">
+                                <line x1="47" y1="30" x2="205" y2="502" stroke="#475569" strokeWidth="2.5" />
+                                <line x1="205" y1="30" x2="47" y2="502" stroke="#475569" strokeWidth="2.5" />
+                                <line x1="47" y1="32" x2="204" y2="500" stroke="#94A3B8" strokeWidth="0.8" opacity="0.5" />
+                                <line x1="206" y1="31" x2="48" y2="501" stroke="#94A3B8" strokeWidth="0.8" opacity="0.5" />
+                                <circle cx="47" cy="30" r="3.2" fill="#334155" />
+                                <circle cx="205" cy="30" r="3.2" fill="#334155" />
+                                <circle cx="47" cy="502" r="3.2" fill="#334155" />
+                                <circle cx="205" cy="502" r="3.2" fill="#334155" />
+                              </g>
+
+                              {/* 3D Tier Shelves */}
+                              {filteredShelves.map((shelf, idx) => {
+                                const yPos = 36 + (idx * 78);
+                                const isExpanded = expandedShelves[shelf.shelfNumber];
+                                const hasLow = shelf.compartments.some(c => c.status === 'LOW' || c.status === 'CRITICAL');
+                                const hasDispatched = shelf.compartments.some(c => c.status === 'DISPATCHED');
+                                const itemCount = shelf.compartments.length;
+                                const beamFill = isExpanded ? 'url(#steelBarGreen)' : hasLow ? 'url(#steelBarAmber)' : 'url(#steelBar)';
+                                const lineStroke = isExpanded ? '#10B981' : hasLow ? '#F59E0B' : '#CBD5E1';
+                                const beamY = yPos + 44;
+                                const labelY = yPos + 16;
+                                const leaderMidY = labelY + 24;
+                                const deck = `24,${beamY} 46,${yPos + 28} 206,${yPos + 28} 228,${beamY}`;
+
+                                return (
+                                  <g key={shelf.shelfNumber} onClick={() => toggleShelfExpand(shelf.shelfNumber)} className="cursor-pointer group">
+                                    {/* Steel deck surface (matte, softly lit from above) */}
+                                    <polygon points={deck} fill="url(#deckTop)" className="transition-colors duration-200" />
+                                    <polygon points={deck} fill="#10B981" opacity={isExpanded ? 0.14 : 0} style={{ transition: 'opacity 200ms' }} />
+                                    <line x1="47" y1={yPos + 29} x2="205" y2={yPos + 29} stroke={isExpanded ? '#6EE7B7' : '#B0BECB'} strokeWidth="1.3" opacity="0.7" />
+
+                                    {/* Wire deck rails (steel rods with highlight) */}
+                                    <line x1="85" y1={beamY} x2="99" y2={yPos + 28} stroke="#94A3B8" strokeWidth="1.5" />
+                                    <line x1="84" y1={beamY} x2="98" y2={yPos + 28} stroke="#E2E8F0" strokeWidth="0.6" opacity="0.8" />
+                                    <line x1="147" y1={beamY} x2="161" y2={yPos + 28} stroke="#94A3B8" strokeWidth="1.5" />
+                                    <line x1="146" y1={beamY} x2="160" y2={yPos + 28} stroke="#E2E8F0" strokeWidth="0.6" opacity="0.8" />
+
+                                    {/* Molded plastic storage bins (solid product colors) */}
+                                    {shelf.compartments.slice(0, 3).map((c, cIdx) => {
+                                      const boxX = 56 + (cIdx * 50);
+                                      const boxY = yPos + 16;
+                                      const isBoxDisp = c.status === 'DISPATCHED';
+                                      const isBoxLow = c.status === 'LOW' || c.status === 'CRITICAL';
+                                      const base = isBoxDisp ? '#94A3B8' : (c.color || '#0284C7');
+                                      const sideC = shade(base, -0.26);
+                                      const topC = shade(base, 0.32);
+                                      return (
+                                        <g key={c.id} opacity={isBoxDisp ? 0.5 : 1}>
+                                          <ellipse cx={boxX + 18} cy={boxY + 22.5} rx="20.5" ry="2.8" fill="#0F172A" opacity="0.2" />
+                                          <polygon points={`${boxX + 36},${boxY} ${boxX + 42},${boxY - 5} ${boxX + 42},${boxY + 17} ${boxX + 36},${boxY + 22}`} fill={sideC} />
+                                          <polygon points={`${boxX},${boxY} ${boxX + 6},${boxY - 5} ${boxX + 42},${boxY - 5} ${boxX + 36},${boxY}`} fill={topC} />
+                                          <polygon points={`${boxX + 1},${boxY} ${boxX + 7},${boxY - 4.5} ${boxX + 41},${boxY - 4.5} ${boxX + 35},${boxY}`} fill="#FFFFFF" opacity="0.18" />
+                                          <rect x={boxX} y={boxY} width="36" height="22" rx="2.5" fill={base} />
+                                          <line x1={boxX + 1.5} y1={boxY} x2={boxX + 34.5} y2={boxY} stroke={shade(base, -0.22)} strokeWidth="1" opacity="0.55" />
+                                          <rect x={boxX + 1.5} y={boxY + 1.5} width="33" height="4" rx="1.8" fill="url(#sheen)" opacity={isBoxDisp ? 0.25 : 0.5} />
+                                          <rect x={boxX + 1.5} y={boxY + 1.5} width="1.5" height="19" fill="#FFFFFF" opacity="0.35" />
+                                          <rect x={boxX + 1.5} y={boxY + 17.5} width="33" height="3.5" rx="1.2" fill="url(#occl)" opacity="0.5" />
+                                          <rect x={boxX + 7} y={boxY + 8} width="17" height="7.5" rx="1.5" fill="#FFFFFF" opacity={isBoxDisp ? 0.6 : 0.95} />
+                                          <line x1={boxX + 9} y1={boxY + 11} x2={boxX + 22} y2={boxY + 11} stroke="#CBD5E1" strokeWidth="1" />
+                                          <line x1={boxX + 9} y1={boxY + 13.5} x2={boxX + 20} y2={boxY + 13.5} stroke="#E2E8F0" strokeWidth="0.8" />
+                                          {isBoxLow && <rect x={boxX + 26} y={boxY + 2.5} width="8.5" height="6" rx="1.2" fill="#F59E0B" opacity="0.95" />}
+                                        </g>
+                                      );
+                                    })}
+
+                                    {/* Front steel beam (horizontal tubular with sheen) */}
+                                    <rect x="16" y={beamY} width="218" height="20" rx="3" fill={beamFill} className="transition-colors duration-200" />
+                                    <rect x="17.5" y={beamY + 1} width="215" height="2" rx="1" fill="#FFFFFF" opacity="0.32" />
+                                    <rect x="16" y={beamY + 17} width="218" height="3" rx="1.5" fill="#0F172A" opacity="0.18" />
+                                    <circle cx="26" cy={beamY + 10} r="2" fill="#0F172A" opacity="0.35" />
+                                    <circle cx="212" cy={beamY + 10} r="2" fill="#0F172A" opacity="0.35" />
+
+                                    {/* Shelf Tag on Beam */}
+                                    <rect x="22" y={beamY + 3.5} width="40" height="13" rx="3" fill="#0F172A" opacity="0.9" />
+                                    <text x="42" y={beamY + 13} textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="700" fontFamily="Inter, sans-serif">
+                                      BAY-{shelf.shelfNumber}
+                                    </text>
+
+                                    {/* Item Count Pill on Beam */}
+                                    <rect x="172" y={beamY + 3.5} width="56" height="13" rx="6.5" fill="#0F172A" opacity="0.75" />
+                                    <circle cx="180" cy={beamY + 10} r="2.5" fill={isExpanded ? '#34D399' : hasLow ? '#FBBF24' : '#6EE7B7'} />
+                                    <text x="187" y={beamY + 13} fill="#FFFFFF" fontSize="8" fontWeight="600" fontFamily="Inter, sans-serif">
+                                      {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                                    </text>
+
+                                    {/* ── DOTTED LEADER LINE Connecting Beam to Shelf Label ── */}
+                                    <circle cx="222" cy={beamY + 10} r="3" fill={beamFill} className="transition-colors duration-200" />
+                                    <polyline
+                                      points={`222,${beamY + 10} 265,${beamY + 10} 290,${leaderMidY} 316,${leaderMidY}`}
+                                      fill="none"
+                                      stroke={lineStroke}
+                                      strokeWidth={isExpanded ? "2" : "1.2"}
+                                      strokeDasharray={isExpanded ? "none" : "3 3"}
+                                      opacity={isExpanded ? 1 : 0.75}
+                                    />
+                                    <circle cx="316" cy={leaderMidY} r="2" fill={lineStroke} />
+
+                                    {/* ── SHELF LABEL CARD ON THE RIGHT ── */}
+                                    <g transform={`translate(320, ${labelY})`}>
+                                      <rect
+                                        x="0"
+                                        y="0"
+                                        width="190"
+                                        height="48"
+                                        rx="10"
+                                        fill={isExpanded ? "#F0FDF4" : "#FFFFFF"}
+                                        stroke={isExpanded ? "#10B981" : "#E2E8F0"}
+                                        strokeWidth={isExpanded ? "1.8" : "1"}
+                                        filter="url(#softShadow)"
+                                        className="transition-colors duration-200"
+                                      />
+                                      <rect
+                                        x="9"
+                                        y="9"
+                                        width="30"
+                                        height="30"
+                                        rx="7"
+                                        fill={isExpanded ? "#10B981" : "#F1F5F9"}
+                                      />
+                                      <text x="24" y="28" textAnchor="middle" fill={isExpanded ? "#FFFFFF" : "#334155"} fontSize="12" fontWeight="700" fontFamily="Inter, sans-serif">
+                                        {shelf.shelfNumber}
+                                      </text>
+                                      <text x="48" y="22" fill={isExpanded ? "#065F46" : "#1E293B"} fontSize="11.5" fontWeight="600" fontFamily="Inter, sans-serif">
+                                        {shelf.title.length > 17 ? shelf.title.substring(0, 17) + '...' : shelf.title}
+                                      </text>
+                                      <text x="48" y="36" fill="#64748B" fontSize="9" fontWeight="400" fontFamily="Inter, sans-serif">
+                                        {itemCount} items · {hasLow ? 'Low Stock' : hasDispatched ? 'Dispatched' : 'In Stock'}
+                                      </text>
+                                      <circle
+                                        cx="176"
+                                        cy="24"
+                                        r="4"
+                                        fill={hasLow ? '#F59E0B' : hasDispatched ? '#94A3B8' : '#10B981'}
+                                      />
+                                    </g>
+                                  </g>
+                                );
+                              })}
+
+                              {/* Front columns (matte graphite steel, 3/4 depth) */}
+                              <g filter="url(#softShadow)">
+                                <rect x="12" y="14" width="14" height="502" rx="2" fill="url(#steelV)" />
+                                <rect x="26" y="14" width="6" height="502" rx="1.5" fill="url(#steelSide)" />
+                                <rect x="13" y="16" width="1.6" height="498" rx="0.5" fill="#FFFFFF" opacity="0.22" />
+                                {[...Array(22)].map((_, pi) => (
+                                  <rect key={`pl-${pi}`} x="17" y={25 + (pi * 22)} width="3.5" height="8" rx="1" fill="#0F172A" opacity="0.9" />
+                                ))}
+                                <polygon points="4,510 28,510 30,518 2,518" fill="url(#steelSide)" />
+                                <polygon points="4,510 28,510 29,512 3,512" fill="#FFFFFF" opacity="0.12" />
+                              </g>
+                              <g filter="url(#softShadow)">
+                                <rect x="222" y="14" width="14" height="502" rx="2" fill="url(#steelV)" />
+                                <rect x="236" y="14" width="6" height="502" rx="1.5" fill="url(#steelSide)" />
+                                <rect x="223" y="16" width="1.6" height="498" rx="0.5" fill="#FFFFFF" opacity="0.22" />
+                                {[...Array(22)].map((_, pi) => (
+                                  <rect key={`pr-${pi}`} x="231" y={25 + (pi * 22)} width="3.5" height="8" rx="1" fill="#0F172A" opacity="0.9" />
+                                ))}
+                                <polygon points="216,510 240,510 242,518 214,518" fill="url(#steelSide)" />
+                                <polygon points="216,510 240,510 241,512 215,512" fill="#FFFFFF" opacity="0.12" />
+                              </g>
+
+                              {/* Top Connecting Beam (roof rail) */}
+                              <g filter="url(#softShadow)">
+                                <polygon points="12,16 24,8 240,8 252,16" fill="url(#steelSide)" />
+                                <rect x="12" y="13" width="228" height="6" rx="1" fill="url(#steelV)" />
+                                <rect x="13" y="14" width="226" height="1.6" fill="#FFFFFF" opacity="0.3" />
+                              </g>
+                            </svg>
+                          </div>
+
+                          {/* Quick interactive hint */}
+                          <div className="mt-4 flex items-center justify-between text-xs text-slate-500 font-semibold px-1 pt-2 border-t border-slate-100">
+                            <span className="flex items-center gap-1.5">
+                              <Box className="w-4 h-4 text-mint-dark" />
+                              <span>Click any tier beam to view shelf</span>
+                            </span>
+                            <span className="text-xs font-bold text-slate-600 bg-canvas px-2.5 py-1 rounded-lg border border-slate-200">
+                              {expandedShelves && Object.values(expandedShelves).filter(Boolean).length} of {filteredShelves.length} Active
+                            </span>
+                          </div>
+
+                          {/* Drag instruction */}
+                          {draggedItem && (
+                            <div className="mt-3 p-3 bg-mint-light border border-mint/30 rounded-xl text-center animate-pulse">
+                              <p className="text-xs font-extrabold text-mint-dark flex items-center justify-center gap-1.5">
+                                <span>Dragging: {draggedItem.name}</span>
+                                <span>→ Drop into crate on the right</span>
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* 2. Shelf Contents Panel (Center) */}
+                      <div className="flex-1 min-w-0">
+                        {filteredShelves.some(sh => expandedShelves[sh.shelfNumber]) ? (
+                          <div className="space-y-4">
+                            {filteredShelves.filter(sh => expandedShelves[sh.shelfNumber]).map((shelf) => {
+                              const inStock = shelf.compartments.filter(c => c.status === 'IN_STOCK').length;
+                              const low = shelf.compartments.filter(c => c.status === 'LOW' || c.status === 'CRITICAL').length;
+                              const dispatched = shelf.compartments.filter(c => c.status === 'DISPATCHED').length;
+                              return (
+                                <div key={shelf.shelfNumber} className="bg-white rounded-2xl shadow-card border border-slate-200/60 overflow-hidden animate-slide-in">
+                                  <div className="px-5 py-4 flex items-center justify-between border-b border-slate-100">
+                                    <div className="flex items-center space-x-3.5">
+                                      <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col items-center justify-center shrink-0">
+                                        <span className="text-[9px] font-semibold text-slate-400 uppercase leading-none">Bay</span>
+                                        <span className="text-base font-bold text-slate-700 leading-none mt-0.5">{shelf.shelfNumber}</span>
+                                      </div>
+                                      <div className="min-w-0">
+                                        <h3 className="font-bold text-slate-800 text-base tracking-tight leading-tight truncate">{shelf.title}</h3>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center space-x-2 ml-4">
+                                      <div className="hidden lg:block text-xs font-medium text-slate-600 mr-1 whitespace-nowrap">
+                                        {[inStock > 0 && `${inStock} in stock`, low > 0 && `${low} low`, dispatched > 0 && `${dispatched} dispatched`].filter(Boolean).join(' · ')}
+                                      </div>
+                                      <button onClick={() => { setTargetShelfNumForNewItem(shelf.shelfNumber); setShowAddItemModal(true); }} className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200/70 text-slate-700 font-medium text-xs rounded-xl transition flex items-center space-x-1 shadow-sm">
+                                        <Plus className="w-3.5 h-3.5" /><span className="hidden sm:inline">Add</span>
+                                      </button>
+                                      <button onClick={() => handleDeleteShelf(shelf.shelfNumber)} className="p-1.5 text-slate-300 hover:text-rose-500 rounded-xl transition"><Trash2 className="w-3.5 h-3.5" /></button>
+                                      <button onClick={() => toggleShelfExpand(shelf.shelfNumber)} className="p-1.5 text-slate-400 hover:text-slate-600 transition">
+                                        <ChevronUp className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                  <div className="px-5 py-5 grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">
+                                    {shelf.compartments.map((comp, compIdx) => {
+                                      const isLow = comp.status === 'LOW' || comp.status === 'CRITICAL';
+                                      const isDisp = comp.status === 'DISPATCHED';
+                                      const isMalf = comp.status === 'MALFUNCTION';
+                                      const isEquipment = comp.qty === undefined;
+                                      const isExpanded = expandedCardId === comp.id;
+                                      const cardCode = isEquipment ? comp.equipmentCode : comp.barcode;
+
+                                      return (
+                                        <div key={comp.id} draggable={comp.status !== 'DISPATCHED'} onClick={() => setExpandedCardId(prev => prev === comp.id ? null : comp.id)}
+                                          onDragStart={(e) => handleDragStart(e, comp, shelf.shelfNumber)}
+                                          onDragEnd={handleDragEnd}
+                                          className={`relative cursor-grab active:cursor-grabbing rounded-xl border transition-all duration-150 hover:shadow-card-hover overflow-hidden ${draggedItem?.id === comp.id ? 'opacity-40 scale-95' : ''} ${isExpanded ? 'ring-2 ring-emerald-400/50 border-emerald-300' : ''} ${isMalf ? 'border-rose-200 bg-rose-50/30' : isDisp ? 'border-slate-200 bg-slate-50/50' : isLow ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
+
+                                          <div className="absolute left-0 top-0 bottom-0 w-[5px] bg-slate-300" style={{ backgroundColor: comp.color || '#94A3B8' }} />
+
+                                          {/* Compact: color band by name + code + status only */}
+                                          <div className="p-3 pl-3.5 flex items-center justify-between gap-2.5">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                              <div className="min-w-0 leading-tight">
+                                                <h4 className="text-[13px] font-semibold text-slate-800 truncate">{shortName(comp.name)}</h4>
+                                                <EqCode code={cardCode} className="text-[10px]" />
+                                              </div>
+                                            </div>
+                                            <div className="shrink-0">
+                                              {isEquipment ? <EquipmentStatus status={comp.status} /> : <StatusBadge status={comp.status} />}
+                                            </div>
+                                          </div>
+
+                                          {/* Expanded: detail only on click */}
+                                          {isExpanded && (
+                                            <div className="px-3.5 pb-3.5 pt-3 border-t border-slate-100 bg-slate-50/40">
+                                              <div className="flex items-start gap-2">
+                                                <i className={`${typeIconOf(comp.name)} text-[13px] text-slate-400 leading-none mt-0.5 shrink-0`} />
+                                                {comp.description ? <p className="text-xs text-slate-500 leading-relaxed">{comp.description}</p> : <p className="text-xs text-slate-400">No description saved</p>}
+                                              </div>
+                                              <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-slate-500">
+                                                <span className="truncate flex items-center gap-1 min-w-0"><MapPin className="w-3 h-3 text-slate-300 shrink-0" /><span className="truncate">{comp.holder || comp.location}</span></span>
+                                                {!isEquipment
+                                                  ? <span className="shrink-0 font-medium text-slate-600">{comp.qty} / {comp.maxQty} {comp.unit}</span>
+                                                  : comp.serial ? <span className="shrink-0 font-mono text-[11px] text-slate-400">S/N {comp.serial}</span> : null}
+                                              </div>
+                                              {!isEquipment && (
+                                                <div className="mt-2 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                                                  <div className={`h-full rounded-full ${isLow ? 'bg-amber-400' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, (comp.qty / comp.maxQty) * 100)}%` }} />
+                                                </div>
+                                              )}
+                                              <div className="mt-3 grid grid-cols-3 gap-2">
+                                                <button onClick={(e) => { e.stopPropagation(); setExpandedCardId(null); setSelectedItem(comp); }} className="py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 font-medium rounded-lg text-xs flex items-center justify-center gap-1.5">
+                                                  <Package className="w-3.5 h-3.5" /><span>Details</span>
+                                                </button>
+                                                <button onClick={(e) => { e.stopPropagation(); handleOpenEdit(comp); }} className="py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium rounded-lg text-xs flex items-center justify-center gap-1.5">
+                                                  <Pencil className="w-3.5 h-3.5" /><span>Edit</span>
+                                                </button>
+                                                <button onClick={(e) => { e.stopPropagation(); handleDeleteCard(comp); }} className="py-1.5 bg-white hover:bg-rose-50 border border-slate-200 text-rose-500 font-medium rounded-lg text-xs flex items-center justify-center gap-1.5">
+                                                  <Trash2 className="w-3.5 h-3.5" /><span>Delete</span>
+                                                </button>
+                                              </div>
+                                            </div>
+                                          )}
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="bg-white rounded-2xl shadow-card border border-slate-100 p-12 text-center">
+                            <Box className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                            <p className="text-slate-400 text-sm font-medium">Select a shelf on the rack to view its contents</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 3. Staff Crates Column (Most Right) */}
+                      <div className="w-full xl:w-72 flex-shrink-0">
+                        <div className="bg-white rounded-2xl shadow-card border border-slate-200/60 p-4 sticky top-24">
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center space-x-2">
+                              <Box className="w-4 h-4 text-emerald-600" />
+                              <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">Staff Crates</p>
+                            </div>
+                            <button onClick={() => setShowAddBucketModal(true)} className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center space-x-1 px-2.5 py-1 bg-emerald-50 rounded-lg transition border border-emerald-200/50">
+                              <Plus className="w-3 h-3" /><span>Add Crate</span>
+                            </button>
+                          </div>
+
+                          <div className="space-y-3">
+                            {buckets.map(bucket => {
+                              const isOut = bucket.confirmed;
+                              const statusLabel = isOut ? 'OUT' : 'READY';
+                              const itemCount = bucket.items.length;
+                              const hasMalf = bucket.items.some(i => i.dispatchStatus === 'MALFUNCTION');
+                              return (
+                                <div key={bucket.id}
+                                  onClick={() => { setActiveCrate(bucket); setShowCrateModal(true); }}
+                                  onDragOver={(e) => handleBucketDragOver(e, bucket.id)}
+                                  onDragLeave={handleBucketDragLeave}
+                                  onDrop={(e) => handleBucketDrop(e, bucket)}
+                                  className={`cursor-pointer rounded-xl border transition-all duration-150 overflow-hidden bg-white ${dragOverBucket === bucket.id ? 'ring-2 ring-emerald-500 border-emerald-500 shadow-md' : hasMalf ? 'border-rose-300' : 'border-slate-200/80 hover:border-slate-300'}`}>
+
+                                  {/* Top subtle colored bar */}
+                                  <div className="h-1.5" style={{ backgroundColor: bucket.color }} />
+
+                                  {/* Interior items area */}
+                                  <div className="p-3 bg-slate-50/50 min-h-[72px] relative border-b border-slate-100">
+                                    {/* Status badge */}
+                                    <span className={`absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[9px] font-semibold border ${isOut ? 'bg-amber-50 text-amber-700 border-amber-200/60' : 'bg-emerald-50 text-emerald-700 border-emerald-200/60'}`}>
+                                      {statusLabel}
+                                    </span>
+
+                                    {itemCount > 0 ? (
+                                      <div className="space-y-1 pr-12">
+                                        {bucket.items.slice(0, 3).map(item => (
+                                          <div key={item.id} className="flex items-center gap-1.5">
+                                            {item.dispatchStatus === 'MALFUNCTION'
+                                              ? <AlertTriangle className="w-2.5 h-2.5 text-rose-500 shrink-0" />
+                                              : <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: bucket.color }} />}
+                                            <span className={`text-[11px] truncate ${item.dispatchStatus === 'MALFUNCTION' ? 'font-semibold text-rose-600 line-through' : 'font-medium text-slate-700'}`}>{shortName(item.name)}</span>
+                                          </div>
+                                        ))}
+                                        {itemCount > 3 && <span className="text-[10px] text-slate-400 font-normal">+{itemCount - 3} more</span>}
+                                      </div>
+                                    ) : (
+                                      <div className="flex items-center justify-center h-[52px]">
+                                        <span className="text-[11px] text-slate-400 font-normal">{draggedItem ? '↓ Drop here' : 'No items inside'}</span>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {/* Crate info header */}
+                                  <div className="p-3 bg-white">
+                                    <p className="text-xs font-semibold text-slate-800 truncate flex items-center gap-1.5">
+                                      {bucket.project}
+                                      {hasMalf && <AlertTriangle className="w-3 h-3 text-rose-500" />}
+                                    </p>
+                                    <div className="flex items-center justify-between mt-1 text-[11px] text-slate-400">
+                                      <span>{itemCount} item{itemCount !== 1 ? 's' : ''} · Click to manage</span>
+                                      <span className="font-medium text-slate-500 truncate ml-2">{bucket.owner}</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 2: MASTER TABLE */}
+                {activeTab === 'inventory' && (
+                  <div className="bg-white rounded-2xl shadow-card border border-slate-100 overflow-hidden">
+                    <div className="px-6 py-5 flex items-center justify-between border-b border-slate-100">
+                      <div className="flex items-center space-x-3">
+                        <IconChip icon={Layers} color="blue" size="md" />
+                        <div>
+                          <h2 className="text-lg font-bold text-charcoal">Master Inventory Table</h2>
+                          <p className="text-sm text-slate-500">Complete item registry and location map</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-slate-400 font-bold text-xs uppercase tracking-wider">
+                            <th className="py-3 px-6">Item Name</th>
+                            <th className="py-3 px-4">Location</th>
+                            <th className="py-3 px-4">Company</th>
+                            <th className="py-3 px-4">Barcode</th>
+                            <th className="py-3 px-4">Stock / Holder</th>
+                            <th className="py-3 px-4 text-right">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-50">
+                          {allCompartmentsList.map(comp => (
+                            <tr key={comp.id} className="hover:bg-canvas/50 transition">
+                              <td className="py-3.5 px-6">
+                                <div className="flex items-center space-x-3">
+                                  <StatusBadge status={comp.status} />
+                                  <span className="font-semibold text-charcoal">{comp.name}</span>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-slate-500 text-xs font-medium">{comp.location}</td>
+                              <td className="py-3.5 px-4"><span className="px-2 py-1 rounded-lg text-xs font-semibold bg-canvas text-slate-600">{comp.brand}</span></td>
+                              <td className="py-3.5 px-4 text-slate-500 font-mono text-xs">{comp.barcode}</td>
+                              <td className="py-3.5 px-4 font-semibold text-sm">
+                                {comp.qty !== undefined ? <span>{comp.qty} / {comp.maxQty} <span className="text-slate-400 font-medium">{comp.unit}</span></span> : <span className="text-slate-500">{comp.holder || 'Storage'}</span>}
+                              </td>
+                              <td className="py-3.5 px-4 text-right">
+                                <button onClick={() => setSelectedItem(comp)} className="px-3 py-1.5 border border-slate-200 text-charcoal font-semibold text-xs rounded-lg hover:bg-canvas transition">Manage</button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 3: SUPPLIERS */}
+                {activeTab === 'suppliers' && (
+                  <div className="bg-white rounded-2xl shadow-card border border-slate-100 overflow-hidden">
+                    <div className="px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 gap-3">
+                      <div className="flex items-center space-x-3">
+                        <IconChip icon={BookOpen} color="teal" size="md" />
+                        <div>
+                          <h2 className="text-lg font-bold text-charcoal">Supplier Contacts</h2>
+                          <p className="text-sm text-slate-500">Manage vendors and supply categories</p>
+                        </div>
+                      </div>
+                      <button onClick={() => setShowAddSupplierModal(true)} className="px-4 py-2 bg-charcoal hover:bg-slate-800 text-white font-semibold text-sm rounded-xl transition flex items-center space-x-1.5 self-start">
+                        <Plus className="w-4 h-4" /><span>Add Supplier</span>
+                      </button>
+                    </div>
+                    <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                      {filteredSuppliers.map(sup => (
+                        <div key={sup.id} className="bg-canvas rounded-2xl p-5 space-y-3 relative border border-slate-100 hover:shadow-card transition-shadow">
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-start space-x-3">
+                              <IconChip icon={User} color="teal" size="md" />
+                              <div>
+                                <span className="px-2 py-0.5 bg-white text-slate-600 text-[11px] font-bold rounded-lg border border-slate-200">{sup.category}</span>
+                                <h3 className="font-bold text-charcoal text-base mt-1">{sup.name}</h3>
+                              </div>
+                            </div>
+                            <button onClick={() => handleDeleteSupplier(sup.id, sup.name)} className="p-1.5 text-slate-300 hover:text-coral rounded-xl transition" title="Remove"><Trash2 className="w-4 h-4" /></button>
+                          </div>
+                          <div className="space-y-2 text-sm text-slate-600 ml-[52px]">
+                            <div className="flex items-center space-x-2"><User className="w-3.5 h-3.5 text-slate-400 shrink-0" /><span className="font-semibold text-charcoal">{sup.contactPerson}</span></div>
+                            <div className="flex items-center space-x-2"><Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" /><a href={`tel:${sup.phone}`} className="hover:text-mint-dark transition font-medium">{sup.phone}</a></div>
+                            <div className="flex items-center space-x-2"><Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" /><a href={`mailto:${sup.email}`} className="hover:text-mint-dark transition font-medium">{sup.email}</a></div>
+                            <div className="flex items-center space-x-2"><MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" /><span>{sup.address}</span></div>
+                          </div>
+                          {sup.notes && <div className="pt-3 border-t border-slate-200 text-xs text-slate-500 italic ml-[52px]">"{sup.notes}"</div>}
+                        </div>
+                      ))}
+                      {filteredSuppliers.length === 0 && <div className="col-span-full text-center py-12 text-slate-400 text-sm">No suppliers found.</div>}
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 4: AUDIT LOGS */}
+                {activeTab === 'logs' && (
+                  <div className="bg-white rounded-2xl shadow-card border border-slate-100 overflow-hidden">
+                    <div className="px-6 py-5 border-b border-slate-100 flex items-center space-x-3">
+                      <IconChip icon={ArrowRightLeft} color="purple" size="md" />
+                      <div>
+                        <h2 className="text-lg font-bold text-charcoal">Audit Logs</h2>
+                        <p className="text-sm text-slate-500">Stock movements and scan records</p>
+                      </div>
+                    </div>
+                    <div className="divide-y divide-slate-50">
+                      {logs.map(log => (
+                        <div key={log.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-canvas/50 transition">
+                          <div className="flex items-start space-x-3">
+                            <IconChip icon={log.type === 'DISPATCH' ? Truck : log.type === 'CHECKOUT' ? QrCode : Package} color={log.type === 'DISPATCH' ? 'coral' : log.type === 'CHECKOUT' ? 'blue' : 'mint'} size="sm" />
+                            <div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-[11px] font-bold text-slate-400">{log.id}</span>
+                                <span className="font-bold text-charcoal text-sm">{log.item}</span>
+                              </div>
+                              <p className="text-xs text-slate-500 mt-0.5">{log.note} &bull; To: {log.destination}</p>
+                            </div>
+                          </div>
+                          <div className="text-right shrink-0 sm:ml-4">
+                            <span className="font-semibold text-sm text-slate-600 block">{log.user}</span>
+                            <span className="text-xs text-slate-400 font-medium">{log.date}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </main>
+          </div>
+
+          {/* ═══ MODALS ═══ */}
+
+          {/* ITEM INSPECTOR */}
+          {selectedItem && !showDispatchModal && !showRestockModal && !showMoveModal && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-5 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-start">
+                  <div className="flex items-start space-x-3">
+                    <IconChip icon={Package} color="blue" size="md" />
+                    <div>
+                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{selectedItem.location}</span>
+                      {selectedItem.equipmentCode && <span className="block mt-0.5"><EqCode code={selectedItem.equipmentCode} className="text-[13px]" /></span>}
+                      <h3 className="font-bold text-charcoal text-lg">{selectedItem.name}</h3>
+                    </div>
+                  </div>
+                  <button onClick={() => setSelectedItem(null)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+
+                {selectedItem.checkedOutBy ? (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <ArrowRightLeft className="w-4 h-4 text-amber-600" />
+                      <span className="text-sm font-bold text-amber-700">CHECKED OUT</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div><span className="text-[11px] text-amber-600 font-semibold block">Person</span><span className="font-bold text-charcoal">{selectedItem.checkedOutBy}</span></div>
+                      <div><span className="text-[11px] text-amber-600 font-semibold block">Destination</span><span className="font-bold text-charcoal">{selectedItem.checkedOutTo}</span></div>
+                      <div className="col-span-2"><span className="text-[11px] text-amber-600 font-semibold block">Date & Time</span><span className="font-bold text-charcoal">{selectedItem.checkedOutDate}</span></div>
+                    </div>
+                  </div>
+                ) : selectedItem.checkedInBy ? (
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      <span className="text-sm font-bold text-emerald-700">CHECKED IN</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div><span className="text-[11px] text-emerald-600 font-semibold block">Returned By</span><span className="font-bold text-charcoal">{selectedItem.checkedInBy}</span></div>
+                      <div><span className="text-[11px] text-emerald-600 font-semibold block">Date & Time</span><span className="font-bold text-charcoal">{selectedItem.checkedInDate}</span></div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <div className="flex items-center space-x-2">
+                      <Box className="w-4 h-4 text-slate-400" />
+                      <span className="text-sm font-semibold text-slate-500">IN STORAGE — Not checked out</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-4 bg-canvas p-4 rounded-xl border border-slate-100">
+                  <div><span className="text-[11px] text-slate-400 font-semibold block mb-0.5">NFC Tag</span><span className="text-sm font-bold text-charcoal">{selectedItem.tagUid}</span></div>
+                  <div><span className="text-[11px] text-slate-400 font-semibold block mb-0.5">Barcode</span><span className="text-sm font-bold text-charcoal">{selectedItem.barcode}</span></div>
+                  <div><span className="text-[11px] text-slate-400 font-semibold block mb-0.5">Company</span><span className="text-sm font-bold text-charcoal">{selectedItem.brand}</span></div>
+                  <div><span className="text-[11px] text-slate-400 font-semibold block mb-0.5">Holder</span><span className="text-sm font-bold text-charcoal">{selectedItem.holder || 'Storage'}</span></div>
+                </div>
+                {selectedItem.qty !== undefined && (
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm font-bold text-charcoal"><span>Stock Level</span><span>{selectedItem.qty} / {selectedItem.maxQty} {selectedItem.unit}</span></div>
+                    <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                      <div className="bg-mint h-full rounded-full" style={{ width: `${(selectedItem.qty / selectedItem.maxQty) * 100}%` }} />
+                    </div>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-3">
+                  {selectedItem.checkedOutBy ? (
+                    <button onClick={() => setShowCheckInModal(true)} className="py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-sm transition col-span-2 flex items-center justify-center space-x-2">
+                      <CheckCircle2 className="w-4 h-4" /><span>Check In — Return to Shelf</span>
+                    </button>
+                  ) : (
+                    <button onClick={() => setShowCheckOutModal(true)} className="py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition col-span-2 flex items-center justify-center space-x-2">
+                      <ArrowRightLeft className="w-4 h-4" /><span>Check Out — Take from Shelf</span>
+                    </button>
+                  )}
+                  <button onClick={() => { setDispatchCompany(companies.includes(selectedItem.brand) ? selectedItem.brand : companies[0]); setShowDispatchModal(true); }} className="py-3 bg-charcoal hover:bg-slate-800 text-white font-bold rounded-xl text-sm transition">Dispatch</button>
+                  <button onClick={() => setShowRestockModal(true)} className="py-3 bg-canvas hover:bg-slate-200 text-charcoal font-bold rounded-xl text-sm transition border border-slate-200">Restock</button>
+                  <button onClick={() => { setTargetMoveShelfNum(shelves[0]?.shelfNumber || ''); setShowMoveModal(true); }} className="py-3 bg-canvas hover:bg-slate-200 text-charcoal font-bold rounded-xl text-sm transition border border-slate-200">Relocate</button>
+                  <button onClick={() => handleDeleteItem(selectedItem.id)} className="py-3 bg-red-50 hover:bg-red-100 text-coral border border-red-200 font-bold rounded-xl text-sm transition">Delete</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ADD BUCKET */}
+          {showAddBucketModal && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <form onSubmit={handleAddBucket} className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={Box} color="mint" size="sm" /><h3 className="font-bold text-charcoal text-base">New Crate</h3></div>
+                  <button type="button" onClick={() => setShowAddBucketModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Project Name *</label>
+                    <input type="text" required placeholder="e.g. Kandy Van, Weekend Shift, Order #4521" value={newBucketProject} onChange={(e) => setNewBucketProject(e.target.value)}
+                      className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Staff Owner *</label>
+                    <select value={newBucketOwner} onChange={(e) => setNewBucketOwner(e.target.value)}
+                      className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition">
+                      <option value="">Select staff member...</option>
+                      {EMPLOYEES.map(emp => (
+                        <option key={emp.id} value={emp.name}>{emp.name} — {emp.role}</option>
+                      ))}
+                      <option value="custom">Other (type manually)</option>
+                    </select></div>
+                  {newBucketOwner === 'custom' && (
+                    <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Staff Name</label>
+                      <input type="text" placeholder="Type staff name" value={newBucketCustomOwner} onChange={(e) => setNewBucketCustomOwner(e.target.value)}
+                        className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  )}
+                </div>
+                <div className="bg-canvas rounded-xl p-3 border border-slate-100">
+                  <p className="text-[11px] text-slate-500 font-medium">Drag items from the shelf into this crate to stage them. Then open the crate to confirm checkout.</p>
+                </div>
+                <div className="flex space-x-3 pt-1">
+                  <button type="button" onClick={() => setShowAddBucketModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button type="submit" className="w-1/2 py-3 bg-charcoal text-white font-semibold rounded-xl text-sm hover:bg-slate-800 transition">Create Bucket</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* CONFIRM DISPATCH (drag & drop) */}
+          {showDispatchConfirmModal && pendingDropItem && pendingDropBucket && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={Truck} color="coral" size="sm" /><h3 className="font-bold text-charcoal text-base">Confirm Dispatch</h3></div>
+                  <button onClick={handleCancelBucketDispatch} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="bg-canvas p-3 rounded-xl border border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <div className="min-w-0">
+                      <p className="font-bold text-charcoal text-sm truncate">{pendingDropItem.name}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">{pendingDropItem.barcode} · {pendingDropItem.tagUid}</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-600 bg-slate-200 px-2 py-1 rounded">→ {pendingDropBucket.project}</span>
+                  </div>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Staff Name *</label>
+                    <input type="text" placeholder="Who is taking this equipment?" value={dispatchStaffName} onChange={(e) => setDispatchStaffName(e.target.value)}
+                      className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Product Code / Barcode *</label>
+                    <input type="text" placeholder="Scan or type the product code" value={dispatchProductCode} onChange={(e) => setDispatchProductCode(e.target.value)}
+                      className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  {pendingDropItem.qty !== undefined && (
+                    <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Quantity Taken ({pendingDropItem.unit}) *</label>
+                      <input type="number" min="1" max={Math.max(0, pendingDropItem.qty)} value={dispatchQty} onChange={(e) => setDispatchQty(e.target.value)}
+                        className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" />
+                      <p className="text-[10px] text-slate-400 mt-1">{Math.max(0, pendingDropItem.qty)} {pendingDropItem.unit} available in central stock</p></div>
+                  )}
+                </div>
+                <div className="flex space-x-3 pt-2">
+                  <button onClick={handleCancelBucketDispatch} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button onClick={handleConfirmBucketDispatch} className="w-1/2 py-3 bg-charcoal hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition flex items-center justify-center space-x-1.5">
+                    <CheckCircle2 className="w-4 h-4" /><span>Confirm Dispatch</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CHECK OUT */}
+          {showCheckOutModal && selectedItem && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={ArrowRightLeft} color="amber" size="sm" /><h3 className="font-bold text-charcoal text-base">Check Out</h3></div>
+                  <button onClick={() => setShowCheckOutModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="bg-canvas p-3 rounded-xl border border-slate-100">
+                  <p className="font-bold text-charcoal text-sm">{selectedItem.name}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{selectedItem.location}</p>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Person Checking Out *</label>
+                    <input type="text" required placeholder="e.g. Kasun Perera" value={checkOutPerson} onChange={(e) => setCheckOutPerson(e.target.value)}
+                      className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Destination / Assignment</label>
+                    <input type="text" placeholder="e.g. Mobile Van #1" value={checkOutDest} onChange={(e) => setCheckOutDest(e.target.value)}
+                      className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                </div>
+                <div className="flex space-x-3 pt-2">
+                  <button onClick={() => setShowCheckOutModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button onClick={handleCheckOut} className="w-1/2 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl text-sm transition">Confirm Check Out</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CHECK IN */}
+          {showCheckInModal && selectedItem && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={CheckCircle2} color="mint" size="sm" /><h3 className="font-bold text-charcoal text-base">Check In</h3></div>
+                  <button onClick={() => setShowCheckInModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="bg-canvas p-3 rounded-xl border border-slate-100">
+                  <p className="font-bold text-charcoal text-sm">{selectedItem.name}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">Returning to: {selectedItem.location}</p>
+                </div>
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-700">
+                  <span className="font-bold">Last checked out by:</span> {selectedItem.checkedOutBy} on {selectedItem.checkedOutDate}
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Person Returning Item *</label>
+                    <input type="text" required placeholder="e.g. Chamara Fernando" value={checkInPerson} onChange={(e) => setCheckInPerson(e.target.value)}
+                      className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                </div>
+                <div className="flex space-x-3 pt-2">
+                  <button onClick={() => setShowCheckInModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button onClick={handleCheckIn} className="w-1/2 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl text-sm transition">Confirm Check In</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* DISPATCH */}
+          {showDispatchModal && selectedItem && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={Truck} color="coral" size="sm" /><h3 className="font-bold text-charcoal text-base">Dispatch Item</h3></div>
+                  <button onClick={() => setShowDispatchModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Company Entity</label>
+                    <select value={dispatchCompany} onChange={(e) => setDispatchCompany(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition">
+                      {companies.map(c => <option key={c} value={c}>{c}</option>)}<option value="BOTH">BOTH / COMBINED</option>
+                    </select></div>
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Destination Site</label>
+                    <select value={dispatchDest} onChange={(e) => setDispatchDest(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition">
+                      <option value="KATUBEDDA">Katubedda STOPWASH Car Wash Outlet</option><option value="POLISH_STATION">Polish Station Detailing Bay</option><option value="VAN1">TANK SUDDA Mobile Van #1</option><option value="VAN2">TANK SUDDA Mobile Van #2</option><option value="CUSTOM">Other Destination...</option>
+                    </select></div>
+                  {dispatchDest === 'CUSTOM' && <div><input type="text" required placeholder="Specify destination" value={customDispatchDest} onChange={(e) => setCustomDispatchDest(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>}
+                  {selectedItem.qty !== undefined && <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Quantity</label><input type="number" min="1" max={selectedItem.qty} value={dispatchQty} onChange={(e) => setDispatchQty(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>}
+                </div>
+                <div className="flex space-x-3 pt-2">
+                  <button onClick={() => setShowDispatchModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200 hover:bg-slate-200 transition">Cancel</button>
+                  <button onClick={handleExecuteDispatch} className="w-1/2 py-3 bg-charcoal hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">Confirm & Download</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ADD SUPPLIER */}
+          {showAddSupplierModal && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <form onSubmit={handleAddSupplier} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-modal border border-slate-100 max-h-[90vh] overflow-y-auto">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={User} color="teal" size="sm" /><h3 className="font-bold text-charcoal text-base">Add Supplier</h3></div>
+                  <button type="button" onClick={() => setShowAddSupplierModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Supplier / Vendor Name *</label><input type="text" required placeholder="e.g. Lanka Chemicals Ltd" value={newSupplierForm.name} onChange={(e) => setNewSupplierForm({ ...newSupplierForm, name: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Contact Person</label><input type="text" placeholder="e.g. Sunil Perera" value={newSupplierForm.contactPerson} onChange={(e) => setNewSupplierForm({ ...newSupplierForm, contactPerson: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                    <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Category</label><input type="text" placeholder="e.g. Wash Liquids" value={newSupplierForm.category} onChange={(e) => setNewSupplierForm({ ...newSupplierForm, category: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Phone</label><input type="text" placeholder="+94 77 123 4567" value={newSupplierForm.phone} onChange={(e) => setNewSupplierForm({ ...newSupplierForm, phone: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                    <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Email</label><input type="email" placeholder="sales@vendor.com" value={newSupplierForm.email} onChange={(e) => setNewSupplierForm({ ...newSupplierForm, email: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  </div>
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Address</label><input type="text" placeholder="Physical address" value={newSupplierForm.address} onChange={(e) => setNewSupplierForm({ ...newSupplierForm, address: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Notes</label><textarea rows={2} placeholder="Payment terms, discounts..." value={newSupplierForm.notes} onChange={(e) => setNewSupplierForm({ ...newSupplierForm, notes: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition resize-none" /></div>
+                </div>
+                <div className="flex space-x-3 pt-2">
+                  <button type="button" onClick={() => setShowAddSupplierModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button type="submit" className="w-1/2 py-3 bg-charcoal text-white font-semibold rounded-xl text-sm hover:bg-slate-800 transition">Save Supplier</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* ADD COMPANY */}
+          {showAddCompanyModal && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <form onSubmit={handleAddCompany} className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <h3 className="font-bold text-charcoal text-base">Add Company</h3>
+                  <button type="button" onClick={() => setShowAddCompanyModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Company Name</label><input type="text" required placeholder="e.g. ECO WASH" value={newCompanyName} onChange={(e) => setNewCompanyName(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-bold text-charcoal uppercase focus:outline-none focus:border-mint transition" /></div>
+                <div className="flex space-x-3 pt-2">
+                  <button type="button" onClick={() => setShowAddCompanyModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button type="submit" className="w-1/2 py-3 bg-charcoal text-white font-semibold rounded-xl text-sm hover:bg-slate-800 transition">Save</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* ADD SHELF */}
+          {showAddShelfModal && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <form onSubmit={handleAddShelf} className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={Plus} color="mint" size="sm" /><h3 className="font-bold text-charcoal text-base">Add Shelf Tier</h3></div>
+                  <button type="button" onClick={() => setShowAddShelfModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Shelf Number</label><input type="text" placeholder="e.g. 07" value={newShelfNumInput} onChange={(e) => setNewShelfNumInput(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-bold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Shelf Title</label><input type="text" required placeholder="e.g. Detailing Tools & Buffers" value={newShelfTitle} onChange={(e) => setNewShelfTitle(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Category</label><input type="text" placeholder="e.g. Equipment" value={newShelfCategory} onChange={(e) => setNewShelfCategory(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                </div>
+                <div className="flex space-x-3 pt-2">
+                  <button type="button" onClick={() => setShowAddShelfModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button type="submit" className="w-1/2 py-3 bg-charcoal text-white font-semibold rounded-xl text-sm hover:bg-slate-800 transition">Create</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* ADD ITEM */}
+          {showAddItemModal && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <form onSubmit={handleAddItem} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-modal border border-slate-100 max-h-[90vh] overflow-y-auto">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={editingItemId ? Pencil : Plus} color="blue" size="sm" /><div><h3 className="font-bold text-charcoal text-base">{editingItemId ? 'Edit Item' : 'Add Item'}</h3><p className="text-xs text-slate-400">{editingItemId ? 'Update details below' : `Adding to Shelf ${targetShelfNumForNewItem}`}</p></div></div>
+                  <button type="button" onClick={handleCloseAddItemModal} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Item Name</label><input type="text" required placeholder="Item Name" value={newItemForm.name} onChange={(e) => setNewItemForm({ ...newItemForm, name: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Company</label>
+                      <select value={newItemForm.brand} onChange={(e) => setNewItemForm({ ...newItemForm, brand: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition">
+                        {companies.map(c => <option key={c} value={c}>{c}</option>)}<option value="BOTH">BOTH / SHARED</option>
+                      </select></div>
+                    <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Location Tag</label><input type="text" placeholder="e.g. Bin G1" value={newItemForm.location} onChange={(e) => setNewItemForm({ ...newItemForm, location: e.target.value })} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                  </div>
+                  {!newItemForm.isEquipment && (
+                    <div className="grid grid-cols-3 gap-3 bg-canvas p-3 rounded-xl border border-slate-100">
+                      <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Qty</label><input type="number" min="0" value={newItemForm.qty} onChange={(e) => setNewItemForm({ ...newItemForm, qty: e.target.value })} className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-sm font-bold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                      <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Max</label><input type="number" min="1" value={newItemForm.maxQty} onChange={(e) => setNewItemForm({ ...newItemForm, maxQty: e.target.value })} className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-sm font-bold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                      <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Unit</label><input type="text" value={newItemForm.unit} onChange={(e) => setNewItemForm({ ...newItemForm, unit: e.target.value })} className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-sm font-bold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                    </div>
+                  )}
+                </div>
+                <div className="flex space-x-3 pt-2">
+                  <button type="button" onClick={handleCloseAddItemModal} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button type="submit" className="w-1/2 py-3 bg-charcoal text-white font-semibold rounded-xl text-sm hover:bg-slate-800 transition">{editingItemId ? 'Save Changes' : 'Save'}</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* MOVE SHELF */}
+          {showMoveModal && selectedItem && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={ArrowRightLeft} color="purple" size="sm" /><h3 className="font-bold text-charcoal text-base">Relocate Item</h3></div>
+                  <button onClick={() => setShowMoveModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="bg-canvas p-3 rounded-xl border border-slate-100">
+                  <p className="font-bold text-charcoal text-sm">{selectedItem.name}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">Current: {selectedItem.location}</p>
+                </div>
+                <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Destination Shelf</label>
+                  <select value={targetMoveShelfNum} onChange={(e) => setTargetMoveShelfNum(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-semibold text-charcoal focus:outline-none focus:border-mint transition">
+                    {shelves.map(s => <option key={s.shelfNumber} value={s.shelfNumber}>Shelf {s.shelfNumber}: {s.title}</option>)}
+                  </select></div>
+                <div className="flex space-x-3 pt-2">
+                  <button onClick={() => setShowMoveModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button onClick={handleMoveItemToShelf} className="w-1/2 py-3 bg-charcoal text-white font-semibold rounded-xl text-sm hover:bg-slate-800 transition">Move</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* RESTOCK */}
+          {showRestockModal && selectedItem && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2"><IconChip icon={Package} color="mint" size="sm" /><h3 className="font-bold text-charcoal text-base">Restock Item</h3></div>
+                  <button onClick={() => setShowRestockModal(false)} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+                <p className="font-bold text-charcoal text-sm">{selectedItem.name}</p>
+                <div><label className="block text-slate-600 font-bold mb-1.5 text-xs">Quantity to Restock</label>
+                  <input type="number" min="1" value={restockQty} onChange={(e) => setRestockQty(e.target.value)} className="w-full bg-canvas border border-slate-200 rounded-xl p-3 text-sm font-bold text-charcoal focus:outline-none focus:border-mint transition" /></div>
+                <div className="flex space-x-3 pt-2">
+                  <button onClick={() => setShowRestockModal(false)} className="w-1/2 py-3 bg-canvas text-slate-600 font-semibold rounded-xl text-sm border border-slate-200">Cancel</button>
+                  <button onClick={handleExecuteRestock} className="w-1/2 py-3 bg-charcoal text-white font-semibold rounded-xl text-sm hover:bg-slate-800 transition">Confirm</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CRATE MANAGEMENT */}
+          {showCrateModal && activeCrate && (() => {
+            const liveBucket = buckets.find(b => b.id === activeCrate.id) || activeCrate;
+            return (
+              <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-modal border border-slate-100">
+                  <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: liveBucket.color + '15', border: `1px solid ${liveBucket.color}30` }}>
+                        <Box className="w-5 h-5" style={{ color: liveBucket.color }} />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-charcoal text-base">{liveBucket.project}</h3>
+                        <p className="text-xs text-slate-400">{liveBucket.owner} · {liveBucket.confirmed ? 'Currently OUT' : 'Items staged'}</p>
+                      </div>
+                    </div>
+                    <button onClick={() => { setShowCrateModal(false); setActiveCrate(null); }} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                  </div>
+
+                  <div className="space-y-3">
+                    {liveBucket.items.length > 0 ? (
+                      <>
+                        <p className="text-sm font-bold text-charcoal">Items in Crate ({liveBucket.items.length})</p>
+                        <div className="space-y-2 max-h-48 overflow-y-auto pr-1 hide-scrollbar">
+                          {liveBucket.items.map(item => (
+                            <div key={item.id} className={`p-2.5 border rounded-xl ${item.dispatchStatus === 'MALFUNCTION' ? 'bg-rose-50 border-rose-200' : 'bg-canvas border-slate-100'}`}>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0 flex-1">
+                                  <span className={`font-semibold text-sm truncate block ${item.dispatchStatus === 'MALFUNCTION' ? 'text-rose-700' : 'text-charcoal'}`}>
+                                    <ColorDot color={item.color} title={item.equipmentCode || item.name} className="w-2 h-2 mr-1.5 inline-block" />
+                                    {item.dispatchStatus === 'MALFUNCTION' && <AlertTriangle className="w-3 h-3 inline-block mr-1 text-rose-500" />}
+                                    {shortName(item.name)}
+                                  </span>
+                                  <span className="text-[10px] text-slate-400 block truncate">Code: {item.productCode || item.barcode}{item.dispatchedQty && item.dispatchedQty > 1 ? ` · ${item.dispatchedQty} ${item.unit || 'units'}` : ''} · by {item.dispatchedBy || (liveBucket.owner || 'Staff')}</span>
+                                  {item.malfunction?.note && (
+                                    <span className="text-[10px] text-rose-500 block truncate mt-0.5">Fault: {item.malfunction.note}</span>
+                                  )}
+                                </div>
+                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${item.dispatchStatus === 'MALFUNCTION' ? 'bg-rose-100 text-rose-600' : 'bg-slate-200 text-slate-500'}`}>
+                                  {item.dispatchStatus === 'MALFUNCTION' ? 'FAULTY' : item.qty !== undefined ? 'STOCK' : 'EQUIPMENT'}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                                {item.qty === undefined && (item.dispatchStatus === 'MALFUNCTION'
+                                  ? <button onClick={() => handleMarkRepaired(liveBucket.id, item)} className="text-[10px] font-bold text-emerald-600 bg-emerald-100 hover:bg-emerald-200 px-2 py-1 rounded-md">Mark Repaired</button>
+                                  : <button onClick={() => handleMarkMalfunction(liveBucket.id, item)} className="text-[10px] font-bold text-rose-500 bg-rose-100 hover:bg-rose-200 px-2 py-1 rounded-md">Mark Faulty</button>)}
+                                <button onClick={() => handleReturnFromBucket(liveBucket.id, item)} className="text-[10px] font-bold text-slate-500 bg-slate-200 hover:bg-slate-300 px-2 py-1 rounded-md">Return to Inventory</button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="bg-canvas border border-dashed border-slate-200 rounded-xl p-6 text-center">
+                        <Package className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                        <p className="text-xs text-slate-400 font-medium">No items in this crate</p>
+                        <p className="text-[10px] text-slate-400 mt-1">Drag items from the central rack into this crate to dispatch</p>
+                      </div>
+                    )}
+
+                    {liveBucket.confirmed ? (
+                      <div className="space-y-3">
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
+                          <Truck className="w-8 h-8 text-amber-500 mx-auto mb-2" />
+                          <p className="text-sm font-bold text-amber-700">Crate Confirmed Out</p>
+                          <p className="text-xs text-amber-600 mt-1">Items remain tracked to {liveBucket.project}. Manage below, or check everything back in.</p>
+                        </div>
+                        <button onClick={() => handleCheckInAll(liveBucket)}
+                          className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-sm transition flex items-center justify-center space-x-2">
+                          <CheckCircle2 className="w-4 h-4" /><span>Check In All Items</span>
+                        </button>
+                      </div>
+                    ) : (
+                      liveBucket.items.length > 0 && (
+                        <button onClick={() => handleConfirmCheckout(liveBucket)}
+                          className="w-full py-3 bg-charcoal hover:bg-slate-800 text-white font-bold rounded-xl text-sm transition flex items-center justify-center space-x-2">
+                          <CheckCircle2 className="w-4 h-4" /><span>Confirm Checkout</span>
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* EXCEL UPLOAD MODAL */}
+          {showExcelUploadModal && (
+            <div className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-modal border border-slate-100 max-h-[85vh] flex flex-col">
+                <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                  <div className="flex items-center space-x-2">
+                    <IconChip icon={Upload} color="mint" size="sm" />
+                    <div>
+                      <h3 className="font-bold text-charcoal text-base">Upload Excel</h3>
+                      <p className="text-xs text-slate-400">{excelFileName}</p>
+                    </div>
+                  </div>
+                  <button onClick={() => { setShowExcelUploadModal(false); setExcelPreview([]); setExcelFileName(''); }} className="p-1.5 text-slate-300 hover:text-charcoal hover:bg-canvas rounded-xl transition"><X className="w-4 h-4" /></button>
+                </div>
+
+                <div className="flex-shrink-0 bg-canvas rounded-xl p-3 text-xs text-slate-500 space-y-1 border border-slate-100">
+                  <p className="font-bold text-charcoal text-sm mb-1">Expected columns:</p>
+                  <p><code className="bg-white px-1.5 py-0.5 rounded font-mono font-bold text-charcoal">Name</code> — must match an existing item name exactly</p>
+                  <p><code className="bg-white px-1.5 py-0.5 rounded font-mono font-bold text-charcoal">Quantity</code> — new stock count to set</p>
+                  <p className="text-slate-400 mt-1">Also accepts: Item, Item Name, item, itemName, quantity, Qty, Stock, stock</p>
+                </div>
+
+                <div className="flex-1 overflow-y-auto pr-1 min-h-0">
+                  {excelPreview.length === 0 ? (
+                    <div className="bg-canvas border border-dashed border-slate-200 rounded-xl p-8 text-center">
+                      <Upload className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                      <p className="text-sm text-slate-400 font-medium">No data parsed</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3 text-xs">
+                        <span className="font-bold text-charcoal bg-canvas px-2 py-1 rounded-lg">{excelPreview.filter(r => r.matched).length} matched</span>
+                        <span className="font-bold text-coral bg-red-50 px-2 py-1 rounded-lg">{excelPreview.filter(r => !r.matched).length} unmatched</span>
+                        <span className="font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">{excelPreview.filter(r => r.matched && r.fileQty !== null).length} to update</span>
+                      </div>
+
+                      <div className="border border-slate-100 rounded-xl overflow-hidden">
+                        <table className="w-full text-left text-xs">
+                          <thead>
+                            <tr className="bg-canvas border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider">
+                              <th className="py-2.5 px-3">#</th>
+                              <th className="py-2.5 px-3">File Name</th>
+                              <th className="py-2.5 px-3">File Qty</th>
+                              <th className="py-2.5 px-3">Current Qty</th>
+                              <th className="py-2.5 px-3">Status</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-50">
+                            {excelPreview.map((row, idx) => (
+                              <tr key={idx} className={`${!row.matched ? 'bg-red-50/50' : row.fileQty !== null && row.fileQty !== row.currentQty ? 'bg-amber-50/50' : 'hover:bg-canvas/50'} transition`}>
+                                <td className="py-2 px-3 font-medium text-slate-400">{row.rowIdx}</td>
+                                <td className="py-2 px-3 font-semibold text-charcoal">{row.fileName || <span className="text-slate-300 italic">empty</span>}</td>
+                                <td className="py-2 px-3 font-mono font-bold text-charcoal">{row.fileQty !== null ? row.fileQty : <span className="text-slate-300">—</span>}</td>
+                                <td className="py-2 px-3 font-mono text-slate-500">{row.currentQty !== null ? row.currentQty : <span className="text-slate-300">—</span>}</td>
+                                <td className="py-2 px-3">
+                                  {!row.matched ? (
+                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-100 text-coral">No Match</span>
+                                  ) : row.fileQty !== null && row.fileQty !== row.currentQty ? (
+                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-700">Will Update</span>
+                                  ) : row.fileQty !== null && row.fileQty === row.currentQty ? (
+                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500">Same</span>
+                                  ) : (
+                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-700">Matched</span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex-shrink-0 flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                  <button onClick={() => { setShowExcelUploadModal(false); setExcelPreview([]); setExcelFileName(''); }} className="px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-charcoal transition">Cancel</button>
+                  <button onClick={handleExcelConfirm} disabled={excelPreview.filter(r => r.matched && r.fileQty !== null).length === 0}
+                    className="px-6 py-2.5 bg-charcoal hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl transition flex items-center space-x-2">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Apply {excelPreview.filter(r => r.matched && r.fileQty !== null).length} Update(s)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+
+</html>
