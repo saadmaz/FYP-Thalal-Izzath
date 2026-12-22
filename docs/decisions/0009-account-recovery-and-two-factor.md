@@ -25,8 +25,24 @@ Both accounts can move every asset and change every login, so they are worth pro
    - Without SMTP, emails go to the API log. In development the log shows the whole message, so the link can be copied from the terminal.
    - In production, only a warning with the recipient and subject is logged. A reset link in a log would let anyone who reads the log take over the account.
    - The test suite captures emails in memory.
+3. **Two-factor sign-in with an authenticator app (TOTP, RFC 6238)**, optional per user and set up in **Your account**.
+   - Standard parameters, so any authenticator app works: HMAC-SHA1, 6 digits, 30 seconds. The code is implemented on Node's `crypto` (about 100 lines with base32, checked against the RFC 4226 and RFC 6238 test values), so the server needs no extra dependency. The web app draws the QR code with `qrcode`.
+   - **Enrolment:**
+     - Setting up stores a new 160-bit secret.
+     - It is enforced only after the user types a first correct code, which proves the app has the secret.
+     - The user then gets 10 single-use recovery codes, shown once. Only their SHA-256 is stored.
+   - **Secrets are encrypted at rest** with AES-256-GCM under `TOTP_ENCRYPTION_KEY`, so a database dump alone can't generate codes. The API refuses to start in production without the key. Development and tests use a fixed key that is never used in production.
+   - **Sign-in becomes two steps:**
+     - A right password for a 2FA account answers `{ mfaRequired, challenge }` instead of setting a cookie.
+     - `POST /v1/auth/login/totp` takes the challenge and an authenticator or recovery code.
+     - A challenge lasts 5 minutes and ends after 5 wrong codes. Wrong codes also count towards the per-email sign-in limit, so guessing can't continue with fresh challenges.
+   - **No code works twice.** The last accepted 30-second step is stored, and a code for that step or an earlier one is refused. The claim is one conditional update, so two simultaneous requests can't both use one code. One step of clock drift either way is allowed.
+   - **Turning it off:** turning it off needs the password. An admin can reset it for someone who lost their phone (Admin → Logins → Reset 2FA), which also signs that user out everywhere. Admin shows who has it on.
+   - The pending challenges live in memory, like the sign-in limiter. A restart only means signing in again.
 
 ## Consequences
 
 - Reset depends on the user's mailbox. An account whose email no longer works is still reset by an admin (Admin → Logins → Set password).
-- A reset proves control of the mailbox only. It does not replace a second factor.
+- A reset proves control of the mailbox only. A password reset does not turn off two-factor sign-in, so an account with 2FA still needs the code after a reset.
+- 2FA is optional, not enforced per role. Enforcing it for owners and managers is a later step once everyone has an authenticator app.
+- Losing `TOTP_ENCRYPTION_KEY` makes every stored secret unreadable. Affected users then need an admin reset and must enrol again.

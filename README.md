@@ -62,7 +62,7 @@ flowchart LR
 | Alerts                   | Overdue returns, maintenance due/overdue, low stock, open faults, offline readers                              |
 | Live dashboard           | KPIs, rack visualiser, who-has-what, per-item history timeline, audit log with CSV/XLSX download               |
 | Import / export          | CSV / XLSX onboarding with dry-run preview                                                                     |
-| Sign-in                  | Roles scoped by business, password reset by email                                                              |
+| Sign-in                  | Roles scoped by business, password reset by email, optional two-factor sign-in (authenticator app)             |
 
 Progress against each phase is tracked in the [roadmap](#roadmap).
 
