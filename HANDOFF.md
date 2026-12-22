@@ -1,6 +1,6 @@
 # HANDOFF — Shared Equipment Tracking for Multi-Site Small Service Businesses
 
-> **Status:** Phases 0–7 done. Next: Phase 8 (real NFC hardware). See §10.
+> **Status:** Phases 0–7 done; Phase 8 built, with its live demo waiting on the reader and tags (docs/hardware.md). Next: Phase 9 (import/export). See §10.
 > **Last updated:** 2026-12-22
 > **Read this first.** It covers the project's scope, research framing, decisions already made, the existing prototype (and its known defects), the target architecture, the data model, the code layout, the build order, and the open questions.
 
@@ -446,7 +446,7 @@ FYP-Thalal-Izzath/
 | **5. Kits + stock** ✅ 2026-12-22         | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
 | **6. Maintenance + alerts** ✅ 2026-12-22 | Plans, due list, fault → repair flow, worker jobs, alert feed                                                                         | Simulated time jump produces correct, de-duplicated alerts                            |
 | **7. Auth + roles + admin** ✅ 2026-12-22 | Login, roles, scoped views, reader API keys, admin CRUD                                                                               | Staff can't access admin; readers can only POST taps                                  |
-| **8. Real hardware**                      | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
+| **8. Real hardware** 🛠 built 2026-12-22   | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
 | **9. Import/export**                      | CSV/XLSX dry-run preview + commit (match by code/barcode, not name)                                                                   | Round-trip export → import yields no changes                                          |
 | **10. Evaluation**                        | Run the §11 studies, write results to `docs/evaluation/`                                                                              | Numbers for RQ1–RQ4 + SUS                                                             |
 
