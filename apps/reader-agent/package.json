@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "sim": "tsx --env-file-if-exists=../../.env src/index.ts",
+    "usb": "tsx --env-file-if-exists=../../.env src/index.ts --usb",
+    "enrol": "tsx --env-file-if-exists=../../.env src/index.ts --usb --enrol",
     "build": "tsup",
     "start": "node --env-file-if-exists=../../.env dist/index.js",
     "typecheck": "tsc -p tsconfig.json",

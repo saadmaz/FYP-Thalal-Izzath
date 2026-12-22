@@ -1,40 +1,63 @@
 import { HttpScanClient } from './api-client';
-import { loadConfig } from './config';
+import { argOverrides, loadConfig } from './config';
+import { PcscDriver, loadNfcPcsc } from './drivers/pcsc';
 import { SimulatorDriver } from './drivers/simulator';
+import type { ReaderDriver } from './drivers/types';
 import { describeScan } from './feedback';
 import { ReaderSession } from './session';
 
-const config = loadConfig();
-const session = new ReaderSession(
-  new HttpScanClient(config.API_URL, config.READER_API_KEY),
-  config.READER_SESSION_SECONDS * 1000,
-);
-
+const config = loadConfig({ ...process.env, ...argOverrides(process.argv.slice(2)) });
 const print = (line: string) => console.log(line);
+const enrol = config.READER_MODE === 'enrol';
 
-const driver = new SimulatorDriver(
-  {
-    end: () => session.end(),
-    status: () => {
-      const s = session.current;
-      if (!s) return 'No card session. Tap a staff card first.';
-      return `Session: ${s.personName}, ${Math.ceil((s.expiresAt - Date.now()) / 1000)} s left.`;
-    },
-    print,
-  },
-  process.stdin,
-  () => process.exit(0),
-);
+const session = enrol
+  ? null
+  : new ReaderSession(
+      new HttpScanClient(config.API_URL, config.READER_API_KEY!),
+      config.READER_SESSION_SECONDS * 1000,
+    );
+
+const driver: ReaderDriver =
+  config.READER_DRIVER === 'pcsc'
+    ? new PcscDriver({ createNfc: loadNfcPcsc, debounceMs: config.READER_DEBOUNCE_MS, log: print })
+    : new SimulatorDriver(
+        {
+          end: () => session?.end(),
+          status: () => {
+            const s = session?.current;
+            if (!s) return 'No card session. Tap a staff card first.';
+            return `Session: ${s.personName}, ${Math.ceil((s.expiresAt - Date.now()) / 1000)} s left.`;
+          },
+          print,
+        },
+        process.stdin,
+        () => process.exit(0),
+      );
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => void driver.stop().then(() => process.exit(0)));
 }
 
-print(`Reader agent (${driver.name}) → ${config.API_URL}`);
-await driver.start(async (uid) => {
-  try {
-    print(describeScan(await session.scan(uid)));
-  } catch (err) {
-    print(`[ERROR] ${err instanceof Error ? err.message : String(err)}`);
-  }
-});
+if (enrol) {
+  print(`Reader agent (${driver.name}), enrol mode: each UID is printed, nothing is sent.`);
+  print('Attach a UID to an asset on its page, or to a person in Admin → People & cards.');
+} else {
+  print(`Reader agent (${driver.name}) → ${config.API_URL}`);
+}
+
+try {
+  await driver.start(async (uid) => {
+    if (!session) {
+      print(`UID ${uid}`);
+      return;
+    }
+    try {
+      print(describeScan(await session.scan(uid)));
+    } catch (err) {
+      print(`[ERROR] ${err instanceof Error ? err.message : String(err)}`);
+    }
+  });
+} catch (err) {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+}
