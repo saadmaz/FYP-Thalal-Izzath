@@ -1,0 +1,25 @@
+{
+  "name": "@fyp/evaluation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "rq1": "tsx --env-file-if-exists=../../.env src/rq1-consistency.ts",
+    "rq2": "tsx --env-file-if-exists=../../.env src/rq2-latency.ts",
+    "rq4": "tsx src/rq4-alerts.ts",
+    "studies": "tsx src/analyse-studies.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fyp/api": "workspace:*",
+    "@fyp/db": "workspace:*",
+    "@fyp/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@fyp/config": "workspace:*",
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}
