@@ -113,6 +113,22 @@ export async function applyAssetCommandInTx(
     update: state,
   });
 
+  // A fault report is opened by FAULT_REPORTED and closed once the asset is repaired or retired.
+  if (fields.type === 'FAULT_REPORTED') {
+    await tx.faultReport.create({
+      data: {
+        assetId: asset.id,
+        note: input.note?.trim() || 'No details given.',
+        reportedAt: event.occurredAt,
+      },
+    });
+  } else if (fields.type === 'REPAIRED' || fields.type === 'RETIRED') {
+    await tx.faultReport.updateMany({
+      where: { assetId: asset.id, resolvedAt: null },
+      data: { resolvedAt: event.occurredAt, resolutionNote: input.note ?? null },
+    });
+  }
+
   await notify(tx, {
     type: 'asset.changed',
     orgId: input.orgId,
