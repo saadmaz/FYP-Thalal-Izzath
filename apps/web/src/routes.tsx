@@ -1,9 +1,11 @@
 import { createBrowserRouter } from 'react-router';
+import { AlertsPage } from './features/alerts/AlertsPage';
 import { AssetDetailPage } from './features/assets/AssetDetailPage';
 import { AssetsPage } from './features/assets/AssetsPage';
 import { AuditLogPage } from './features/audit/AuditLogPage';
 import { WhoHasWhatPage } from './features/custody/WhoHasWhatPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { MaintenancePage } from './features/maintenance/MaintenancePage';
 import { StockPage } from './features/stock/StockPage';
 import { Layout } from './layout/Layout';
 
@@ -17,6 +19,8 @@ export const router = createBrowserRouter([
       { path: 'assets', element: <AssetsPage /> },
       { path: 'assets/:id', element: <AssetDetailPage /> },
       { path: 'stock', element: <StockPage /> },
+      { path: 'maintenance', element: <MaintenancePage /> },
+      { path: 'alerts', element: <AlertsPage /> },
       { path: 'audit', element: <AuditLogPage /> },
     ],
   },

@@ -4,6 +4,7 @@ import { Card, ErrorNote, Loading, SectionTitle } from '../../components/ui';
 import { RackVisualizer } from '../rack/RackVisualizer';
 import { CratesColumn } from '../kits/CratesColumn';
 import { ShelfPanel } from '../rack/ShelfPanel';
+import { AlertFeed } from '../alerts/AlertFeed';
 import { ActivityFeed } from './ActivityFeed';
 import { KpiCards } from './KpiCards';
 
@@ -66,6 +67,7 @@ export function DashboardPage() {
                 <RackVisualizer shelves={shelves} selectedId={selected?.id} onSelect={setShelfId} />
               )}
             </Card>
+            <AlertFeed />
             <ActivityFeed />
           </div>
           <div>
