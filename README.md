@@ -151,8 +151,8 @@ docs/
 | 2     | Custody core: state machine, tap endpoint, history | ✅ Done |
 | 3     | Reader simulator and realtime updates              | ✅ Done |
 | 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ✅ Done |
-| 5     | Kits and consumable stock                          | ⏳ Next |
-| 6     | Maintenance and alerts                             | Planned |
+| 5     | Kits and consumable stock                          | ✅ Done |
+| 6     | Maintenance and alerts                             | ⏳ Next |
 | 7     | Authentication, roles and admin                    | Planned |
 | 8     | Real NFC hardware and phone tapping                | Planned |
 | 9     | CSV / XLSX import and export                       | Planned |

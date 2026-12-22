@@ -1,6 +1,6 @@
 # HANDOFF — Shared Equipment Tracking for Multi-Site Small Service Businesses
 
-> **Status:** Phases 0–4 done. Next: Phase 5 (kits + stock). See §10.
+> **Status:** Phases 0–5 done. Next: Phase 6 (maintenance + alerts). See §10.
 > **Last updated:** 2026-12-22
 > **Read this first.** It covers the project's scope, research framing, decisions already made, the existing prototype (and its known defects), the target architecture, the data model, the code layout, the build order, and the open questions.
 
@@ -443,7 +443,7 @@ FYP-Thalal-Izzath/
 | **2. Custody core** ✅ 2026-12-22         | State machine in `shared`, `custody.service`, `/v1/taps`, `/v1/assets/:id/actions`, history endpoint, unit tests for every transition | All transitions are tested, and invalid ones return 409                               |
 | **3. Simulator + realtime** ✅ 2026-12-22 | `reader-agent` with simulator driver; SSE stream                                                                                      | Typing a card+tag in the simulator updates an open browser within 2 s                 |
 | **4. Dashboard port** ✅ 2026-12-22       | KPI cards, rack visualiser, shelf panel, who-has-what, asset detail + timeline, audit log                                             | Matches the screenshot layout; all data from the API                                  |
-| **5. Kits + stock**                       | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
+| **5. Kits + stock** ✅ 2026-12-22         | Crates with drag-and-drop (KIT_OUT/IN keep lines), stock movements, derived stock status                                              | Defects #4, #5, #8 can't reproduce                                                    |
 | **6. Maintenance + alerts**               | Plans, due list, fault → repair flow, worker jobs, alert feed                                                                         | Simulated time jump produces correct, de-duplicated alerts                            |
 | **7. Auth + roles + admin**               | Login, roles, scoped views, reader API keys, admin CRUD                                                                               | Staff can't access admin; readers can only POST taps                                  |
 | **8. Real hardware**                      | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
@@ -504,7 +504,7 @@ Keep every evaluation run reproducible: seed, scenario script and output CSV go 
 4. ~~**Lending across businesses:** is approval needed, or is it log-only?~~ Resolved for now as log-only; see `docs/decisions/0002-custody-model.md`. Revisit with the supervisor.
 5. **Hosting target** for the demo: local laptop, VPS, or cloud free tier?
 6. **Hardware budget:** confirm ACR122U (about 1 per rack) and the number of tags to buy.
-7. **Does "Dispatch"** in the prototype (sending consumables to an outlet with a downloadable dispatch note) stay as a feature? It maps to `STOCK_ISSUE` with a destination site and a printable note.
+7. **Does "Dispatch"** in the prototype (sending consumables to an outlet with a downloadable dispatch note) stay as a feature? It maps to `STOCK_ISSUE` with a destination site and a printable note. _Partly answered: the issue itself is built (ADR 0004); the printable note is still open._
 
 ---
 
