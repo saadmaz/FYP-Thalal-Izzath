@@ -6,6 +6,15 @@ const ConfigSchema = z.object({
   API_PORT: z.coerce.number().int().positive().default(4000),
   WEB_ORIGIN: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  DATABASE_URL: z.string().min(1).optional(),
+  /** Organisation used by web routes until sign-in arrives (Phase 7). */
+  ORG_SLUG: z.string().min(1).default('sttps'),
+  /** Due-back time for a tap check-out with no explicit due date. */
+  DEFAULT_DUE_HOURS: z.coerce
+    .number()
+    .positive()
+    .max(24 * 30)
+    .default(12),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;
