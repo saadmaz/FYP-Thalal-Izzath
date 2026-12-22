@@ -6,11 +6,20 @@ import {
   CustodyEventView,
   DashboardSummary,
   HealthResponse,
+  KitActionResponse,
+  KitView,
+  StockItemView,
+  StockMovementResponse,
   RackView,
   ReferenceData,
   type AssetActionRequest,
   type AssetListQuery,
   type AuditQuery,
+  type AddKitLineRequest,
+  type CreateKitRequest,
+  type KitInRequest,
+  type KitOutRequest,
+  type StockMovementRequest,
 } from '@fyp/shared';
 import {
   keepPreviousData,
@@ -20,7 +29,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiGet, apiPost, qs } from './client';
+import { apiDelete, apiGet, apiPost, qs } from './client';
 
 /** Query keys. Everything under 'live' is refetched when the realtime stream reports a change. */
 export const keys = {
@@ -33,6 +42,8 @@ export const keys = {
   asset: (id: string) => ['live', 'asset', id] as const,
   history: (id: string) => ['live', 'history', id] as const,
   audit: (q: Partial<AuditQuery>) => ['live', 'audit', q] as const,
+  kits: ['live', 'kits'] as const,
+  stock: ['live', 'stock'] as const,
 };
 
 export const useHealth = () =>
@@ -106,3 +117,54 @@ export function useAssetAction(assetId: string) {
     },
   });
 }
+
+export const useKits = () =>
+  useQuery({
+    queryKey: keys.kits,
+    queryFn: ({ signal }) => apiGet(z.array(KitView), '/v1/kits', signal),
+  });
+
+export const useStockItems = () =>
+  useQuery({
+    queryKey: keys.stock,
+    queryFn: ({ signal }) => apiGet(z.array(StockItemView), '/v1/stock-items', signal),
+  });
+
+/** A mutation that refetches every live query when it succeeds. */
+function useLiveMutation<TVars, TResult>(fn: (vars: TVars) => Promise<TResult>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => void client.invalidateQueries({ queryKey: keys.live }),
+  });
+}
+
+const idempotent = () => ({ 'idempotency-key': crypto.randomUUID() });
+
+export const useCreateKit = () =>
+  useLiveMutation((body: CreateKitRequest) => apiPost(KitView, '/v1/kits', body));
+
+export const useAddKitLine = () =>
+  useLiveMutation(({ kitId, line }: { kitId: string; line: AddKitLineRequest }) =>
+    apiPost(KitView, `/v1/kits/${kitId}/lines`, line),
+  );
+
+export const useRemoveKitLine = () =>
+  useLiveMutation(({ kitId, lineId }: { kitId: string; lineId: string }) =>
+    apiDelete(KitView, `/v1/kits/${kitId}/lines/${lineId}`),
+  );
+
+export const useKitOut = () =>
+  useLiveMutation(({ kitId, body }: { kitId: string; body: KitOutRequest }) =>
+    apiPost(KitActionResponse, `/v1/kits/${kitId}/out`, body, idempotent()),
+  );
+
+export const useKitIn = () =>
+  useLiveMutation(({ kitId, body }: { kitId: string; body: KitInRequest }) =>
+    apiPost(KitActionResponse, `/v1/kits/${kitId}/in`, body, idempotent()),
+  );
+
+export const useStockMovement = () =>
+  useLiveMutation(({ itemId, body }: { itemId: string; body: StockMovementRequest }) =>
+    apiPost(StockMovementResponse, `/v1/stock-items/${itemId}/movements`, body, idempotent()),
+  );
