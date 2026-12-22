@@ -1,5 +1,6 @@
 import type { Db } from '@fyp/db';
 import type { Config } from './config';
+import type { RouteAuth, UserContext } from './plugins/session';
 import type { RealtimeHub } from './realtime/hub';
 
 export interface ReaderContext {
@@ -15,10 +16,13 @@ declare module 'fastify' {
     db: Db;
     config: Config;
     realtime: RealtimeHub;
-    /** Organisation for web routes. Resolved once, then cached. Replaced by the session in Phase 7. */
-    resolveOrgId(): Promise<string>;
   }
   interface FastifyRequest {
     reader?: ReaderContext;
+    user?: UserContext;
+  }
+  interface FastifyContextConfig {
+    /** Default 'user': see plugins/session.ts. */
+    auth?: RouteAuth;
   }
 }

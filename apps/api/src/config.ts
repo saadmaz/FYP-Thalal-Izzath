@@ -7,8 +7,12 @@ const ConfigSchema = z.object({
   WEB_ORIGIN: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATABASE_URL: z.string().min(1).optional(),
-  /** Organisation used by web routes until sign-in arrives (Phase 7). */
-  ORG_SLUG: z.string().min(1).default('sttps'),
+  /** Idle time before a sign-in session expires; each request extends it. */
+  SESSION_TTL_HOURS: z.coerce
+    .number()
+    .positive()
+    .max(24 * 30)
+    .default(12),
   /** Due-back time for a tap check-out with no explicit due date. */
   DEFAULT_DUE_HOURS: z.coerce
     .number()

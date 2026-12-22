@@ -7,6 +7,7 @@ import {
   KitOutRequest,
   KitView,
 } from '@fyp/shared';
+import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { HttpError } from '../../plugins/errors';
@@ -22,6 +23,12 @@ import {
   toKitView,
   type KitMoveResult,
 } from './kits.service';
+import {
+  currentUser,
+  requireInScope,
+  requirePermission,
+  type UserContext,
+} from '../../plugins/session';
 
 const IdParams = z.object({ id: z.uuid() });
 const IdempotencyHeader = z.object({ 'idempotency-key': z.string().min(8).max(128).optional() });
@@ -34,6 +41,16 @@ const toResponse = (r: KitMoveResult) => ({
 });
 
 export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
+  /** kits.manage, and for a LEAD only kits for their own business. */
+  const authorizeKit = async (request: FastifyRequest, kitId: string): Promise<UserContext> => {
+    const user = requirePermission(request, 'kits.manage');
+    if (user.role === 'LEAD') {
+      const kit = await loadKit(app.db, user.orgId, kitId);
+      requireInScope(user, [kit.forBusinessId]);
+    }
+    return user;
+  };
+
   app.get(
     '/v1/kits',
     {
@@ -43,8 +60,8 @@ export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: z.array(KitView) },
       },
     },
-    async () => {
-      const orgId = await app.resolveOrgId();
+    async (request) => {
+      const orgId = currentUser(request).orgId;
       const kits = await app.db.kit.findMany({
         where: { orgId },
         include: kitInclude,
@@ -66,7 +83,7 @@ export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) =>
-      toKitView(await loadKit(app.db, await app.resolveOrgId(), request.params.id)),
+      toKitView(await loadKit(app.db, currentUser(request).orgId, request.params.id)),
   );
 
   app.post(
@@ -80,9 +97,11 @@ export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const orgId = await app.resolveOrgId();
-      const refs = new References(app.db, orgId);
+      const user = requirePermission(request, 'kits.manage');
       const body = request.body;
+      requireInScope(user, [body.forBusinessId]);
+      const orgId = user.orgId;
+      const refs = new References(app.db, orgId);
       const kit = await app.db.$transaction(async (tx) => {
         const created = await tx.kit.create({
           data: {
@@ -116,7 +135,7 @@ export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const orgId = await app.resolveOrgId();
+      const { orgId } = await authorizeKit(request, request.params.id);
       const kit = await loadKit(app.db, orgId, request.params.id);
       const history = await app.db.custodyEvent.count({ where: { kitId: kit.id } });
       if (kit.state !== 'READY' || history > 0) {
@@ -150,10 +169,10 @@ export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: KitView, ...errors },
       },
     },
-    async (request) =>
-      toKitView(
-        await addKitLine(app.db, await app.resolveOrgId(), request.params.id, request.body),
-      ),
+    async (request) => {
+      const { orgId } = await authorizeKit(request, request.params.id);
+      return toKitView(await addKitLine(app.db, orgId, request.params.id, request.body));
+    },
   );
 
   app.delete(
@@ -166,15 +185,12 @@ export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: KitView, ...errors },
       },
     },
-    async (request) =>
-      toKitView(
-        await removeKitLine(
-          app.db,
-          await app.resolveOrgId(),
-          request.params.id,
-          request.params.lineId,
-        ),
-      ),
+    async (request) => {
+      const { orgId } = await authorizeKit(request, request.params.id);
+      return toKitView(
+        await removeKitLine(app.db, orgId, request.params.id, request.params.lineId),
+      );
+    },
   );
 
   app.post(
@@ -189,13 +205,17 @@ export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: KitActionResponse, ...errors },
       },
     },
-    async (request) =>
-      toResponse(
-        await kitOut(app.db, await app.resolveOrgId(), request.params.id, request.body, {
+    async (request) => {
+      const user = await authorizeKit(request, request.params.id);
+      if (request.body.forBusinessId) requireInScope(user, [request.body.forBusinessId]);
+      return toResponse(
+        await kitOut(app.db, user.orgId, request.params.id, request.body, {
           defaultDueHours: app.config.DEFAULT_DUE_HOURS,
           idempotencyKey: request.headers['idempotency-key'] ?? null,
+          actorUserId: user.id,
         }),
-      ),
+      );
+    },
   );
 
   app.post(
@@ -210,11 +230,14 @@ export const kitRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: KitActionResponse, ...errors },
       },
     },
-    async (request) =>
-      toResponse(
-        await kitIn(app.db, await app.resolveOrgId(), request.params.id, request.body, {
+    async (request) => {
+      const user = await authorizeKit(request, request.params.id);
+      return toResponse(
+        await kitIn(app.db, user.orgId, request.params.id, request.body, {
           idempotencyKey: request.headers['idempotency-key'] ?? null,
+          actorUserId: user.id,
         }),
-      ),
+      );
+    },
   );
 };

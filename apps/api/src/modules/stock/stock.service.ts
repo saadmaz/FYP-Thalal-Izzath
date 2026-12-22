@@ -18,6 +18,7 @@ export interface StockMovementInput {
   kitId?: string | null;
   note?: string | null;
   source: EventSource;
+  actorUserId?: string | null;
   occurredAt?: Date;
   idempotencyKey?: string | null;
 }
@@ -85,6 +86,7 @@ export async function applyStockMovementInTx(
       kitId: input.kitId ?? null,
       note: input.note ?? null,
       source: input.source,
+      actorUserId: input.actorUserId ?? null,
       idempotencyKey: input.idempotencyKey ?? null,
     },
   });

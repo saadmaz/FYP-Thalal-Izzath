@@ -1,5 +1,6 @@
 import type { Db, Prisma } from '@fyp/db';
 import {
+  ACTION_PERMISSION,
   ApiError,
   AssetActionRequest,
   AssetActionResponse,
@@ -23,6 +24,7 @@ import {
   toAssetSummary,
   toEventView,
 } from './assets.mapper';
+import { currentUser, requireInScope, requirePermission } from '../../plugins/session';
 
 const HOUR = 3_600_000;
 const IdParams = z.object({ id: z.uuid() });
@@ -39,7 +41,7 @@ export const assetRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const orgId = currentUser(request).orgId;
       const q = request.query;
       const now = new Date();
       const state: Prisma.AssetStateWhereInput = {
@@ -80,7 +82,7 @@ export const assetRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) =>
-      toAssetDetail(await loadAsset(app.db, await app.resolveOrgId(), request.params.id)),
+      toAssetDetail(await loadAsset(app.db, currentUser(request).orgId, request.params.id)),
   );
 
   app.get(
@@ -95,7 +97,7 @@ export const assetRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const orgId = currentUser(request).orgId;
       await loadAsset(app.db, orgId, request.params.id);
       const { limit, before } = request.query;
       const events = await app.db.custodyEvent.findMany({
@@ -129,8 +131,10 @@ export const assetRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const user = requirePermission(request, ACTION_PERMISSION[request.body.action]);
+      const orgId = user.orgId;
       const asset = await loadAsset(app.db, orgId, request.params.id);
+      requireInScope(user, [asset.ownerBusinessId, asset.state?.usingBusinessId]);
       const command = await buildCommand(
         app.db,
         orgId,
@@ -144,6 +148,8 @@ export const assetRoutes: FastifyPluginAsyncZod = async (app) => {
         command,
         source: 'WEB',
         note: request.body.note ?? null,
+        actorUserId: user.id,
+        actorPersonId: user.personId,
         idempotencyKey: request.headers['idempotency-key'] ?? null,
       });
       const updated = await loadAsset(app.db, orgId, asset.id);

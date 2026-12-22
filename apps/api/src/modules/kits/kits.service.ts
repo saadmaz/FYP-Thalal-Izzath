@@ -149,7 +149,7 @@ export async function kitOut(
   orgId: string,
   kitId: string,
   body: KitOutRequest,
-  opts: { defaultDueHours: number; idempotencyKey: string | null },
+  opts: { defaultDueHours: number; idempotencyKey: string | null; actorUserId?: string | null },
 ): Promise<KitMoveResult> {
   const replay = await findReplay(db, orgId, kitId, opts.idempotencyKey);
   if (replay) return replay;
@@ -198,6 +198,7 @@ export async function kitOut(
             toSiteId,
           },
           source: 'WEB',
+          actorUserId: opts.actorUserId ?? null,
           occurredAt: now,
           note: body.note,
           idempotencyKey: key(`asset:${asset.id}`),
@@ -230,6 +231,7 @@ export async function kitOut(
           kitId,
           note: body.note,
           source: 'WEB',
+          actorUserId: opts.actorUserId ?? null,
           occurredAt: now,
           idempotencyKey: key(`stock:${item.id}:${level.locationId}`),
         });
@@ -263,7 +265,7 @@ export async function kitIn(
   orgId: string,
   kitId: string,
   body: KitInRequest,
-  opts: { idempotencyKey: string | null },
+  opts: { idempotencyKey: string | null; actorUserId?: string | null },
 ): Promise<KitMoveResult> {
   const replay = await findReplay(db, orgId, kitId, opts.idempotencyKey);
   if (replay) return replay;
@@ -292,6 +294,7 @@ export async function kitIn(
             to: await refs.destination(undefined, asset.homeLocationId),
           },
           source: 'WEB',
+          actorUserId: opts.actorUserId ?? null,
           occurredAt: now,
           note: body.note,
           idempotencyKey: key(`asset:${asset.id}`),
@@ -332,6 +335,7 @@ export async function kitIn(
         kitId,
         note: body.note ?? 'Unused, returned with kit',
         source: 'WEB',
+        actorUserId: opts.actorUserId ?? null,
         occurredAt: now,
         idempotencyKey: key(`stock:${ret.stockItemId}`),
       });

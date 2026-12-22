@@ -10,6 +10,7 @@ import {
   stockItemInclude,
   toStockItemView,
 } from './stock.service';
+import { currentUser, requirePermission } from '../../plugins/session';
 
 const IdParams = z.object({ id: z.uuid() });
 
@@ -25,7 +26,7 @@ export const stockRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const orgId = currentUser(request).orgId;
       const { q } = request.query;
       const items = await app.db.stockItem.findMany({
         where: {
@@ -56,7 +57,7 @@ export const stockRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) =>
-      toStockItemView(await loadStockItem(app.db, await app.resolveOrgId(), request.params.id)),
+      toStockItemView(await loadStockItem(app.db, currentUser(request).orgId, request.params.id)),
   );
 
   app.post(
@@ -72,7 +73,8 @@ export const stockRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const user = requirePermission(request, 'stock.move');
+      const orgId = user.orgId;
       const body = request.body;
       const key = request.headers['idempotency-key'] ?? null;
       await loadStockItem(app.db, orgId, request.params.id);
@@ -110,6 +112,7 @@ export const stockRoutes: FastifyPluginAsyncZod = async (app) => {
             toSiteId,
             note: body.note,
             source: 'WEB',
+            actorUserId: user.id,
             idempotencyKey: key,
           }),
         );
