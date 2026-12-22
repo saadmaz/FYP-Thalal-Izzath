@@ -10,3 +10,4 @@ export * from './stock';
 export * from './dashboard';
 export * from './kits';
 export * from './alerts';
+export * from './auth';
