@@ -1,5 +1,6 @@
 import { createPrismaClient, type Db } from '@fyp/db';
-import { DEV_READER_KEY, cardUid, seedDatabase, tagUid } from '@fyp/db/seed';
+import { DEV_READER_KEY, DEV_USER_PASSWORD, cardUid, seedDatabase, tagUid } from '@fyp/db/seed';
+import type { InjectOptions } from 'fastify';
 import { testDatabaseUrl } from '@fyp/db/testing';
 import { loadConfig } from '../src/config';
 import { buildServer, type App } from '../src/server';
@@ -27,8 +28,42 @@ export const TAG = {
   NPO001: tagUid(7),
 } as const;
 
-/** Builds the API against a freshly seeded test database. */
-export async function createTestApp(): Promise<{ app: App; db: Db }> {
+export const USER = {
+  owner: 'owner@sttps.example',
+  manager: 'store@sttps.example',
+  lead: 'van1@sttps.example',
+  staff: 'detail@sttps.example',
+} as const;
+export type TestUser = keyof typeof USER;
+
+/** Signs in and returns a `cookie` header value for the session. */
+export async function signIn(app: App, email: string, password = DEV_USER_PASSWORD) {
+  const res = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/login',
+    payload: { email, password },
+    headers: { cookie: '' },
+  });
+  if (res.statusCode !== 200) throw new Error(`sign-in failed for ${email}: ${res.body}`);
+  const setCookie = String(res.headers['set-cookie']);
+  return setCookie.split(';')[0]!;
+}
+
+export interface TestApp {
+  app: App;
+  db: Db;
+  /** The owner's session cookie, which app.inject sends unless a request carries its own. */
+  cookie: string;
+  /** Session cookie for one of the seeded users. */
+  as: (user: TestUser) => Promise<{ cookie: string }>;
+}
+
+/**
+ * Builds the API against a freshly seeded test database, signed in as the owner: every
+ * app.inject without its own cookie or authorization header carries the owner's session.
+ * Pass `cookie: ''` to send a request with no session.
+ */
+export async function createTestApp(): Promise<TestApp> {
   const db = createPrismaClient(TEST_DATABASE_URL);
   await seedDatabase(db);
   const app = await buildServer({
@@ -38,7 +73,20 @@ export async function createTestApp(): Promise<{ app: App; db: Db }> {
   app.addHook('onClose', async () => {
     await db.$disconnect();
   });
-  return { app, db };
+  const cookie = await signIn(app, USER.owner);
+  const inject = app.inject.bind(app) as (opts: InjectOptions) => ReturnType<App['inject']>;
+  // Only the object form is used in the tests.
+  (app as unknown as { inject: typeof inject }).inject = (opts: InjectOptions) => {
+    const headers = (opts.headers ?? {}) as Record<string, string>;
+    if ('cookie' in headers || 'authorization' in headers) return inject(opts);
+    return inject({ ...opts, headers: { ...headers, cookie } });
+  };
+  return {
+    app,
+    db,
+    cookie,
+    as: async (user) => ({ cookie: await signIn(app, USER[user]) }),
+  };
 }
 
 let tapCounter = 0;
