@@ -1,3 +1,4 @@
+import { useCan } from '../../api/auth';
 import type { KitView } from '@fyp/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -18,12 +19,14 @@ const HOUR = 3_600_000;
 /** Contents of a crate, and the form to send it out or take it back. */
 export function KitDialog({ kit, onClose }: { kit: KitView; onClose: () => void }) {
   const remove = useRemoveKitLine();
-  const ready = kit.state === 'READY';
+  const canManage = useCan('kits.manage');
+  // Without kits.manage the crate is shown read-only.
+  const ready = kit.state === 'READY' && canManage;
   return (
     <Dialog open onClose={onClose} title={kit.name}>
       <div className="space-y-4">
         <p className="text-sm text-slate-500">
-          {ready
+          {kit.state === 'READY'
             ? 'Ready. Everything below goes out together, in one step.'
             : `Out with ${kit.lead?.name ?? 'unknown'} since ${kit.outAt ? dateTime(kit.outAt) : '?'}${
                 kit.dueBackAt ? `, due ${dateTime(kit.dueBackAt)}` : ''
@@ -74,11 +77,8 @@ export function KitDialog({ kit, onClose }: { kit: KitView; onClose: () => void 
         </ul>
         {remove.error && <ErrorNote error={remove.error} />}
         {ready && <AddLineForm kit={kit} />}
-        {ready ? (
-          <SendOutForm kit={kit} onDone={onClose} />
-        ) : (
-          <ReturnForm kit={kit} onDone={onClose} />
-        )}
+        {ready && <SendOutForm kit={kit} onDone={onClose} />}
+        {kit.state === 'OUT' && canManage && <ReturnForm kit={kit} onDone={onClose} />}
       </div>
     </Dialog>
   );

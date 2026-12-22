@@ -1,5 +1,7 @@
 import { NavLink, Outlet, useOutletContext } from 'react-router';
+import { useCan, useLogout, useMe } from '../api/auth';
 import { useHealth, useReference } from '../api/queries';
+import { ROLE_LABEL } from '../lib/format';
 import { useRealtimeSync, type ActivityItem, type StreamStatus } from '../api/realtime';
 
 const NAV = [
@@ -22,6 +24,10 @@ export function Layout() {
   const { status, activity } = useRealtimeSync();
   const reference = useReference();
   const health = useHealth();
+  const me = useMe().data;
+  const logout = useLogout();
+  const isAdmin = useCan('admin');
+  const nav = isAdmin ? [...NAV, { to: '/admin', label: 'Admin' }] : NAV;
 
   return (
     <div className="min-h-screen">
@@ -47,7 +53,7 @@ export function Layout() {
             </div>
           </div>
           <nav className="flex flex-wrap gap-1">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -65,6 +71,23 @@ export function Layout() {
           <div className="ml-auto flex items-center gap-4 text-xs text-slate-500">
             {health.isError && <span className="font-semibold text-coral">API unreachable</span>}
             <LiveIndicator status={status} />
+            {me && (
+              <span className="flex items-center gap-2 border-l border-slate-200 pl-4">
+                <span className="text-right leading-tight">
+                  <span className="block font-semibold text-charcoal">
+                    {me.person?.name ?? me.email}
+                  </span>
+                  <span className="block">{ROLE_LABEL[me.role]}</span>
+                </span>
+                <button
+                  type="button"
+                  className="rounded-lg px-2 py-1 font-semibold text-slate-500 hover:bg-slate-100"
+                  onClick={() => logout.mutate()}
+                >
+                  Sign out
+                </button>
+              </span>
+            )}
           </div>
         </div>
       </header>

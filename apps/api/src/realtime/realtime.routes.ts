@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { currentUser } from '../plugins/session';
 
 const HEARTBEAT_MS = 25_000;
 
@@ -17,7 +18,7 @@ export const realtimeRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const orgId = await app.resolveOrgId();
+      const orgId = currentUser(request).orgId;
       reply.hijack();
       const res = reply.raw;
       res.writeHead(200, {

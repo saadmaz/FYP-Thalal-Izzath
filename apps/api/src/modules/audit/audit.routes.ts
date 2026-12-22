@@ -2,6 +2,7 @@ import type { Prisma } from '@fyp/db';
 import { AuditPage, AuditQuery } from '@fyp/shared';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { eventViewInclude, toEventView } from '../assets/assets.mapper';
+import { currentUser } from '../../plugins/session';
 
 const auditInclude = {
   ...eventViewInclude,
@@ -21,7 +22,7 @@ export const auditRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const orgId = currentUser(request).orgId;
       const q = request.query;
       const where: Prisma.CustodyEventWhereInput = {
         orgId,

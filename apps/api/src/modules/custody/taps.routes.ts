@@ -8,6 +8,7 @@ export const tapRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/v1/taps',
     {
+      config: { auth: 'reader' },
       preHandler: authenticateReader,
       schema: {
         tags: ['custody'],
@@ -24,6 +25,7 @@ export const tapRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/v1/scans',
     {
+      config: { auth: 'reader' },
       preHandler: authenticateReader,
       schema: {
         tags: ['custody'],

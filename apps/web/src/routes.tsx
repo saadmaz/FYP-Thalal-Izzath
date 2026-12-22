@@ -1,8 +1,11 @@
 import { createBrowserRouter } from 'react-router';
+import { AdminPage } from './features/admin/AdminPage';
 import { AlertsPage } from './features/alerts/AlertsPage';
 import { AssetDetailPage } from './features/assets/AssetDetailPage';
 import { AssetsPage } from './features/assets/AssetsPage';
 import { AuditLogPage } from './features/audit/AuditLogPage';
+import { LoginPage } from './features/auth/LoginPage';
+import { RequireAuth } from './features/auth/RequireAuth';
 import { WhoHasWhatPage } from './features/custody/WhoHasWhatPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { MaintenancePage } from './features/maintenance/MaintenancePage';
@@ -10,9 +13,14 @@ import { StockPage } from './features/stock/StockPage';
 import { Layout } from './layout/Layout';
 
 export const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage /> },
   {
     path: '/',
-    element: <Layout />,
+    element: (
+      <RequireAuth>
+        <Layout />
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'who-has-what', element: <WhoHasWhatPage /> },
@@ -22,6 +30,7 @@ export const router = createBrowserRouter([
       { path: 'maintenance', element: <MaintenancePage /> },
       { path: 'alerts', element: <AlertsPage /> },
       { path: 'audit', element: <AuditLogPage /> },
+      { path: 'admin', element: <AdminPage /> },
     ],
   },
 ]);

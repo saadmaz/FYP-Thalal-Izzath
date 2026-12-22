@@ -10,6 +10,9 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** Fired when the session has expired or was ended elsewhere; the app sends the user to sign in. */
+export const UNAUTHORIZED_EVENT = 'fyp:unauthorized';
+
 async function request<T>(schema: z.ZodType<T>, path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     ...init,
@@ -18,6 +21,7 @@ async function request<T>(schema: z.ZodType<T>, path: string, init?: RequestInit
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const err = (body ?? {}) as { code?: string; message?: string };
+    if (err.code === 'AUTH_REQUIRED') window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     throw new ApiRequestError(res.status, err.code, err.message ?? `API responded ${res.status}`);
   }
   return schema.parse(body);
@@ -36,6 +40,14 @@ export function apiPost<T>(
   return request(schema, path, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  });
+}
+
+export function apiPatch<T>(schema: z.ZodType<T>, path: string, body: unknown): Promise<T> {
+  return request(schema, path, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
 }

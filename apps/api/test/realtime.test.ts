@@ -5,7 +5,7 @@ import { buildServer, type App } from '../src/server';
 import { createPrismaClient } from '@fyp/db';
 import { seedDatabase } from '@fyp/db/seed';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CARD, TAG, TEST_DATABASE_URL, readerAuth, tapKey } from './helpers';
+import { CARD, TAG, TEST_DATABASE_URL, USER, readerAuth, signIn, tapKey } from './helpers';
 
 /** Reads SSE frames from a fetch body until `predicate` matches one. */
 async function nextEvent(
@@ -36,6 +36,7 @@ describe.skipIf(!TEST_DATABASE_URL)('GET /v1/realtime', () => {
   let app: App;
   let listener: PgListener;
   let base: string;
+  let cookie: string;
 
   beforeAll(async () => {
     const db = createPrismaClient(TEST_DATABASE_URL);
@@ -53,6 +54,7 @@ describe.skipIf(!TEST_DATABASE_URL)('GET /v1/realtime', () => {
       await db.$disconnect();
     });
     base = await app.listen({ host: '127.0.0.1', port: 0 });
+    cookie = await signIn(app, USER.owner);
   });
 
   afterAll(async () => {
@@ -61,7 +63,10 @@ describe.skipIf(!TEST_DATABASE_URL)('GET /v1/realtime', () => {
 
   it('streams asset.changed after a committed tap', async () => {
     const controller = new AbortController();
-    const res = await fetch(`${base}/v1/realtime`, { signal: controller.signal });
+    const res = await fetch(`${base}/v1/realtime`, {
+      signal: controller.signal,
+      headers: { cookie },
+    });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('text/event-stream');
     const reader = res.body!.getReader();
@@ -83,7 +88,10 @@ describe.skipIf(!TEST_DATABASE_URL)('GET /v1/realtime', () => {
 
   it('sends nothing for a rejected tap', async () => {
     const controller = new AbortController();
-    const res = await fetch(`${base}/v1/realtime`, { signal: controller.signal });
+    const res = await fetch(`${base}/v1/realtime`, {
+      signal: controller.signal,
+      headers: { cookie },
+    });
     const reader = res.body!.getReader();
 
     // Unknown card: rejected before any custody change.

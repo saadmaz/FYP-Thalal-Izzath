@@ -89,7 +89,16 @@ pnpm db:seed              # load the reference scenario (empties tables first)
 pnpm dev                  # api :4000 · web :5173 · worker
 ```
 
-Open <http://localhost:5173>. The API reference (Swagger UI) is at <http://localhost:4000/docs>.
+Open <http://localhost:5173> and sign in. The API reference (Swagger UI) is at <http://localhost:4000/docs>.
+
+The seed creates four local logins, all with the password `dev-password-change-me` (set `SEED_USER_PASSWORD` to change it). They are for local development only.
+
+| Email                  | Role                  | Can                                                           |
+| ---------------------- | --------------------- | ------------------------------------------------------------- |
+| `owner@sttps.example`  | Owner                 | everything, including Admin (logins, cards, reader keys)      |
+| `store@sttps.example`  | Store manager         | everything except Admin                                       |
+| `van1@sttps.example`   | Team lead, TANK SUDDA | move equipment and kits that belong to or are with TANK SUDDA |
+| `detail@sttps.example` | Staff                 | view everything and report faults                             |
 
 Try a tap with the seeded central rack reader. This checks the pressure washer out to a staff member:
 
@@ -154,8 +163,8 @@ docs/
 | 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ✅ Done |
 | 5     | Kits and consumable stock                          | ✅ Done |
 | 6     | Maintenance and alerts                             | ✅ Done |
-| 7     | Authentication, roles and admin                    | ⏳ Next |
-| 8     | Real NFC hardware and phone tapping                | Planned |
+| 7     | Authentication, roles and admin                    | ✅ Done |
+| 8     | Real NFC hardware and phone tapping                | ⏳ Next |
 | 9     | CSV / XLSX import and export                       | Planned |
 | 10    | Evaluation                                         | Planned |
 
@@ -176,7 +185,7 @@ Details: [HANDOFF.md §11](HANDOFF.md#11-evaluation-plan).
 
 - [docs/data-model.md](docs/data-model.md): entities, custody log and database rules
 - [HANDOFF.md](HANDOFF.md): scope, domain model, architecture, build plan and open questions
-- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model)
+- [docs/decisions/](docs/decisions/): architecture decision records (toolchain, custody model, sign-in and roles)
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Acknowledgements

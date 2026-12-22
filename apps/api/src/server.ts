@@ -11,15 +11,18 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import type { Config } from './config';
+import { adminRoutes } from './modules/admin/admin.routes';
 import { alertRoutes } from './modules/alerts/alerts.routes';
 import { assetRoutes } from './modules/assets/assets.routes';
 import { auditRoutes } from './modules/audit/audit.routes';
+import { authRoutes } from './modules/auth/auth.routes';
 import { tapRoutes } from './modules/custody/taps.routes';
 import { dashboardRoutes } from './modules/dashboard/dashboard.routes';
 import { kitRoutes } from './modules/kits/kits.routes';
 import { maintenanceRoutes } from './modules/maintenance/maintenance.routes';
 import { stockRoutes } from './modules/stock/stock.routes';
-import { HttpError, registerErrorHandler } from './plugins/errors';
+import { registerErrorHandler } from './plugins/errors';
+import { registerSessionAuth } from './plugins/session';
 import { RealtimeHub } from './realtime/hub';
 import { realtimeRoutes } from './realtime/realtime.routes';
 import './types';
@@ -44,21 +47,7 @@ export async function buildServer({ config, db, realtime = new RealtimeHub() }: 
   app.decorate('realtime', realtime);
   // Open SSE streams would otherwise keep close() waiting forever.
   app.addHook('preClose', async () => realtime.closeAll());
-  let orgId: Promise<string> | undefined;
-  app.decorate('resolveOrgId', () => {
-    orgId ??= db.organisation
-      .findUnique({ where: { slug: config.ORG_SLUG }, select: { id: true } })
-      .then((org) => {
-        if (org) return org.id;
-        orgId = undefined; // retry next time, e.g. after seeding
-        throw new HttpError(
-          503,
-          'ORG_NOT_FOUND',
-          `Organisation "${config.ORG_SLUG}" not found. Run pnpm db:seed.`,
-        );
-      });
-    return orgId;
-  });
+  registerSessionAuth(app);
 
   await app.register(cors, { origin: config.WEB_ORIGIN, credentials: true });
   await app.register(swagger, {
@@ -74,7 +63,7 @@ export async function buildServer({ config, db, realtime = new RealtimeHub() }: 
 
   app.get(
     '/v1/health',
-    { schema: { tags: ['system'], response: { 200: HealthResponse } } },
+    { config: { auth: 'public' }, schema: { tags: ['system'], response: { 200: HealthResponse } } },
     async () => ({
       status: 'ok' as const,
       service: 'api',
@@ -83,6 +72,8 @@ export async function buildServer({ config, db, realtime = new RealtimeHub() }: 
     }),
   );
 
+  await app.register(authRoutes);
+  await app.register(adminRoutes);
   await app.register(tapRoutes);
   await app.register(assetRoutes);
   await app.register(dashboardRoutes);

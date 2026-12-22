@@ -11,6 +11,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { notFound } from '../../plugins/errors';
 import { assetSummaryInclude, toAssetSummary } from '../assets/assets.mapper';
+import { currentUser } from '../../plugins/session';
 
 export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
@@ -22,8 +23,8 @@ export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: DashboardSummary },
       },
     },
-    async () => {
-      const orgId = await app.resolveOrgId();
+    async (request) => {
+      const orgId = currentUser(request).orgId;
       const now = new Date();
       const [assets, items, totals, shelves] = await Promise.all([
         app.db.asset.findMany({
@@ -93,7 +94,7 @@ export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const orgId = currentUser(request).orgId;
       const site = await app.db.site.findFirst({
         where: { id: request.params.id, orgId },
         select: { id: true, code: true, name: true, type: true },
@@ -193,8 +194,8 @@ export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: ReferenceData },
       },
     },
-    async () => {
-      const orgId = await app.resolveOrgId();
+    async (request) => {
+      const orgId = currentUser(request).orgId;
       const [org, businesses, sites, people] = await Promise.all([
         app.db.organisation.findUniqueOrThrow({
           where: { id: orgId },

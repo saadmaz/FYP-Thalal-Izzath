@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { HttpError, notFound } from '../../plugins/errors';
 import { notify } from '../custody/custody.service';
 import { References } from '../references';
+import { currentUser, requirePermission } from '../../plugins/session';
 
 const STATE_ORDER = { OVERDUE: 0, DUE: 1, OK: 2 } as const;
 
@@ -25,8 +26,8 @@ export const maintenanceRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: z.array(MaintenanceDueItem) },
       },
     },
-    async () => {
-      const orgId = await app.resolveOrgId();
+    async (request) => {
+      const orgId = currentUser(request).orgId;
       const now = new Date();
       const [plans, assets, records] = await Promise.all([
         app.db.maintenancePlan.findMany({ where: { orgId, active: true } }),
@@ -84,7 +85,8 @@ export const maintenanceRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const orgId = await app.resolveOrgId();
+      const user = requirePermission(request, 'maintenance.record');
+      const orgId = user.orgId;
       const body = request.body;
       const asset = await app.db.asset.findFirst({ where: { id: body.assetId, orgId } });
       if (!asset) throw notFound('Asset');
@@ -96,7 +98,7 @@ export const maintenanceRoutes: FastifyPluginAsyncZod = async (app) => {
       }
       const performedById = body.performedById
         ? (await new References(app.db, orgId).person(body.performedById)).id
-        : null;
+        : user.personId;
       const performedAt = body.performedAt ? new Date(body.performedAt) : new Date();
       if (performedAt.getTime() > Date.now() + 60_000) {
         throw new HttpError(422, 'FUTURE_DATE', 'A service cannot be recorded in the future.');

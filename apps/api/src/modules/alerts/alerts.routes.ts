@@ -4,6 +4,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { HttpError, notFound } from '../../plugins/errors';
 import { notify } from '../custody/custody.service';
+import { currentUser, requirePermission } from '../../plugins/session';
 
 const alertInclude = {
   asset: { select: { id: true, equipmentCode: true, name: true } },
@@ -49,7 +50,7 @@ export const alertRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const orgId = currentUser(request).orgId;
       const { status, limit } = request.query;
       const rows = await app.db.alert.findMany({
         where: {
@@ -77,7 +78,7 @@ export const alertRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const orgId = await app.resolveOrgId();
+      const orgId = requirePermission(request, 'alerts.ack').orgId;
       const alert = await app.db.alert.findFirst({ where: { id: request.params.id, orgId } });
       if (!alert) throw notFound('Alert');
       if (alert.status === 'RESOLVED') {

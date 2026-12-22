@@ -17,6 +17,8 @@ export interface ExecuteInput {
   note?: string | null;
   readerId?: string | null;
   actorUserId?: string | null;
+  /** The signed-in user's person, recorded as the reporter of a fault. */
+  actorPersonId?: string | null;
   idempotencyKey?: string | null;
 }
 
@@ -119,6 +121,7 @@ export async function applyAssetCommandInTx(
       data: {
         assetId: asset.id,
         note: input.note?.trim() || 'No details given.',
+        reportedById: input.actorPersonId ?? null,
         reportedAt: event.occurredAt,
       },
     });

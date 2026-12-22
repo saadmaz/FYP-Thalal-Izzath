@@ -1,5 +1,6 @@
 import type { KitView } from '@fyp/shared';
 import { useState, type DragEvent } from 'react';
+import { useCan } from '../../api/auth';
 import { useAddKitLine, useCreateKit, useKits } from '../../api/queries';
 import {
   Badge,
@@ -26,6 +27,7 @@ export function CratesColumn() {
     item: Extract<DragItem, { kind: 'stock' }>;
   }>();
   const [creating, setCreating] = useState(false);
+  const canManage = useCan('kits.manage');
   const openKit = kits.data?.find((k) => k.id === openKitId);
 
   function drop(kit: KitView, item: DragItem) {
@@ -37,13 +39,15 @@ export function CratesColumn() {
     <Card className="p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-xs font-bold uppercase tracking-wide text-slate-400">Crates</h3>
-        <button
-          type="button"
-          className="text-xs font-semibold text-mint-dark hover:underline"
-          onClick={() => setCreating(true)}
-        >
-          + Add
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            className="text-xs font-semibold text-mint-dark hover:underline"
+            onClick={() => setCreating(true)}
+          >
+            + Add
+          </button>
+        )}
       </div>
       {addLine.error && <ErrorNote error={addLine.error} />}
       {kits.isPending ? (
