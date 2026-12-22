@@ -7,7 +7,7 @@
  *     every step;
  *  2. concurrent conflicting requests (several check-outs of one asset at once, and duplicate
  *     taps that share an idempotency key);
- *  3. a seeded random walk of web actions, reader taps and stock movements, about a fifth of
+ *  3. a seeded random walk of web actions, reader taps, stock movements and kits, about a fifth of
  *     them deliberately invalid.
  * After every operation the touched asset is checked; at the end every asset is rebuilt from
  * its event log and compared with the stored state, and every stock level with its movements.
@@ -363,6 +363,154 @@ const asSnapshot = (s: Awaited<ReturnType<typeof snapshot>>, owner: string): Ass
 });
 const retireBudget = { left: 2 }; // a couple of retirements, so most of the fleet stays in play
 
+// ─── Kits in the walk: build up to three, add lines, send them out and bring them back ───
+const MAX_KITS = 3;
+const kitIds: string[] = [];
+/** Why kit operations were refused, by error code: shows the refusals are the expected ones. */
+const kitRefusals = new Map<string, number>();
+
+/** What must hold for one kit, whatever happened to its assets one by one. */
+async function kitViolations(kitId: string): Promise<string[]> {
+  const kit = await db.kit.findUniqueOrThrow({ where: { id: kitId } });
+  const holding = await db.assetState.findMany({ where: { kitId } });
+  const v: string[] = [];
+  if (kit.state === 'READY' && holding.length)
+    v.push(`ready but ${holding.length} asset(s) still in it`);
+  for (const h of holding) {
+    if (h.status !== 'IN_USE' && h.status !== 'FAULTY')
+      v.push(`asset in the kit while ${h.status}`);
+  }
+  return v;
+}
+
+const BACK_TO_STORE: AssetAction[] = ['CHECK_IN', 'RETURN_LEND', 'REPAIRED'];
+
+/** Before packing, staff bring the kit's assets back to the store, as they would in practice. */
+async function bringBack(assetIds: string[]): Promise<void> {
+  for (const id of assetIds) {
+    const asset = assets.find((a) => a.id === id)!;
+    for (let step = 0; step < 3; step++) {
+      const before = await snapshot(id);
+      if (before.status === 'AVAILABLE') break;
+      const a = availableActions(asSnapshot(before, asset.ownerBusinessId)).find((x) =>
+        BACK_TO_STORE.includes(x),
+      );
+      if (!a) break;
+      const kind = `kit prep ${a}`;
+      count(kind, 'attempted');
+      const res = await web(`/v1/assets/${id}/actions`, { action: a });
+      count(kind, res.statusCode === 200 ? 'accepted' : 'refused');
+      const after = await snapshot(id);
+      const issues = invariantViolations(after);
+      if (res.statusCode === 200 && after.lastEventId === before.lastEventId) {
+        issues.push('accepted but no event recorded');
+      }
+      if (res.statusCode !== 200) issues.push(`allowed action refused: HTTP ${res.statusCode}`);
+      if (issues.length) {
+        count(kind, 'inconsistent');
+        problems.push(`${kind} on ${asset.equipmentCode}: ${issues.join('; ')}`);
+        break;
+      }
+    }
+  }
+}
+
+async function kitOperation(): Promise<void> {
+  const ready = kitIds.length < MAX_KITS && (kitIds.length === 0 || rng.chance(0.15));
+  let kind: string;
+  let res;
+  const kitId = ready ? null : rng.pick(kitIds);
+  let eventsBefore = await db.custodyEvent.count();
+  const kitBefore = kitId ? await db.kit.findUniqueOrThrow({ where: { id: kitId } }) : null;
+  if (!kitId) {
+    kind = 'kit create';
+    count(kind, 'attempted');
+    res = await web('/v1/kits', {
+      name: `Evaluation kit ${kitIds.length + 1}`,
+      leadPersonId: rng.pick(people).id,
+      forBusinessId: rng.pick(businesses).id,
+    });
+    if (res.statusCode === 201 || res.statusCode === 200) kitIds.push(res.json().id);
+  } else {
+    // Mostly what the kit's state allows, sometimes what it doesn't (which must be refused).
+    const out = kitBefore!.state === 'OUT';
+    const r = out
+      ? rng.chance(0.7)
+        ? 0.9
+        : rng.next() * 0.8
+      : rng.next() * (rng.chance(0.9) ? 0.8 : 1);
+    const lines = await db.kitLine.findMany({ where: { kitId } });
+    if (r < 0.45) {
+      // Mostly a free asset, sometimes one that's out, retired or in another kit.
+      const asset = rng.pick(assets);
+      kind = 'kit add asset';
+      count(kind, 'attempted');
+      res = await web(`/v1/kits/${kitId}/lines`, { assetId: asset.id });
+    } else if (r < 0.6) {
+      kind = 'kit add stock';
+      count(kind, 'attempted');
+      res = await web(`/v1/kits/${kitId}/lines`, {
+        stockItemId: rng.pick(items).id,
+        qty: rng.int(1, 5),
+      });
+    } else if (r < 0.8) {
+      if (!out && rng.chance(0.7)) {
+        await bringBack(lines.filter((l) => l.assetId).map((l) => l.assetId!));
+        eventsBefore = await db.custodyEvent.count();
+      }
+      kind = 'kit out';
+      count(kind, 'attempted');
+      res = await web(`/v1/kits/${kitId}/out`, {
+        dueBackAt: new Date(Date.now() + rng.int(-12, 48) * 3_600_000).toISOString(),
+        ...(rng.chance(0.5) ? { toSiteId: rng.pick(sites).id } : {}),
+      });
+    } else {
+      // Return some unused stock, now and then more than went out.
+      const returns = lines
+        .filter((l) => l.stockItemId && rng.chance(0.5))
+        .map((l) => ({ stockItemId: l.stockItemId!, qty: rng.int(1, l.qty + 1) }));
+      kind = 'kit in';
+      count(kind, 'attempted');
+      res = await web(`/v1/kits/${kitId}/in`, { returns });
+    }
+  }
+  const accepted = res.statusCode < 300;
+  count(kind, accepted ? 'accepted' : 'refused');
+  if (!accepted) {
+    const code = `${kind}: ${res.json().code ?? res.statusCode}`;
+    kitRefusals.set(code, (kitRefusals.get(code) ?? 0) + 1);
+  }
+  const issues: string[] = [];
+  if (res.statusCode >= 500) issues.push(`HTTP ${res.statusCode} ${res.body}`);
+  const recorded = (await db.custodyEvent.count()) - eventsBefore;
+  if (!accepted && recorded) issues.push(`refused but ${recorded} event(s) recorded`);
+  if (kitId) {
+    const kit = await db.kit.findUniqueOrThrow({ where: { id: kitId }, include: { lines: true } });
+    if (!accepted && kit.state !== kitBefore!.state)
+      issues.push('refused but the kit changed state');
+    if (accepted && (kind === 'kit out' || kind === 'kit in')) {
+      const ids = res.json().eventIds as string[];
+      if (recorded !== ids.length)
+        issues.push(`${ids.length} event(s) reported, ${recorded} recorded`);
+    }
+    if (accepted && kind === 'kit out') {
+      const assetLines = kit.lines.filter((l) => l.assetId).map((l) => l.assetId!);
+      const states = await db.assetState.findMany({ where: { assetId: { in: assetLines } } });
+      if (kit.state !== 'OUT') issues.push('sent out but not marked out');
+      if (states.some((st) => st.kitId !== kitId || st.status !== 'IN_USE')) {
+        issues.push('sent out but not every asset line is out with the kit');
+      }
+    }
+    if (accepted && kind === 'kit in' && kit.state !== 'READY')
+      issues.push('returned but still out');
+    issues.push(...(await kitViolations(kitId)));
+  }
+  if (issues.length) {
+    count(kind, 'inconsistent');
+    problems.push(`${kind}: ${issues.join('; ')}`);
+  }
+}
+
 for (let i = 0; i < OPS; i++) {
   const roll = rng.next();
   if (roll < 0.2) {
@@ -388,6 +536,10 @@ for (let i = 0; i < OPS; i++) {
       count(kind, 'inconsistent');
       problems.push(`${kind}: HTTP ${res.statusCode}`);
     }
+    continue;
+  }
+  if (roll < 0.3) {
+    await kitOperation();
     continue;
   }
 
@@ -439,12 +591,16 @@ async function finalAudit(db: Db) {
     lastEventMismatches: number;
     stateRows: number;
     stockMismatches: string[];
+    kitsChecked: number;
+    kitMismatches: string[];
   } = {
     assetsChecked: 0,
     replayMismatches: [],
     lastEventMismatches: 0,
     stateRows: 0,
     stockMismatches: [],
+    kitsChecked: 0,
+    kitMismatches: [],
   };
   const all = await db.asset.findMany({ include: { state: true } });
   out.stateRows = await db.assetState.count();
@@ -479,6 +635,10 @@ async function finalAudit(db: Db) {
       out.stockMismatches.push(`${key}: movements give ${expected.get(key)}, level is ${l.qty}`);
     if (l.qty < 0) out.stockMismatches.push(`${key}: negative quantity ${l.qty}`);
   }
+  for (const kit of await db.kit.findMany()) {
+    out.kitsChecked++;
+    for (const v of await kitViolations(kit.id)) out.kitMismatches.push(`${kit.name}: ${v}`);
+  }
   return out;
 }
 const audit = await finalAudit(db);
@@ -507,6 +667,7 @@ const inconsistent =
   audit.replayMismatches.length +
   audit.lastEventMismatches +
   audit.stockMismatches.length +
+  audit.kitMismatches.length +
   (audit.stateRows === audit.assetsChecked ? 0 : 1);
 const summary = {
   study: 'RQ1 model correctness',
@@ -519,6 +680,7 @@ const summary = {
     passed: concurrency.filter((c) => c.pass).length,
   },
   randomWalk: Object.fromEntries(tallyRows),
+  kitRefusals: Object.fromEntries([...kitRefusals].sort(([a], [b]) => a.localeCompare(b))),
   finalAudit: { ...audit, totalEvents },
   inconsistentStates: inconsistent,
   problems: problems.slice(0, 50),
