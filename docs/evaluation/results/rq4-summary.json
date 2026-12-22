@@ -1,0 +1,83 @@
+{
+  "study": "RQ4 alert effectiveness",
+  "variant": "main",
+  "data": "SIMULATED. Real state machine and alert rules; human behaviour from the assumptions below. Not observed data.",
+  "assumptions": {
+    "days": 90,
+    "reps": 30,
+    "seed": 1,
+    "scale": 3,
+    "useProbability": 0.5,
+    "dueHours": 12,
+    "forgetProbability": 0.15,
+    "forgetMeanHours": 36,
+    "followUpProbability": 0.8,
+    "followUpMeanHours": 3,
+    "weeklyCountHour": 9,
+    "serviceMeanDaysWithAlert": 2,
+    "rememberProbability": 0.3,
+    "unnoticedMeanDays": 10,
+    "leadDays": 7,
+    "workStartHour": 7,
+    "workEndHour": 19
+  },
+  "fleetSize": 21,
+  "results": {
+    "overdueHoursPer100Loans": {
+      "withAlerts": {
+        "mean": 247.27,
+        "ci95": [238.84, 255.71]
+      },
+      "withoutAlerts": {
+        "mean": 452.85,
+        "ci95": [429.98, 475.71]
+      },
+      "difference": {
+        "mean": -205.58,
+        "ci95": [-226.31, -184.84]
+      }
+    },
+    "lateReturnsPer100Loans": {
+      "withAlerts": {
+        "mean": 14.87,
+        "ci95": [14.45, 15.29]
+      },
+      "withoutAlerts": {
+        "mean": 14.85,
+        "ci95": [14.35, 15.36]
+      },
+      "difference": {
+        "mean": 0.02,
+        "ci95": [-0.27, 0.3]
+      }
+    },
+    "servicesOnTimePercent": {
+      "withAlerts": {
+        "mean": 90.13,
+        "ci95": [88.27, 91.99]
+      },
+      "withoutAlerts": {
+        "mean": 25.39,
+        "ci95": [22.06, 28.73]
+      },
+      "difference": {
+        "mean": 64.74,
+        "ci95": [61.18, 68.29]
+      }
+    },
+    "meanServiceDaysLate": {
+      "withAlerts": {
+        "mean": 0.58,
+        "ci95": [0.52, 0.64]
+      },
+      "withoutAlerts": {
+        "mean": 7.34,
+        "ci95": [6.71, 7.96]
+      },
+      "difference": {
+        "mean": -6.76,
+        "ci95": [-7.36, -6.15]
+      }
+    }
+  }
+}

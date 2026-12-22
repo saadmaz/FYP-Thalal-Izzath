@@ -1,0 +1,15 @@
+scenario,step,expected,actual,pass
+"Lend STOPWASH → TANK SUDDA, return at a different site",lent to Nimal for TANK SUDDA,status=IN_USE; holderPersonId=Nimal Ranasinghe; usingBusinessId=TANK_SUDDA; siteId=VAN1; ownerBusinessId=STOPWASH,status=IN_USE; holderPersonId=Nimal Ranasinghe; usingBusinessId=TANK_SUDDA; siteId=VAN1; ownerBusinessId=STOPWASH,true
+"Lend STOPWASH → TANK SUDDA, return at a different site",returned at the Katubedda outlet,status=AVAILABLE; holderPersonId=—; usingBusinessId=—; siteId=KATUBEDDA; ownerBusinessId=STOPWASH,status=AVAILABLE; holderPersonId=—; usingBusinessId=—; siteId=KATUBEDDA; ownerBusinessId=STOPWASH,true
+"Lend STOPWASH → TANK SUDDA, return at a different site",moved back to its home bay,status=AVAILABLE; siteId=CENTRAL; ownerBusinessId=STOPWASH,status=AVAILABLE; siteId=CENTRAL; ownerBusinessId=STOPWASH,true
+Handover between technicians (reader taps),Nimal taps card + tag: checked out,status=IN_USE; holderPersonId=Nimal Ranasinghe; usingBusinessId=TANK_SUDDA; ownerBusinessId=STOPWASH,status=IN_USE; holderPersonId=Nimal Ranasinghe; usingBusinessId=TANK_SUDDA; ownerBusinessId=STOPWASH,true
+Handover between technicians (reader taps),"Sanjeewa taps: handed over, still for TANK SUDDA",status=IN_USE; holderPersonId=Sanjeewa Rathnayake; usingBusinessId=TANK_SUDDA; ownerBusinessId=STOPWASH,status=IN_USE; holderPersonId=Sanjeewa Rathnayake; usingBusinessId=TANK_SUDDA; ownerBusinessId=STOPWASH,true
+Handover between technicians (reader taps),Nimal taps again: handed back to Nimal,status=IN_USE; holderPersonId=Nimal Ranasinghe; ownerBusinessId=STOPWASH,status=IN_USE; holderPersonId=Nimal Ranasinghe; ownerBusinessId=STOPWASH,true
+Handover between technicians (reader taps),holder taps: checked in at the rack,status=AVAILABLE; holderPersonId=—; usingBusinessId=—; siteId=CENTRAL; ownerBusinessId=STOPWASH,status=AVAILABLE; holderPersonId=—; usingBusinessId=—; siteId=CENTRAL; ownerBusinessId=STOPWASH,true
+"Fault mid-loan, return elsewhere, repair",fault reported while on loan,status=FAULTY; usingBusinessId=TANK_SUDDA; ownerBusinessId=STOPWASH,status=FAULTY; usingBusinessId=TANK_SUDDA; ownerBusinessId=STOPWASH,true
+"Fault mid-loan, return elsewhere, repair",fault reported while on loan (side effect),1 open fault report,1 open fault report(s),true
+"Fault mid-loan, return elsewhere, repair","handed back at the outlet, still faulty",status=FAULTY; holderPersonId=—; usingBusinessId=—; siteId=KATUBEDDA; ownerBusinessId=STOPWASH,status=FAULTY; holderPersonId=—; usingBusinessId=—; siteId=KATUBEDDA; ownerBusinessId=STOPWASH,true
+"Fault mid-loan, return elsewhere, repair",someone tries to take the faulty washer,REJECTED,REJECTED,true
+"Fault mid-loan, return elsewhere, repair",sent for repair,status=IN_REPAIR; ownerBusinessId=STOPWASH,status=IN_REPAIR; ownerBusinessId=STOPWASH,true
+"Fault mid-loan, return elsewhere, repair",repaired and back at its bay,status=AVAILABLE; siteId=CENTRAL; ownerBusinessId=STOPWASH,status=AVAILABLE; siteId=CENTRAL; ownerBusinessId=STOPWASH,true
+"Fault mid-loan, return elsewhere, repair",repaired and back at its bay (side effect),fault report closed,0 open,true

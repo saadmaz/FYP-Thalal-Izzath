@@ -1,0 +1,30 @@
+{
+  "study": "RQ2 tap → dashboard latency",
+  "network": "localhost",
+  "data": "API, database and client on one machine (localhost); network delay excluded. LAN and 4G runs use --api-url.",
+  "taps": 200,
+  "timeouts": 0,
+  "response": {
+    "n": 200,
+    "meanMs": 57.8,
+    "p50Ms": 55.2,
+    "p95Ms": 78.4,
+    "maxMs": 129.2
+  },
+  "push": {
+    "n": 200,
+    "meanMs": 58,
+    "p50Ms": 55.4,
+    "p95Ms": 78.7,
+    "maxMs": 132.1
+  },
+  "screen": {
+    "n": 200,
+    "meanMs": 72.9,
+    "p50Ms": 69.2,
+    "p95Ms": 96.7,
+    "maxMs": 189
+  },
+  "target": "p95 of screen < 2000 ms",
+  "meetsTarget": true
+}
