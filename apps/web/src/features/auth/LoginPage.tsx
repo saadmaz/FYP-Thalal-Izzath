@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { useLogin, useMe } from '../../api/auth';
 import { Button, Card, ErrorNote, Field, inputClass } from '../../components/ui';
 
@@ -55,6 +55,9 @@ export function LoginPage() {
             {login.isPending ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
+        <Link to="/forgot-password" className="block text-sm text-slate-500 underline">
+          Forgot your password?
+        </Link>
       </Card>
     </div>
   );

@@ -4,7 +4,9 @@ import { AlertsPage } from './features/alerts/AlertsPage';
 import { AssetDetailPage } from './features/assets/AssetDetailPage';
 import { AssetsPage } from './features/assets/AssetsPage';
 import { AuditLogPage } from './features/audit/AuditLogPage';
+import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { LoginPage } from './features/auth/LoginPage';
+import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { DataPage } from './features/data/DataPage';
 import { WhoHasWhatPage } from './features/custody/WhoHasWhatPage';
@@ -16,6 +18,8 @@ import { Layout } from './layout/Layout';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
     path: '/',
     element: (

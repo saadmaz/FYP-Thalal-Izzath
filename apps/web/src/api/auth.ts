@@ -1,4 +1,11 @@
-import { Me, can, type LoginRequest, type Permission } from '@fyp/shared';
+import {
+  Me,
+  can,
+  type LoginRequest,
+  type PasswordResetConfirm,
+  type PasswordResetRequest,
+  type Permission,
+} from '@fyp/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { ApiRequestError, apiGet, apiPost } from './client';
@@ -42,6 +49,18 @@ export const useLogout = () => {
     },
   });
 };
+
+export const useRequestPasswordReset = () =>
+  useMutation({
+    mutationFn: (body: PasswordResetRequest) =>
+      apiPost(z.null(), '/v1/auth/password-reset/request', body),
+  });
+
+export const useConfirmPasswordReset = () =>
+  useMutation({
+    mutationFn: (body: PasswordResetConfirm) =>
+      apiPost(z.null(), '/v1/auth/password-reset/confirm', body),
+  });
 
 /** Whether the signed-in user's role allows a permission. Hides controls the API would refuse. */
 export function useCan(permission: Permission): boolean {
