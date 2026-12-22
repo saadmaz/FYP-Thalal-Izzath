@@ -140,6 +140,19 @@ Optional DB browser: `docker compose --profile tools up -d adminer`, then <http:
 
 Database integration tests use a separate database (`TEST_DATABASE_URL`, created automatically for new Docker volumes), so `pnpm test` never touches your dev data.
 
+### Online demo
+
+A read-only demo of the web app is at <https://sttps.app>. It has no API or database: the demo build answers every request from a recorded copy of the seeded sample data, any email and password signs in, and changes are refused. It runs on Cloudflare's free plan as static files.
+
+To refresh and redeploy it, with `pnpm dev` running on a freshly seeded database:
+
+```bash
+cd apps/web
+SEED_USER_PASSWORD=... pnpm capture:demo   # re-record src/demo/snapshot.json
+pnpm build:demo                            # builds dist-demo/
+npx wrangler deploy                        # uploads it (wrangler.jsonc)
+```
+
 ## Project structure
 
 ```
