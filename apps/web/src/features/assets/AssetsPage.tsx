@@ -3,12 +3,13 @@ import { Link, useSearchParams } from 'react-router';
 import { useAssets, useReference } from '../../api/queries';
 import {
   Badge,
-  Card,
   Empty,
   ErrorNote,
   Loading,
-  SectionTitle,
   inputClass,
+  PageHeader,
+  TableCard,
+  MobileList,
 } from '../../components/ui';
 import { STATUS_LABEL, STATUS_TONE, relativeTime } from '../../lib/format';
 
@@ -39,21 +40,21 @@ export function AssetsPage() {
 
   return (
     <section className="space-y-4">
-      <SectionTitle
+      <PageHeader
         title="Assets"
-        subtitle="Every tracked piece of equipment and where it is now"
+        description="Every tracked piece of equipment and where it is now"
       />
       <div className="flex flex-wrap gap-3">
         <input
           type="search"
           placeholder="Search name, code or tag UID"
-          className={`${inputClass} max-w-xs`}
+          className={`${inputClass} sm:max-w-xs`}
           value={q}
           onChange={(e) => set('q', e.target.value)}
         />
         <select
           aria-label="Status"
-          className={`${inputClass} w-40`}
+          className={`${inputClass} sm:w-40`}
           value={status ?? ''}
           onChange={(e) => set('status', e.target.value)}
         >
@@ -66,7 +67,7 @@ export function AssetsPage() {
         </select>
         <select
           aria-label="Owner"
-          className={`${inputClass} w-48`}
+          className={`${inputClass} sm:w-48`}
           value={ownerBusinessId}
           onChange={(e) => set('owner', e.target.value)}
         >
@@ -87,46 +88,46 @@ export function AssetsPage() {
         </label>
       </div>
       {assets.error && <ErrorNote error={assets.error} />}
-      <Card className="overflow-x-auto">
+      <TableCard className="hidden sm:block">
         {assets.isPending ? (
           <Loading />
         ) : assets.data?.length === 0 ? (
           <Empty>No assets match these filters.</Empty>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3">Asset</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Owner</th>
-                <th className="px-4 py-3">Used by</th>
-                <th className="px-4 py-3">Holder</th>
-                <th className="px-4 py-3">Where</th>
-                <th className="px-4 py-3">Due</th>
+                <th>Asset</th>
+                <th>Status</th>
+                <th>Owner</th>
+                <th>Used by</th>
+                <th>Holder</th>
+                <th>Where</th>
+                <th>Due</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {assets.data?.map((a) => (
-                <tr key={a.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3">
+                <tr key={a.id}>
+                  <td className="min-w-48 whitespace-normal">
                     <Link
                       to={`/assets/${a.id}`}
-                      className="font-semibold text-charcoal hover:underline"
+                      className="font-medium text-charcoal hover:underline"
                     >
                       {a.name}
                     </Link>
-                    <div className="font-mono text-xs text-slate-400">{a.equipmentCode}</div>
+                    <div className="font-mono text-xs text-slate-500">{a.equipmentCode}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <Badge tone={a.overdue ? 'rose' : STATUS_TONE[a.status]}>
                       {a.overdue ? 'Overdue' : STATUS_LABEL[a.status]}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3">{a.owner.name}</td>
-                  <td className="px-4 py-3">{a.usingBusiness?.name ?? '—'}</td>
-                  <td className="px-4 py-3">{a.holder?.name ?? '—'}</td>
-                  <td className="px-4 py-3">{a.location?.name ?? a.site?.name ?? '—'}</td>
-                  <td className={`px-4 py-3 ${a.overdue ? 'font-semibold text-coral' : ''}`}>
+                  <td>{a.owner.name}</td>
+                  <td>{a.usingBusiness?.name ?? '—'}</td>
+                  <td>{a.holder?.name ?? '—'}</td>
+                  <td>{a.location?.name ?? a.site?.name ?? '—'}</td>
+                  <td className={`${a.overdue ? 'font-semibold text-coral' : ''}`}>
                     {a.dueBackAt && a.status === 'IN_USE' ? relativeTime(a.dueBackAt) : '—'}
                   </td>
                 </tr>
@@ -134,7 +135,33 @@ export function AssetsPage() {
             </tbody>
           </table>
         )}
-      </Card>
+      </TableCard>
+      {assets.data && assets.data.length > 0 && (
+        <MobileList>
+          {assets.data.map((a) => (
+            <Link key={a.id} to={`/assets/${a.id}`} className="block px-4 py-3 active:bg-slate-50">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-medium text-charcoal">{a.name}</p>
+                  <p className="font-mono text-xs text-slate-500">{a.equipmentCode}</p>
+                </div>
+                <Badge tone={a.overdue ? 'rose' : STATUS_TONE[a.status]}>
+                  {a.overdue ? 'Overdue' : STATUS_LABEL[a.status]}
+                </Badge>
+              </div>
+              <p className="mt-1.5 text-xs text-slate-500">
+                {[
+                  a.location?.name ?? a.site?.name,
+                  a.holder?.name,
+                  a.dueBackAt && a.status === 'IN_USE' ? `due ${relativeTime(a.dueBackAt)}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ') || a.owner.name}
+              </p>
+            </Link>
+          ))}
+        </MobileList>
+      )}
     </section>
   );
 }

@@ -2,7 +2,16 @@ import { useCan } from '../../api/auth';
 import type { StockItemView } from '@fyp/shared';
 import { useState } from 'react';
 import { useStockItems } from '../../api/queries';
-import { Badge, Button, Card, Empty, ErrorNote, Loading, SectionTitle } from '../../components/ui';
+import {
+  Badge,
+  Button,
+  Empty,
+  ErrorNote,
+  Loading,
+  PageHeader,
+  TableCard,
+  MobileList,
+} from '../../components/ui';
 import { STOCK_LABEL, STOCK_TONE } from '../../lib/format';
 import { StockMovementDialog } from './StockMovementDialog';
 
@@ -16,46 +25,46 @@ export function StockPage() {
 
   return (
     <section className="space-y-4">
-      <SectionTitle title="Stock" subtitle="Consumables by quantity. Low and empty items first." />
+      <PageHeader title="Stock" description="Consumables by quantity. Low and empty items first." />
       {stock.error && <ErrorNote error={stock.error} />}
-      <Card className="overflow-x-auto">
+      <TableCard className="hidden sm:block">
         {stock.isPending ? (
           <Loading />
         ) : items.length === 0 ? (
           <Empty>No stock items.</Empty>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3">Item</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">On hand</th>
-                <th className="px-4 py-3">Reorder at</th>
-                <th className="px-4 py-3">Owner</th>
-                <th className="px-4 py-3">Where</th>
-                <th className="px-4 py-3" />
+                <th>Item</th>
+                <th>Status</th>
+                <th>On hand</th>
+                <th>Reorder at</th>
+                <th>Owner</th>
+                <th>Where</th>
+                <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-charcoal">{item.name}</p>
-                    <p className="font-mono text-xs text-slate-400">{item.sku}</p>
+                  <td className="min-w-56 whitespace-normal">
+                    <p className="font-medium text-charcoal">{item.name}</p>
+                    <p className="font-mono text-xs text-slate-500">{item.sku}</p>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <Badge tone={STOCK_TONE[item.status]}>{STOCK_LABEL[item.status]}</Badge>
                   </td>
-                  <td className="px-4 py-3 font-semibold">
+                  <td className="font-medium text-charcoal tnum">
                     {item.total}
                     {item.maxQty ? ` / ${item.maxQty}` : ''} {item.unit}
                   </td>
-                  <td className="px-4 py-3">{item.reorderLevel}</td>
-                  <td className="px-4 py-3">{item.owner?.name ?? 'Shared'}</td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
+                  <td className="tnum">{item.reorderLevel}</td>
+                  <td>{item.owner?.name ?? 'Shared'}</td>
+                  <td className="text-xs text-slate-500">
                     {item.levels.map((l) => `${l.location.path} (${l.qty})`).join(', ') || '—'}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="text-right">
                     {canMove && <Button onClick={() => setSelected(item)}>Move</Button>}
                   </td>
                 </tr>
@@ -63,7 +72,30 @@ export function StockPage() {
             </tbody>
           </table>
         )}
-      </Card>
+      </TableCard>
+      {items.length > 0 && (
+        <MobileList>
+          {items.map((item) => (
+            <div key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <p className="font-medium text-charcoal">{item.name}</p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                  <Badge tone={STOCK_TONE[item.status]}>{STOCK_LABEL[item.status]}</Badge>
+                  <span className="tnum">
+                    {item.total}
+                    {item.maxQty ? ` / ${item.maxQty}` : ''} {item.unit}
+                  </span>
+                </p>
+              </div>
+              {canMove && (
+                <Button size="sm" onClick={() => setSelected(item)}>
+                  Move
+                </Button>
+              )}
+            </div>
+          ))}
+        </MobileList>
+      )}
       {selected && (
         <StockMovementDialog
           item={selected}

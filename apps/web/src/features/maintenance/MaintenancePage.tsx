@@ -6,14 +6,14 @@ import { useMaintenanceDue, useRecordService, useReference } from '../../api/que
 import {
   Badge,
   Button,
-  Card,
   Dialog,
   Empty,
   ErrorNote,
   Field,
   Loading,
-  SectionTitle,
   inputClass,
+  PageHeader,
+  TableCard,
 } from '../../components/ui';
 import { dateTime, relativeTime, type Tone } from '../../lib/format';
 
@@ -29,62 +29,60 @@ export function MaintenancePage() {
   const canRecord = useCan('maintenance.record');
   return (
     <section className="space-y-4">
-      <SectionTitle title="Maintenance" subtitle="Service plans for every asset, overdue first" />
+      <PageHeader title="Maintenance" description="Service plans for every asset, overdue first" />
       {due.error && <ErrorNote error={due.error} />}
-      <Card className="overflow-x-auto">
+      <TableCard>
         {due.isPending ? (
           <Loading />
         ) : due.data?.length === 0 ? (
           <Empty>No assets are under a service plan.</Empty>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3">Asset</th>
-                <th className="px-4 py-3">Plan</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Last service</th>
-                <th className="px-4 py-3">Next due</th>
-                <th className="px-4 py-3" />
+                <th>Asset</th>
+                <th>Plan</th>
+                <th>Status</th>
+                <th>Last service</th>
+                <th>Next due</th>
+                <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {due.data?.map((row) => {
                 const [tone, label] = STATE[row.state];
                 return (
                   <tr key={`${row.asset.id}-${row.plan.id}`}>
-                    <td className="px-4 py-3">
+                    <td className="min-w-56 whitespace-normal">
                       <Link
                         to={`/assets/${row.asset.id}`}
-                        className="font-semibold text-charcoal hover:underline"
+                        className="font-medium text-charcoal hover:underline"
                       >
                         {row.asset.name}
                       </Link>
-                      <div className="font-mono text-xs text-slate-400">
+                      <div className="font-mono text-xs text-slate-500">
                         {row.asset.equipmentCode}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="min-w-48 whitespace-normal">
                       {row.plan.name}
                       {row.plan.intervalDays && (
-                        <span className="text-slate-400">
+                        <span className="text-slate-500">
                           {' '}
                           · every {row.plan.intervalDays} days
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <Badge tone={tone}>{label}</Badge>
                     </td>
-                    <td className="px-4 py-3 text-slate-500">
+                    <td className="text-slate-500">
                       {row.lastDoneAt ? dateTime(row.lastDoneAt) : 'Never'}
                     </td>
-                    <td
-                      className={`px-4 py-3 ${row.state === 'OVERDUE' ? 'font-semibold text-coral' : ''}`}
-                    >
+                    <td className={`${row.state === 'OVERDUE' ? 'font-semibold text-coral' : ''}`}>
                       {row.nextDueAt ? relativeTime(row.nextDueAt) : '—'}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="text-right">
                       {canRecord && (
                         <Button onClick={() => setSelected(row)}>Record service</Button>
                       )}
@@ -95,7 +93,7 @@ export function MaintenancePage() {
             </tbody>
           </table>
         )}
-      </Card>
+      </TableCard>
       {selected && <RecordServiceDialog row={selected} onClose={() => setSelected(undefined)} />}
     </section>
   );

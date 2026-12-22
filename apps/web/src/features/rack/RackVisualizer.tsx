@@ -2,15 +2,7 @@ import type { RackShelf } from '@fyp/shared';
 import { TONE_DOT } from '../../components/ui';
 import { shelfNote, shelfNumber, shelfTone } from './shelfTone';
 
-const BAR: Record<string, string> = {
-  green: 'bg-mint',
-  amber: 'bg-amber-400',
-  grey: 'bg-slate-400',
-  rose: 'bg-rose-500',
-  blue: 'bg-blue-500',
-};
-
-/** The physical rack, drawn top shelf first like the real one. */
+/** The physical rack as a list, top shelf first like the real one. */
 export function RackVisualizer({
   shelves,
   selectedId,
@@ -22,46 +14,40 @@ export function RackVisualizer({
 }) {
   const topDown = [...shelves].reverse();
   return (
-    <div className="rounded-sm border-x-[6px] border-t-[6px] border-slate-300 bg-slate-50 px-2 pt-2">
+    <ul className="space-y-1">
       {topDown.map((shelf) => {
         const tone = shelfTone(shelf);
         const selected = shelf.id === selectedId;
         return (
-          <button
-            key={shelf.id}
-            type="button"
-            onClick={() => onSelect(shelf.id)}
-            aria-pressed={selected}
-            className={`mb-2 block w-full text-left transition ${selected ? 'bg-mint-light' : 'hover:bg-white'}`}
-          >
-            <div className="flex items-center gap-3 px-2 py-3">
+          <li key={shelf.id}>
+            <button
+              type="button"
+              onClick={() => onSelect(shelf.id)}
+              aria-pressed={selected}
+              className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors ${
+                selected ? 'bg-mint-light ring-1 ring-mint/25 ring-inset' : 'hover:bg-slate-50'
+              }`}
+            >
               <span
-                className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-center leading-none ${
-                  selected ? 'bg-mint text-white' : 'bg-slate-200 text-charcoal'
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-md font-mono text-xs font-medium tnum ${
+                  selected ? 'bg-mint text-white' : 'bg-slate-100 text-slate-700'
                 }`}
               >
-                <span>
-                  <span className="block text-[8px] font-bold opacity-70">SH</span>
-                  <span className="text-sm font-extrabold">{shelfNumber(shelf.code)}</span>
-                </span>
+                {shelfNumber(shelf.code)}
               </span>
               <span className="min-w-0 flex-1">
                 <span
-                  className={`block truncate text-sm font-bold ${selected ? 'text-mint-dark' : 'text-charcoal'}`}
+                  className={`block truncate text-sm font-medium ${selected ? 'text-mint-dark' : 'text-charcoal'}`}
                 >
                   {shelf.name}
                 </span>
-                <span className="block truncate text-[11px] text-slate-400">
-                  {shelfNote(shelf)}
-                </span>
+                <span className="block truncate text-xs text-slate-500">{shelfNote(shelf)}</span>
               </span>
-              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[tone]}`} />
-            </div>
-            <span className={`block h-1.5 ${BAR[tone]}`} />
-          </button>
+              <span className={`h-2 w-2 shrink-0 rounded-full ${TONE_DOT[tone]}`} />
+            </button>
+          </li>
         );
       })}
-      <div className="-mx-2 h-2 bg-slate-400" />
-    </div>
+    </ul>
   );
 }

@@ -1,4 +1,4 @@
-import type { AssetStatus, CustodyEventType, Role, StockStatus } from '@fyp/shared';
+import type { AssetStatus, CustodyEventType, EventSource, Role, StockStatus } from '@fyp/shared';
 
 export const STATUS_LABEL: Record<AssetStatus, string> = {
   AVAILABLE: 'In store',
@@ -30,6 +30,14 @@ export const EVENT_LABEL: Record<CustodyEventType, string> = {
   STOCK_ISSUE: 'Stock issued',
   STOCK_RECEIVE: 'Stock received',
   STOCK_ADJUST: 'Stock adjusted',
+};
+
+export const SOURCE_LABEL: Record<EventSource, string> = {
+  NFC_READER: 'NFC reader',
+  WEB: 'Web',
+  MOBILE_WEB_NFC: 'Phone tap',
+  IMPORT: 'Import',
+  SYSTEM: 'System',
 };
 
 export type Tone = 'green' | 'amber' | 'grey' | 'rose' | 'blue';

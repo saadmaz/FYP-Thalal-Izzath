@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Card,
+  CardHeader,
   Dialog,
   Empty,
   ErrorNote,
@@ -36,37 +37,37 @@ export function CratesColumn() {
   }
 
   return (
-    <Card className="p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wide text-slate-400">Crates</h3>
-        {canManage && (
-          <button
-            type="button"
-            className="text-xs font-semibold text-mint-dark hover:underline"
-            onClick={() => setCreating(true)}
-          >
-            + Add
-          </button>
+    <Card>
+      <CardHeader
+        title="Crates"
+        subtitle="Drag items from a shelf onto a ready crate"
+        actions={
+          canManage && (
+            <Button size="sm" onClick={() => setCreating(true)}>
+              New crate
+            </Button>
+          )
+        }
+      />
+      <div className="space-y-3 p-3">
+        {addLine.error && <ErrorNote error={addLine.error} />}
+        {kits.isPending ? (
+          <Loading />
+        ) : kits.data?.length === 0 ? (
+          <Empty>No crates yet.</Empty>
+        ) : (
+          <div className="space-y-3">
+            {kits.data?.map((kit) => (
+              <CrateCard
+                key={kit.id}
+                kit={kit}
+                onOpen={() => setOpenKitId(kit.id)}
+                onDrop={(item) => drop(kit, item)}
+              />
+            ))}
+          </div>
         )}
       </div>
-      {addLine.error && <ErrorNote error={addLine.error} />}
-      {kits.isPending ? (
-        <Loading />
-      ) : kits.data?.length === 0 ? (
-        <Empty>No crates yet.</Empty>
-      ) : (
-        <div className="space-y-3">
-          {kits.data?.map((kit) => (
-            <CrateCard
-              key={kit.id}
-              kit={kit}
-              onOpen={() => setOpenKitId(kit.id)}
-              onDrop={(item) => drop(kit, item)}
-            />
-          ))}
-        </div>
-      )}
-      <p className="mt-3 text-[11px] text-slate-400">Drag items from a shelf onto a ready crate.</p>
       {openKit && <KitDialog kit={openKit} onClose={() => setOpenKitId(undefined)} />}
       {pendingStock && (
         <StockQtyDialog
@@ -116,39 +117,44 @@ function CrateCard({
           onDrop(item);
         }
       }}
-      className={`block w-full overflow-hidden rounded-xl border-2 text-left transition ${
+      className={`block w-full rounded-lg border text-left transition-colors ${
         over
-          ? 'border-mint bg-mint-light'
+          ? 'border-mint bg-mint-light ring-2 ring-mint/20'
           : ready
-            ? 'border-slate-200 bg-white hover:shadow-md'
-            : 'border-amber-200 bg-amber-50/40'
+            ? 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
+            : 'border-amber-200 bg-amber-50/50'
       }`}
     >
-      <div className="h-1.5" style={{ background: kit.colour ?? '#94a3b8' }} />
       <div className="space-y-2 p-3">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-sm font-bold text-charcoal">{kit.name}</p>
+          <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-charcoal">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-sm"
+              style={{ background: kit.colour ?? '#94a3b8' }}
+            />
+            <span className="truncate">{kit.name}</span>
+          </p>
           {kit.overdue ? (
-            <Badge tone="rose">OVERDUE</Badge>
+            <Badge tone="rose">Overdue</Badge>
           ) : (
-            <Badge tone={ready ? 'green' : 'amber'}>{kit.state}</Badge>
+            <Badge tone={ready ? 'green' : 'amber'}>{ready ? 'Ready' : 'Out'}</Badge>
           )}
         </div>
         {kit.lines.length === 0 ? (
-          <p className="text-xs text-slate-400">Empty</p>
+          <p className="text-xs text-slate-500">Empty</p>
         ) : (
           <ul className="space-y-0.5 text-xs text-slate-600">
             {kit.lines.slice(0, 4).map((line) => (
               <li key={line.id} className="truncate">
-                • {line.asset?.name ?? `${line.stockItem?.name} × ${line.qty}`}
+                {line.asset?.name ?? `${line.stockItem?.name} × ${line.qty}`}
               </li>
             ))}
             {kit.lines.length > 4 && (
-              <li className="text-slate-400">+{kit.lines.length - 4} more</li>
+              <li className="text-slate-500">+{kit.lines.length - 4} more</li>
             )}
           </ul>
         )}
-        <p className="flex justify-between text-[11px] text-slate-400">
+        <p className="flex justify-between border-t border-slate-100 pt-2 text-xs text-slate-500">
           <span>{kit.lead?.name ?? 'No lead'}</span>
           <span>
             {kit.state === 'OUT' && kit.dueBackAt

@@ -8,6 +8,7 @@ export default tseslint.config(
     ignores: [
       'packages/db/src/generated/**',
       '**/dist/**',
+      '**/dist-demo/**',
       '**/coverage/**',
       '**/.turbo/**',
       'docs/reference/**',

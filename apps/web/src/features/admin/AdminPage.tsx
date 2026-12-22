@@ -28,8 +28,9 @@ import {
   ErrorNote,
   Field,
   Loading,
-  SectionTitle,
   inputClass,
+  PageHeader,
+  Tabs,
 } from '../../components/ui';
 import { ROLE_LABEL, relativeTime } from '../../lib/format';
 
@@ -42,24 +43,9 @@ export function AdminPage() {
   const [tab, setTab] = useState<Tab>('Logins');
   if (!isAdmin) return <Navigate to="/" replace />;
   return (
-    <section className="space-y-4">
-      <SectionTitle title="Admin" subtitle="Logins, staff cards and NFC readers" />
-      <div className="flex gap-1" role="tablist">
-        {TABS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
-              tab === t ? 'bg-charcoal text-white' : 'text-slate-500 hover:bg-slate-100'
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+    <section className="space-y-6">
+      <PageHeader title="Admin" description="Logins, staff cards and NFC readers" />
+      <Tabs items={TABS.map((t) => ({ id: t, label: t }))} value={tab} onChange={setTab} />
       {tab === 'Logins' && <UsersTab />}
       {tab === 'People & cards' && <PeopleTab />}
       {tab === 'Readers' && <ReadersTab />}
@@ -95,24 +81,24 @@ function UsersTab() {
           <ErrorNote error={update.error} />
         </div>
       )}
-      <table className="w-full text-sm">
-        <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-400">
+      <table className="data-table">
+        <thead>
           <tr>
-            <th className="px-4 py-2">Email</th>
-            <th className="px-4 py-2">Role</th>
-            <th className="px-4 py-2">Person</th>
-            <th className="px-4 py-2">Last sign-in</th>
-            <th className="px-4 py-2" />
+            <th>Email</th>
+            <th>Role</th>
+            <th>Person</th>
+            <th>Last sign-in</th>
+            <th />
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody>
           {users.data.map((u) => (
-            <tr key={u.id} className={u.active ? '' : 'text-slate-400'}>
-              <td className="px-4 py-2 font-semibold">
+            <tr key={u.id} className={u.active ? '' : 'text-slate-500'}>
+              <td className="font-semibold">
                 {u.email} {!u.active && <Badge tone="grey">Inactive</Badge>}{' '}
                 {u.totpEnabled && <Badge tone="green">2FA</Badge>}
               </td>
-              <td className="px-4 py-2">
+              <td>
                 <select
                   aria-label={`Role for ${u.email}`}
                   className={inputClass}
@@ -129,7 +115,7 @@ function UsersTab() {
                   ))}
                 </select>
               </td>
-              <td className="px-4 py-2">
+              <td>
                 <select
                   aria-label={`Person for ${u.email}`}
                   className={inputClass}
@@ -149,7 +135,7 @@ function UsersTab() {
                     ))}
                 </select>
               </td>
-              <td className="px-4 py-2 text-slate-500">
+              <td className="text-slate-500">
                 {u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'Never'}
               </td>
               <td className="space-x-2 whitespace-nowrap px-4 py-2 text-right">
@@ -336,7 +322,7 @@ function PeopleTab() {
       <ul className="divide-y divide-slate-100">
         {people.data.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
-            <div className={`min-w-48 flex-1 ${p.active ? '' : 'text-slate-400'}`}>
+            <div className={`min-w-48 flex-1 ${p.active ? '' : 'text-slate-500'}`}>
               <p className="font-semibold">
                 {p.name} {!p.active && <Badge tone="grey">Inactive</Badge>}
               </p>
@@ -347,21 +333,21 @@ function PeopleTab() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {p.cards.length === 0 && <span className="text-xs text-slate-400">No card</span>}
+              {p.cards.length === 0 && <span className="text-xs text-slate-500">No card</span>}
               {p.cards.map((c) => (
                 <span
                   key={c.id}
                   className={`flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs ${
                     c.active
                       ? 'border-slate-200'
-                      : 'border-dashed border-slate-200 text-slate-400 line-through'
+                      : 'border-dashed border-slate-200 text-slate-500 line-through'
                   }`}
                 >
                   {c.uid}
                   {c.active && (
                     <button
                       type="button"
-                      className="font-sans text-slate-400 hover:text-coral"
+                      className="font-sans text-slate-500 hover:text-coral"
                       aria-label={`Retire card ${c.uid}`}
                       disabled={retire.isPending}
                       onClick={() => retire.mutate(c.id)}
@@ -519,27 +505,27 @@ function ReadersTab() {
           <ErrorNote error={rotate.error ?? update.error} />
         </div>
       )}
-      <table className="w-full text-sm">
-        <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-400">
+      <table className="data-table">
+        <thead>
           <tr>
-            <th className="px-4 py-2">Reader</th>
-            <th className="px-4 py-2">Where</th>
-            <th className="px-4 py-2">Last seen</th>
-            <th className="px-4 py-2" />
+            <th>Reader</th>
+            <th>Where</th>
+            <th>Last seen</th>
+            <th />
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody>
           {readers.data.map((r) => (
-            <tr key={r.id} className={r.active ? '' : 'text-slate-400'}>
-              <td className="px-4 py-2 font-semibold">
+            <tr key={r.id} className={r.active ? '' : 'text-slate-500'}>
+              <td className="font-semibold">
                 {r.name} {!r.active && <Badge tone="grey">Inactive</Badge>}
                 {!r.hasKey && <Badge tone="amber">No key</Badge>}
               </td>
-              <td className="px-4 py-2">
+              <td>
                 {r.site.name}
-                {r.location && <span className="text-slate-400"> · {r.location.path}</span>}
+                {r.location && <span className="text-slate-500"> · {r.location.path}</span>}
               </td>
-              <td className="px-4 py-2 text-slate-500">
+              <td className="text-slate-500">
                 {r.lastSeenAt ? relativeTime(r.lastSeenAt) : 'Never'}
               </td>
               <td className="space-x-2 whitespace-nowrap px-4 py-2 text-right">

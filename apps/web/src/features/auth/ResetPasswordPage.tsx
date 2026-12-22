@@ -30,7 +30,7 @@ export function ResetPasswordPage() {
         <p className="text-sm text-slate-600">
           Open the link from the email in full, or ask for a new one.
         </p>
-        <Link to="/forgot-password" className="text-sm font-semibold text-charcoal underline">
+        <Link to="/forgot-password" className="text-sm font-medium text-mint-dark hover:underline">
           Ask for a new link
         </Link>
       </AuthShell>
@@ -43,7 +43,7 @@ export function ResetPasswordPage() {
         <p className="text-sm text-slate-600">
           You’ve been signed out on every device. Sign in with your new password.
         </p>
-        <Link to="/login" className="text-sm font-semibold text-charcoal underline">
+        <Link to="/login" className="text-sm font-medium text-mint-dark hover:underline">
           Sign in
         </Link>
       </AuthShell>
@@ -87,7 +87,10 @@ export function ResetPasswordPage() {
         </Button>
       </form>
       {confirm.isError && (
-        <Link to="/forgot-password" className="block text-sm text-slate-500 underline">
+        <Link
+          to="/forgot-password"
+          className="block text-sm font-medium text-mint-dark hover:underline"
+        >
           Ask for a new link
         </Link>
       )}

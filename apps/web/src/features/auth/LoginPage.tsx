@@ -74,7 +74,11 @@ export function LoginPage() {
             </Button>
           )}
         </form>
-        <button type="button" className="text-sm text-slate-500 underline" onClick={startOver}>
+        <button
+          type="button"
+          className="text-sm font-medium text-mint-dark hover:underline"
+          onClick={startOver}
+        >
           Use a different account
         </button>
       </AuthShell>
@@ -82,7 +86,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthShell title="Sign in" subtitle="Equipment custody for every site and van.">
+    <AuthShell title="Sign in" subtitle="Use the email and password your owner set up for you.">
       <form className="space-y-4" onSubmit={submit}>
         <Field label="Email">
           <input
@@ -110,7 +114,10 @@ export function LoginPage() {
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
-      <Link to="/forgot-password" className="block text-sm text-slate-500 underline">
+      <Link
+        to="/forgot-password"
+        className="block text-sm font-medium text-mint-dark hover:underline"
+      >
         Forgot your password?
       </Link>
     </AuthShell>

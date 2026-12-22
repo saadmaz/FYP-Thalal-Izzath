@@ -21,7 +21,7 @@ export function ForgotPasswordPage() {
           If <strong>{email}</strong> has an account, a reset link is on its way. It works for{' '}
           {PASSWORD_RESET_MINUTES} minutes, once.
         </p>
-        <Link to="/login" className="text-sm font-semibold text-charcoal underline">
+        <Link to="/login" className="text-sm font-medium text-mint-dark hover:underline">
           Back to sign in
         </Link>
       </AuthShell>
@@ -47,7 +47,7 @@ export function ForgotPasswordPage() {
           {reset.isPending ? 'Sending…' : 'Send reset link'}
         </Button>
       </form>
-      <Link to="/login" className="block text-sm text-slate-500 underline">
+      <Link to="/login" className="block text-sm font-medium text-mint-dark hover:underline">
         Back to sign in
       </Link>
     </AuthShell>

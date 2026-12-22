@@ -1,15 +1,7 @@
 import { toDataURL } from 'qrcode';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMe, useTotpDisable, useTotpEnable, useTotpSetup } from '../../api/auth';
-import {
-  Badge,
-  Button,
-  Card,
-  ErrorNote,
-  Field,
-  SectionTitle,
-  inputClass,
-} from '../../components/ui';
+import { Badge, Button, Card, ErrorNote, Field, inputClass, PageHeader } from '../../components/ui';
 import { ROLE_LABEL } from '../../lib/format';
 
 export function AccountPage() {
@@ -17,7 +9,7 @@ export function AccountPage() {
   if (!me) return null;
   return (
     <section className="max-w-2xl space-y-4">
-      <SectionTitle title="Your account" subtitle={`${me.email} · ${ROLE_LABEL[me.role]}`} />
+      <PageHeader title="Your account" description={`${me.email} · ${ROLE_LABEL[me.role]}`} />
       <TwoFactorCard enabled={me.totpEnabled} />
     </section>
   );
@@ -32,7 +24,7 @@ function TwoFactorCard({ enabled }: { enabled: boolean }) {
     <Card className="space-y-4 p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-bold text-charcoal">Two-factor sign-in</h2>
+          <h2 className="font-semibold text-charcoal">Two-factor sign-in</h2>
           <p className="text-sm text-slate-500">
             After your password, sign-in asks for a code from an authenticator app on your phone
             (Google Authenticator, Microsoft Authenticator, 1Password and others).
@@ -125,7 +117,7 @@ function EnrolForm({
               required
               pattern="\d{6}"
               maxLength={6}
-              className={`${inputClass} w-40 font-mono tracking-widest`}
+              className={`${inputClass} sm:w-40 font-mono tracking-widest`}
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
@@ -184,7 +176,7 @@ function DisableForm() {
           type="password"
           autoComplete="current-password"
           required
-          className={`${inputClass} w-64`}
+          className={`${inputClass} sm:w-64`}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />

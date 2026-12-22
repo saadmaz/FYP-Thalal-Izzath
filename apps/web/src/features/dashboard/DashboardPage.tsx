@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRack, useReference, useSummary } from '../../api/queries';
-import { Card, ErrorNote, Loading, SectionTitle } from '../../components/ui';
+import { Card, CardHeader, ErrorNote, Loading, PageHeader, inputClass } from '../../components/ui';
 import { RackVisualizer } from '../rack/RackVisualizer';
 import { CratesColumn } from '../kits/CratesColumn';
 import { ShelfPanel } from '../rack/ShelfPanel';
@@ -22,6 +22,30 @@ export function DashboardPage() {
 
   return (
     <>
+      <PageHeader
+        title="Dashboard"
+        description="Where every piece of shared equipment is now, and what needs attention."
+        actions={
+          hubs.length > 1 && (
+            <select
+              aria-label="Storage site"
+              className={`${inputClass} sm:w-56`}
+              value={activeSiteId}
+              onChange={(e) => {
+                setSiteId(e.target.value);
+                setShelfId(undefined);
+              }}
+            >
+              {hubs.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name}
+                </option>
+              ))}
+            </select>
+          )
+        }
+      />
+
       {summary.error ? (
         <ErrorNote error={summary.error} />
       ) : summary.data ? (
@@ -30,52 +54,34 @@ export function DashboardPage() {
         <Loading />
       )}
 
-      <section className="space-y-4">
-        <SectionTitle
-          title="Storage rack"
-          subtitle="Click a shelf to see what it holds and where each item is now"
-          actions={
-            hubs.length > 1 && (
-              <select
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm"
-                value={activeSiteId}
-                onChange={(e) => {
-                  setSiteId(e.target.value);
-                  setShelfId(undefined);
-                }}
-              >
-                {hubs.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
-            )
-          }
-        />
-        {rack.error && <ErrorNote error={rack.error} />}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_14rem_1fr]">
-          <div className="space-y-6">
-            <Card className="p-5">
-              <div className="mb-4 flex justify-between text-xs font-bold uppercase tracking-wide text-slate-400">
-                <span>{rack.data?.site.name ?? 'Physical rack'}</span>
-                <span>{shelves.length} tiers</span>
-              </div>
+      {rack.error && <ErrorNote error={rack.error} />}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader
+              title={rack.data?.site.name ?? 'Storage rack'}
+              subtitle="Select a shelf to see what it holds"
+              actions={
+                <span className="text-xs text-slate-500 tnum">{shelves.length} shelves</span>
+              }
+            />
+            <div className="p-3">
               {rack.isPending ? (
                 <Loading />
               ) : (
                 <RackVisualizer shelves={shelves} selectedId={selected?.id} onSelect={setShelfId} />
               )}
-            </Card>
-            <AlertFeed />
-            <ActivityFeed />
-          </div>
-          <div>
-            <CratesColumn />
-          </div>
-          {selected && <ShelfPanel shelf={selected} />}
+            </div>
+          </Card>
+          <CratesColumn />
         </div>
-      </section>
+        {selected ? <ShelfPanel shelf={selected} /> : <div />}
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <AlertFeed />
+        <ActivityFeed />
+      </div>
     </>
   );
 }
