@@ -3,6 +3,7 @@ import { useCan, useLogout, useMe } from '../api/auth';
 import { useHealth, useReference } from '../api/queries';
 import { ROLE_LABEL } from '../lib/format';
 import { useRealtimeSync, type ActivityItem, type StreamStatus } from '../api/realtime';
+import { DemoBanner } from '../demo/DemoBanner';
 
 const NAV = [
   { to: '/', label: 'Dashboard', end: true },
@@ -33,6 +34,7 @@ export function Layout() {
 
   return (
     <div className="min-h-screen">
+      <DemoBanner />
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3">
           <div className="flex items-center gap-3">

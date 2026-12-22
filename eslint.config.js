@@ -16,7 +16,12 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['apps/api/**/*.ts', 'apps/worker/**/*.ts', 'packages/**/*.ts'],
+    files: [
+      'apps/api/**/*.ts',
+      'apps/worker/**/*.ts',
+      'packages/**/*.ts',
+      'apps/*/scripts/**/*.mjs',
+    ],
     languageOptions: { globals: globals.node },
   },
   {

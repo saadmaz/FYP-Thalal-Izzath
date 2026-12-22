@@ -13,8 +13,16 @@ export class ApiRequestError extends Error {
 /** Fired when the session has expired or was ended elsewhere; the app sends the user to sign in. */
 export const UNAUTHORIZED_EVENT = 'fyp:unauthorized';
 
+/** True in the static demo build, which runs on recorded sample data with no API. */
+export const IS_DEMO = import.meta.env.MODE === 'demo';
+
+async function send(path: string, init: RequestInit): Promise<Response> {
+  if (IS_DEMO) return (await import('../demo/api')).demoFetch(path, init);
+  return fetch(path, init);
+}
+
 async function request<T>(schema: z.ZodType<T>, path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await send(path, {
     ...init,
     headers: { accept: 'application/json', ...init?.headers },
   });

@@ -1,0 +1,14 @@
+// The demo build on Cloudflare (static assets only, free plan): https://sttps.app
+// Deploy from apps/web: pnpm build:demo && npx wrangler deploy
+{
+  "name": "sttps-equipment-tracker",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "sttps.app", "custom_domain": true },
+    { "pattern": "www.sttps.app", "custom_domain": true },
+  ],
+  "assets": {
+    "directory": "./dist-demo",
+    "not_found_handling": "single-page-application",
+  },
+}
