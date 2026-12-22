@@ -1,5 +1,10 @@
 import { Prisma, type CustodyEvent, type Db, type EventSource } from '@fyp/db';
-import { applyCommand, type AssetCommand } from '@fyp/shared';
+import {
+  REALTIME_CHANNEL,
+  applyCommand,
+  type AssetCommand,
+  type RealtimeMessage,
+} from '@fyp/shared';
 import { HttpError, notFound } from '../../plugins/errors';
 import { assetSummaryInclude, toSnapshot } from '../assets/assets.mapper';
 
@@ -84,6 +89,17 @@ export async function executeAssetCommand(db: Db, input: ExecuteInput): Promise<
         create: { assetId: asset.id, ...state },
         update: state,
       });
+
+      // Delivered to listeners only if this transaction commits.
+      const message: RealtimeMessage = {
+        type: 'asset.changed',
+        orgId: input.orgId,
+        assetId: asset.id,
+        eventId: event.id,
+        eventType: event.type,
+        at: new Date().toISOString(),
+      };
+      await tx.$executeRaw`SELECT pg_notify(${REALTIME_CHANNEL}, ${JSON.stringify(message)})`;
       return event;
     });
     return { event, replayed: false };

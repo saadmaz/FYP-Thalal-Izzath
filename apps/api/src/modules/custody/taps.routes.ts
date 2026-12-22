@@ -1,6 +1,7 @@
-import { ApiError, TapRequest, TapResponse } from '@fyp/shared';
+import { ApiError, ScanRequest, ScanResponse, TapRequest, TapResponse } from '@fyp/shared';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { authenticateReader } from '../../plugins/reader-auth';
+import { handleScan } from './scans.service';
 import { handleTap } from './taps.service';
 
 export const tapRoutes: FastifyPluginAsyncZod = async (app) => {
@@ -18,5 +19,23 @@ export const tapRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (request) =>
       handleTap(app.db, request.reader!, request.body, app.config.DEFAULT_DUE_HOURS),
+  );
+
+  app.post(
+    '/v1/scans',
+    {
+      preHandler: authenticateReader,
+      schema: {
+        tags: ['custody'],
+        summary: 'Record one raw scan from a reader that cannot tell cards from tags',
+        description:
+          'A staff card returns kind CARD: the agent keeps it as the session card. An asset tag is handled as a tap with sessionCardUid as the card.',
+        security: [{ readerKey: [] }],
+        body: ScanRequest,
+        response: { 200: ScanResponse, 401: ApiError, 409: ApiError },
+      },
+    },
+    async (request) =>
+      handleScan(app.db, request.reader!, request.body, app.config.DEFAULT_DUE_HOURS),
   );
 };

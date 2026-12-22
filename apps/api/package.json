@@ -18,11 +18,13 @@
     "@fyp/shared": "workspace:*",
     "fastify": "^5.12.10",
     "fastify-type-provider-zod": "^7.0.0",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@fyp/config": "workspace:*",
     "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
     "vitest": "^5.1.2"
