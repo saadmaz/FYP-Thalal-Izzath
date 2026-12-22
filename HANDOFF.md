@@ -1,6 +1,6 @@
 # HANDOFF — Shared Equipment Tracking for Multi-Site Small Service Businesses
 
-> **Status:** Phases 0–7 done; Phase 8 built, with its live demo waiting on the reader and tags (docs/hardware.md); Phase 9 done. Next: Phase 10 (evaluation). See §10.
+> **Status:** Phases 0–7 done; Phase 8 built, with its live demo waiting on the reader and tags (docs/hardware.md); Phase 9 done; Phase 10 scripts done with RQ1, RQ2 (localhost) and RQ4 (simulated) results in docs/evaluation/results.md. Remaining: the hardware and user studies (docs/evaluation/protocol.md). See §10.
 > **Last updated:** 2026-12-22
 > **Read this first.** It covers the project's scope, research framing, decisions already made, the existing prototype (and its known defects), the target architecture, the data model, the code layout, the build order, and the open questions.
 
@@ -448,7 +448,7 @@ FYP-Thalal-Izzath/
 | **7. Auth + roles + admin** ✅ 2026-12-22 | Login, roles, scoped views, reader API keys, admin CRUD                                                                               | Staff can't access admin; readers can only POST taps                                  |
 | **8. Real hardware** 🛠 built 2026-12-22   | `pcsc` driver with ACR122U + NTAG stickers; Web NFC mobile tap page                                                                   | 20+ real tags registered; live tap demo                                               |
 | **9. Import/export** ✅ 2026-12-22        | CSV/XLSX dry-run preview + commit (match by code/barcode, not name)                                                                   | Round-trip export → import yields no changes                                          |
-| **10. Evaluation**                        | Run the §11 studies, write results to `docs/evaluation/`                                                                              | Numbers for RQ1–RQ4 + SUS                                                             |
+| **10. Evaluation** 🛠 2026-12-22           | Run the §11 studies, write results to `docs/evaluation/`                                                                              | Numbers for RQ1–RQ4 + SUS                                                             |
 
 **Priority if time runs short:** Phases 0–4 and 6 are the minimum viable FYP. Kits, import and Web NFC are nice-to-have.
 

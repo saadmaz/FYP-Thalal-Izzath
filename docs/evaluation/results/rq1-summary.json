@@ -1,0 +1,110 @@
+{
+  "study": "RQ1 model correctness",
+  "data": "Seeded STTPS scenario plus a seeded random walk on a scratch database; not live operational data.",
+  "seed": 7,
+  "randomOperations": 2000,
+  "scenarioChecks": {
+    "total": 14,
+    "passed": 14
+  },
+  "concurrencyChecks": {
+    "total": 8,
+    "passed": 8
+  },
+  "randomWalk": {
+    "reader tap": {
+      "attempted": 675,
+      "accepted": 282,
+      "refused": 393,
+      "inconsistent": 0
+    },
+    "stock ADJUST": {
+      "attempted": 147,
+      "accepted": 147,
+      "refused": 0,
+      "inconsistent": 0
+    },
+    "stock ISSUE": {
+      "attempted": 149,
+      "accepted": 89,
+      "refused": 60,
+      "inconsistent": 0
+    },
+    "stock RECEIVE": {
+      "attempted": 136,
+      "accepted": 136,
+      "refused": 0,
+      "inconsistent": 0
+    },
+    "web CHECK_IN": {
+      "attempted": 126,
+      "accepted": 103,
+      "refused": 23,
+      "inconsistent": 0
+    },
+    "web CHECK_OUT": {
+      "attempted": 59,
+      "accepted": 27,
+      "refused": 32,
+      "inconsistent": 0
+    },
+    "web FAULT_REPORTED": {
+      "attempted": 120,
+      "accepted": 92,
+      "refused": 28,
+      "inconsistent": 0
+    },
+    "web LEND": {
+      "attempted": 57,
+      "accepted": 18,
+      "refused": 39,
+      "inconsistent": 0
+    },
+    "web MOVE_LOCATION": {
+      "attempted": 171,
+      "accepted": 134,
+      "refused": 37,
+      "inconsistent": 0
+    },
+    "web REPAIRED": {
+      "attempted": 121,
+      "accepted": 90,
+      "refused": 31,
+      "inconsistent": 0
+    },
+    "web RETIRED": {
+      "attempted": 2,
+      "accepted": 2,
+      "refused": 0,
+      "inconsistent": 0
+    },
+    "web RETURN_LEND": {
+      "attempted": 49,
+      "accepted": 24,
+      "refused": 25,
+      "inconsistent": 0
+    },
+    "web SENT_FOR_REPAIR": {
+      "attempted": 74,
+      "accepted": 43,
+      "refused": 31,
+      "inconsistent": 0
+    },
+    "web TRANSFER": {
+      "attempted": 79,
+      "accepted": 47,
+      "refused": 32,
+      "inconsistent": 0
+    }
+  },
+  "finalAudit": {
+    "assetsChecked": 8,
+    "replayMismatches": [],
+    "lastEventMismatches": 0,
+    "stateRows": 8,
+    "stockMismatches": [],
+    "totalEvents": 1285
+  },
+  "inconsistentStates": 0,
+  "problems": []
+}

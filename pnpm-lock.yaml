@@ -246,6 +246,31 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
+  apps/evaluation:
+    dependencies:
+      '@fyp/api':
+        specifier: workspace:*
+        version: link:../api
+      '@fyp/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@fyp/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+    devDependencies:
+      '@fyp/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
   apps/reader-agent:
     dependencies:
       '@fyp/shared':

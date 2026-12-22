@@ -24,7 +24,11 @@
     "reader:usb": "pnpm --filter @fyp/reader-agent usb",
     "reader:enrol": "pnpm --filter @fyp/reader-agent enrol",
     "alerts:scan": "pnpm --filter @fyp/worker scan",
-    "db:studio": "pnpm --filter @fyp/db studio"
+    "db:studio": "pnpm --filter @fyp/db studio",
+    "eval:rq1": "pnpm --filter @fyp/evaluation rq1",
+    "eval:rq2": "pnpm --filter @fyp/evaluation rq2",
+    "eval:rq4": "pnpm --filter @fyp/evaluation rq4",
+    "eval:studies": "pnpm --filter @fyp/evaluation studies"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

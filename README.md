@@ -158,19 +158,19 @@ docs/
 
 ## Roadmap
 
-| Phase | Deliverable                                        | Status                         |
-| ----- | -------------------------------------------------- | ------------------------------ |
-| 0     | Monorepo scaffold, CI, local Postgres              | ✅ Done                        |
-| 1     | Data model and realistic seed                      | ✅ Done                        |
-| 2     | Custody core: state machine, tap endpoint, history | ✅ Done                        |
-| 3     | Reader simulator and realtime updates              | ✅ Done                        |
-| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ✅ Done                        |
-| 5     | Kits and consumable stock                          | ✅ Done                        |
-| 6     | Maintenance and alerts                             | ✅ Done                        |
-| 7     | Authentication, roles and admin                    | ✅ Done                        |
-| 8     | Real NFC hardware and phone tapping                | ✅ Built (demo needs hardware) |
-| 9     | CSV / XLSX import and export                       | ✅ Done                        |
-| 10    | Evaluation                                         | ⏳ Next                        |
+| Phase | Deliverable                                        | Status                                             |
+| ----- | -------------------------------------------------- | -------------------------------------------------- |
+| 0     | Monorepo scaffold, CI, local Postgres              | ✅ Done                                            |
+| 1     | Data model and realistic seed                      | ✅ Done                                            |
+| 2     | Custody core: state machine, tap endpoint, history | ✅ Done                                            |
+| 3     | Reader simulator and realtime updates              | ✅ Done                                            |
+| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | ✅ Done                                            |
+| 5     | Kits and consumable stock                          | ✅ Done                                            |
+| 6     | Maintenance and alerts                             | ✅ Done                                            |
+| 7     | Authentication, roles and admin                    | ✅ Done                                            |
+| 8     | Real NFC hardware and phone tapping                | ✅ Built (demo needs hardware)                     |
+| 9     | CSV / XLSX import and export                       | ✅ Done                                            |
+| 10    | Evaluation                                         | 🛠 Scripts and first results; field studies pending |
 
 ## Evaluation
 
@@ -183,7 +183,13 @@ The project will be evaluated on:
 - **Alerts:** whether alerts reduce overdue returns and missed maintenance.
 - **Usability:** System Usability Scale (SUS).
 
-Details: [HANDOFF.md §11](HANDOFF.md#11-evaluation-plan).
+First results ([docs/evaluation/results.md](docs/evaluation/results.md)):
+
+- **RQ1:** 0 inconsistent states across the scripted scenarios, concurrent conflicting requests and a 2,000-operation random walk. Every asset rebuilds exactly from its event log.
+- **RQ2:** tap to refreshed dashboard p95 of 97 ms on one machine. LAN and 4G runs are still to do.
+- **RQ4 (simulated):** alerts cut overdue hours by 45 % and raise on-time servicing from 25 % to 90 %. The direction holds under pessimistic assumptions.
+
+Read rate, cost, task time, inventory accuracy and SUS need the hardware and participants. Protocols and data sheets are ready in [docs/evaluation/](docs/evaluation/). Run the scripted studies with `pnpm eval:rq1`, `pnpm eval:rq2`, `pnpm eval:rq4` and `pnpm eval:studies`. Method: [HANDOFF.md §11](HANDOFF.md#11-evaluation-plan).
 
 ## Documentation
 
