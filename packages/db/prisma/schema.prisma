@@ -253,8 +253,8 @@ model Reader {
   siteId     String    @db.Uuid
   locationId String?   @db.Uuid
   name       String
-  /// Hash of the reader's API key (set when the reader is provisioned).
-  apiKeyHash String?
+  /// SHA-256 of the reader's API key. Keys are random, so a fast hash is enough to look one up.
+  apiKeyHash String?   @unique
   lastSeenAt DateTime?
   active     Boolean   @default(true)
   createdAt  DateTime  @default(now())
