@@ -1,55 +1,155 @@
 # Equipment Tracker
 
-Shared equipment tracking for small service businesses that rotate equipment across several sites, brands and staff. It records custody, location and maintenance, captured with NFC taps.
+**Low-cost, NFC-based tracking of shared equipment for small service businesses that rotate tools across several sites, brands and staff.**
 
-Project context, scope, data model and build plan: **[HANDOFF.md](HANDOFF.md)**.
+[![CI](https://github.com/saadmaz/FYP-Thalal-Izzath/actions/workflows/ci.yml/badge.svg)](https://github.com/saadmaz/FYP-Thalal-Izzath/actions/workflows/ci.yml)
 
-## Requirements
+A technician taps their staff card and then the tag on a pressure washer. The system records who took it, which venture it's working for, where it is, and when it's due back. One live dashboard shows the whole group: what's in storage, what's out and with whom, what's overdue, and what needs servicing.
 
-- Node.js 24 or newer
-- pnpm 12 (the version is pinned in `package.json#packageManager`)
-- Docker (for the local Postgres database)
+> Final-year project. Status: **in development**. See the [roadmap](#roadmap).
 
-## Quick start
+---
+
+## The problem
+
+Small service groups often run **several related ventures from one shared equipment pool**: a car-wash outlet, mobile tank-cleaning vans, a detailing bay. In a single day, one machine may leave central storage in a van, change hands between technicians, get lent to a sister brand, and come back faulty. Most of these businesses track this with spreadsheets, chat messages and memory. That leads to:
+
+- equipment that is lost or hard to find ("who has the hose reel?")
+- no accountability when something comes back damaged
+- overdue returns that nobody notices until a job needs the item
+- missed maintenance that causes breakdowns on site
+- double-booking across brands that keep separate records
+
+## Research gap
+
+> Current equipment tracking solutions assume a single-organization, single-location context, leaving small businesses that share equipment across multiple sites or related ventures without an affordable, purpose-built way to track custody, location, and maintenance.
+
+**Enterprise asset platforms** target construction, fleet or large organisations: heavy setup and per-seat pricing. **Mid-market tools** are lighter, but they still model one organisation tracking its own assets. A small group needs something simpler:
+
+- the live holder and location of each tool
+- a shared view with **no per-seat pricing**
+- a trustworthy history
+- tags cheap enough to stick on everything
+
+## How it works
+
+```mermaid
+flowchart LR
+  R["NFC reader<br/>(at each rack, or a phone)"] -- "card tap + tag tap" --> API["Backend API<br/>custody service"]
+  API --> DB[("PostgreSQL<br/>append-only custody log")]
+  API -- live updates --> WEB["React dashboard"]
+  DB --> W["Scheduler worker<br/>(cron)"]
+  W --> AL["Alerts<br/>overdue · maintenance due · low stock"]
+  AL --> WEB
+```
+
+1. **Tap card, then tap item.** The backend decides what the tap means: check-out if the item is available, check-in if the same person returns it, handover if someone else has it.
+2. **Every change is an append-only custody event.** Current state (holder, location, status) is derived from the log, so history is never overwritten.
+3. **Owner, holder and location are separate.** An item owned by one brand can be held by a technician from another brand, at a third site, and the system still shows it correctly.
+4. **A scheduler** raises alerts for overdue returns, maintenance that is due or overdue, low consumable stock, and readers that have gone offline.
+
+## Features
+
+| Area                     | What it covers                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Multi-business structure | Organisation → businesses (brands) → sites (hub, outlet, vehicle) → rack / shelf / bay                         |
+| Serialised equipment     | Codes like `STTPSWPM001`, NFC tags, owner business, status lifecycle (available → in use → faulty → in repair) |
+| Consumable stock         | Quantity per storage location, reorder levels, issue / receive / adjust                                        |
+| NFC custody capture      | Staff card + asset tag; USB rack reader or Android phone (Web NFC)                                             |
+| Kits ("crates")          | A group of items checked out together for a project, van or person                                             |
+| Cross-venture lending    | Lend from one brand to another with a due-back date, fully logged                                              |
+| Maintenance              | Service plans by interval, fault reports, repair workflow                                                      |
+| Alerts                   | Overdue returns, maintenance due/overdue, low stock, open faults, offline readers                              |
+| Live dashboard           | KPIs, rack visualiser, who-has-what, per-item history timeline, audit log                                      |
+| Import / export          | CSV / XLSX onboarding with dry-run preview                                                                     |
+
+Progress against each phase is tracked in the [roadmap](#roadmap).
+
+## Tech stack
+
+| Layer     | Choice                                                                           |
+| --------- | -------------------------------------------------------------------------------- |
+| Web       | React 19, Vite, Tailwind CSS v4                                                  |
+| API       | Node.js 24, Fastify, Zod                                                         |
+| Database  | PostgreSQL 17, Prisma                                                            |
+| Scheduler | node-cron in a separate worker process                                           |
+| NFC       | NTAG213/215 tags, ACR122U USB reader (`nfc-pcsc`), Web NFC on Android            |
+| Tooling   | TypeScript, pnpm workspaces, Turborepo, Vitest, ESLint, Prettier, GitHub Actions |
+
+## Getting started
+
+**Requirements:** Node.js 24+, pnpm 12, Docker.
 
 ```bash
 pnpm install
 cp .env.example .env      # local settings; never commit .env
-pnpm db:up                # Postgres on localhost:5432 (needs Docker running)
-pnpm dev                  # api :4000, web :5173, worker
+pnpm db:up                # Postgres on localhost:5432
+pnpm dev                  # api :4000 · web :5173 · worker
 ```
 
-Open http://localhost:5173. The page shows **API online** when the web app can reach the API. In development, Vite forwards `/v1/*` to the API.
+Open <http://localhost:5173>. Optional DB browser: `docker compose --profile tools up -d adminer`, then <http://localhost:8080>.
 
-The database isn't used until Phase 1. Optional DB browser: `docker compose --profile tools up -d adminer`, then http://localhost:8080.
+### Scripts
 
-## Scripts (run from the repo root)
+| Script                                                      | What it does                                   |
+| ----------------------------------------------------------- | ---------------------------------------------- |
+| `pnpm dev`                                                  | Runs api, worker and web in watch mode         |
+| `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm lint` | Build, type-check, test and lint every package |
+| `pnpm format` / `pnpm format:check`                         | Runs Prettier (write / check)                  |
+| `pnpm db:up` / `pnpm db:down`                               | Starts / stops the Postgres container          |
 
-| Script                              | What it does                           |
-| ----------------------------------- | -------------------------------------- |
-| `pnpm dev`                          | Runs api, worker and web in watch mode |
-| `pnpm build`                        | Builds every app (`dist/`)             |
-| `pnpm typecheck`                    | Runs `tsc` in every package            |
-| `pnpm test`                         | Runs the Vitest suites                 |
-| `pnpm lint`                         | Runs ESLint over the repo              |
-| `pnpm format` / `pnpm format:check` | Runs Prettier (write / check)          |
-| `pnpm db:up` / `pnpm db:down`       | Starts / stops the Postgres container  |
-
-CI runs `format:check`, `lint`, `typecheck`, `test` and `build` on every pull request.
-
-## Layout
+## Project structure
 
 ```
 apps/
-  api/        Fastify REST API (GET /v1/health so far)
-  worker/     Cron scheduler (heartbeat job so far)
-  web/        React + Vite + Tailwind dashboard
+  api/           Fastify REST API + realtime stream
+  worker/        Cron scheduler that raises alerts
+  web/           React dashboard
+  reader-agent/  NFC reader bridge + keyboard simulator          (planned)
 packages/
-  shared/     Zod schemas and domain enums shared by every app
-  config/     Shared tsconfig
+  shared/        Zod schemas, domain enums, custody state machine
+  db/            Prisma schema, migrations and seed                (planned)
+  config/        Shared TypeScript config
 docs/
-  reference/  Original prototype, sketches, earlier proposal (read-only)
-  decisions/  Architecture decision records
+  decisions/     Architecture decision records
+  reference/     Original prototype, sketches, earlier proposal (read-only)
 ```
 
-Coming in later phases (see HANDOFF §9 and §10): `packages/db` (Prisma) and `apps/reader-agent` (NFC reader bridge and simulator).
+## Roadmap
+
+| Phase | Deliverable                                        | Status  |
+| ----- | -------------------------------------------------- | ------- |
+| 0     | Monorepo scaffold, CI, local Postgres              | ✅ Done |
+| 1     | Data model and realistic seed                      | ⏳ Next |
+| 2     | Custody core: state machine, tap endpoint, history | Planned |
+| 3     | Reader simulator and realtime updates              | Planned |
+| 4     | Dashboard (KPIs, rack, who-has-what, audit log)    | Planned |
+| 5     | Kits and consumable stock                          | Planned |
+| 6     | Maintenance and alerts                             | Planned |
+| 7     | Authentication, roles and admin                    | Planned |
+| 8     | Real NFC hardware and phone tapping                | Planned |
+| 9     | CSV / XLSX import and export                       | Planned |
+| 10    | Evaluation                                         | Planned |
+
+## Evaluation
+
+The project will be evaluated on:
+
+- **Model correctness:** cross-venture lending, handovers and faults stay consistent.
+- **Capture performance:** tap read success rate and time from tap to dashboard.
+- **Cost:** cost per tagged item and per reader point.
+- **Task time and accuracy:** time to locate equipment and confirm custody, compared with a spreadsheet baseline.
+- **Alerts:** whether alerts reduce overdue returns and missed maintenance.
+- **Usability:** System Usability Scale (SUS).
+
+Details: [HANDOFF.md §11](HANDOFF.md#11-evaluation-plan).
+
+## Documentation
+
+- [HANDOFF.md](HANDOFF.md): scope, domain model, architecture, build plan and open questions
+- [docs/decisions/](docs/decisions/): architecture decision records
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+
+## Acknowledgements
+
+The reference scenario and seed data are modelled on a small multi-brand service group in Sri Lanka: a car-wash outlet, mobile tank-cleaning vans and a detailing station, all sharing one central store. All names and identifiers in the seed data are illustrative.
