@@ -1,0 +1,237 @@
+import type { KitView } from '@fyp/shared';
+import { useState, type DragEvent } from 'react';
+import { useAddKitLine, useCreateKit, useKits } from '../../api/queries';
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  Empty,
+  ErrorNote,
+  Field,
+  Loading,
+  inputClass,
+} from '../../components/ui';
+import { isItemDrag, readDrag, type DragItem } from '../../lib/dnd';
+import { relativeTime } from '../../lib/format';
+import { KitDialog } from './KitDialog';
+
+/** Crates beside the rack: drag items from the shelf panel onto a ready crate to pack it. */
+export function CratesColumn() {
+  const kits = useKits();
+  const addLine = useAddKitLine();
+  const [openKitId, setOpenKitId] = useState<string>();
+  const [pendingStock, setPendingStock] = useState<{
+    kit: KitView;
+    item: Extract<DragItem, { kind: 'stock' }>;
+  }>();
+  const [creating, setCreating] = useState(false);
+  const openKit = kits.data?.find((k) => k.id === openKitId);
+
+  function drop(kit: KitView, item: DragItem) {
+    if (item.kind === 'asset') addLine.mutate({ kitId: kit.id, line: { assetId: item.id } });
+    else setPendingStock({ kit, item });
+  }
+
+  return (
+    <Card className="p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-xs font-bold uppercase tracking-wide text-slate-400">Crates</h3>
+        <button
+          type="button"
+          className="text-xs font-semibold text-mint-dark hover:underline"
+          onClick={() => setCreating(true)}
+        >
+          + Add
+        </button>
+      </div>
+      {addLine.error && <ErrorNote error={addLine.error} />}
+      {kits.isPending ? (
+        <Loading />
+      ) : kits.data?.length === 0 ? (
+        <Empty>No crates yet.</Empty>
+      ) : (
+        <div className="space-y-3">
+          {kits.data?.map((kit) => (
+            <CrateCard
+              key={kit.id}
+              kit={kit}
+              onOpen={() => setOpenKitId(kit.id)}
+              onDrop={(item) => drop(kit, item)}
+            />
+          ))}
+        </div>
+      )}
+      <p className="mt-3 text-[11px] text-slate-400">Drag items from a shelf onto a ready crate.</p>
+      {openKit && <KitDialog kit={openKit} onClose={() => setOpenKitId(undefined)} />}
+      {pendingStock && (
+        <StockQtyDialog
+          kit={pendingStock.kit}
+          item={pendingStock.item}
+          onClose={() => setPendingStock(undefined)}
+          onConfirm={(qty) =>
+            addLine.mutate(
+              { kitId: pendingStock.kit.id, line: { stockItemId: pendingStock.item.id, qty } },
+              { onSettled: () => setPendingStock(undefined) },
+            )
+          }
+        />
+      )}
+      {creating && <CreateKitDialog onClose={() => setCreating(false)} />}
+    </Card>
+  );
+}
+
+function CrateCard({
+  kit,
+  onOpen,
+  onDrop,
+}: {
+  kit: KitView;
+  onOpen: () => void;
+  onDrop: (item: DragItem) => void;
+}) {
+  const [over, setOver] = useState(false);
+  const ready = kit.state === 'READY';
+  const accepts = (e: DragEvent) => ready && isItemDrag(e);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      onDragOver={(e) => {
+        if (!accepts(e)) return;
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        setOver(false);
+        const item = readDrag(e);
+        if (accepts(e) && item) {
+          e.preventDefault();
+          onDrop(item);
+        }
+      }}
+      className={`block w-full overflow-hidden rounded-xl border-2 text-left transition ${
+        over
+          ? 'border-mint bg-mint-light'
+          : ready
+            ? 'border-slate-200 bg-white hover:shadow-md'
+            : 'border-amber-200 bg-amber-50/40'
+      }`}
+    >
+      <div className="h-1.5" style={{ background: kit.colour ?? '#94a3b8' }} />
+      <div className="space-y-2 p-3">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-sm font-bold text-charcoal">{kit.name}</p>
+          {kit.overdue ? (
+            <Badge tone="rose">OVERDUE</Badge>
+          ) : (
+            <Badge tone={ready ? 'green' : 'amber'}>{kit.state}</Badge>
+          )}
+        </div>
+        {kit.lines.length === 0 ? (
+          <p className="text-xs text-slate-400">Empty</p>
+        ) : (
+          <ul className="space-y-0.5 text-xs text-slate-600">
+            {kit.lines.slice(0, 4).map((line) => (
+              <li key={line.id} className="truncate">
+                • {line.asset?.name ?? `${line.stockItem?.name} × ${line.qty}`}
+              </li>
+            ))}
+            {kit.lines.length > 4 && (
+              <li className="text-slate-400">+{kit.lines.length - 4} more</li>
+            )}
+          </ul>
+        )}
+        <p className="flex justify-between text-[11px] text-slate-400">
+          <span>{kit.lead?.name ?? 'No lead'}</span>
+          <span>
+            {kit.state === 'OUT' && kit.dueBackAt
+              ? `due ${relativeTime(kit.dueBackAt)}`
+              : `${kit.lines.length} lines`}
+          </span>
+        </p>
+      </div>
+    </button>
+  );
+}
+
+function StockQtyDialog({
+  kit,
+  item,
+  onClose,
+  onConfirm,
+}: {
+  kit: KitView;
+  item: Extract<DragItem, { kind: 'stock' }>;
+  onClose: () => void;
+  onConfirm: (qty: number) => void;
+}) {
+  const [qty, setQty] = useState(1);
+  return (
+    <Dialog open onClose={onClose} title={`Add ${item.name} to ${kit.name}`}>
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onConfirm(qty);
+        }}
+      >
+        <Field label={`Quantity (${item.unit}, ${item.available} on this shelf)`}>
+          <input
+            type="number"
+            min={1}
+            required
+            className={inputClass}
+            value={qty}
+            onChange={(e) => setQty(Number(e.target.value))}
+          />
+        </Field>
+        <p className="text-xs text-slate-500">
+          Stock is taken off the shelf when the crate goes out, not now.
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" variant="primary" disabled={qty < 1}>
+            Add
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function CreateKitDialog({ onClose }: { onClose: () => void }) {
+  const create = useCreateKit();
+  const [name, setName] = useState('');
+  return (
+    <Dialog open onClose={onClose} title="New crate">
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          create.mutate({ name: name.trim() }, { onSuccess: onClose });
+        }}
+      >
+        <Field label="Name">
+          <input
+            required
+            maxLength={100}
+            className={inputClass}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Van 2 weekend crate"
+          />
+        </Field>
+        {create.error && <ErrorNote error={create.error} />}
+        <div className="flex justify-end gap-2">
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" variant="primary" disabled={!name.trim() || create.isPending}>
+            Create
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
