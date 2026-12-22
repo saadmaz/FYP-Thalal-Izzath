@@ -12,6 +12,7 @@ import {
   useCreateUser,
   useRetireCard,
   useRotateReaderKey,
+  useResetTotp,
   useSetPassword,
   useUpdatePerson,
   useUpdateReader,
@@ -72,6 +73,7 @@ function UsersTab() {
   const users = useAdminUsers();
   const people = useAdminPeople();
   const update = useUpdateUser();
+  const resetTotp = useResetTotp();
   const me = useMe().data;
   const [creating, setCreating] = useState(false);
   const [passwordFor, setPasswordFor] = useState<AdminUser>();
@@ -107,7 +109,8 @@ function UsersTab() {
           {users.data.map((u) => (
             <tr key={u.id} className={u.active ? '' : 'text-slate-400'}>
               <td className="px-4 py-2 font-semibold">
-                {u.email} {!u.active && <Badge tone="grey">Inactive</Badge>}
+                {u.email} {!u.active && <Badge tone="grey">Inactive</Badge>}{' '}
+                {u.totpEnabled && <Badge tone="green">2FA</Badge>}
               </td>
               <td className="px-4 py-2">
                 <select
@@ -151,6 +154,21 @@ function UsersTab() {
               </td>
               <td className="space-x-2 whitespace-nowrap px-4 py-2 text-right">
                 <Button onClick={() => setPasswordFor(u)}>Password</Button>
+                {u.totpEnabled && u.id !== me?.id && (
+                  <Button
+                    disabled={resetTotp.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `Turn off two-factor sign-in for ${u.email}? They will be signed out and can sign in with their password alone until they set it up again.`,
+                        )
+                      )
+                        resetTotp.mutate(u.id);
+                    }}
+                  >
+                    Reset 2FA
+                  </Button>
+                )}
                 {u.id !== me?.id && (
                   <Button
                     variant={u.active ? 'danger' : 'secondary'}

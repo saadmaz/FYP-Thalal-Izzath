@@ -57,6 +57,8 @@ export const useUpdateUser = () =>
   useAdminMutation(({ id, body }: { id: string; body: UpdateUserRequest }) =>
     apiPatch(AdminUser, `/v1/admin/users/${id}`, body),
   );
+export const useResetTotp = () =>
+  useAdminMutation((id: string) => apiPost(z.null(), `/v1/admin/users/${id}/totp/reset`, {}));
 export const useSetPassword = () =>
   useAdminMutation(({ id, password }: { id: string; password: string }) =>
     apiPost(z.null(), `/v1/admin/users/${id}/password`, { password }),
