@@ -185,7 +185,7 @@ The project will be evaluated on:
 
 First results ([docs/evaluation/results.md](docs/evaluation/results.md)):
 
-- **RQ1:** 0 inconsistent states across the scripted scenarios, concurrent conflicting requests and a 2,000-operation random walk. Every asset rebuilds exactly from its event log.
+- **RQ1:** 0 inconsistent states across the scripted scenarios, concurrent conflicting requests and a 2,000-operation random walk that includes kits. Every asset rebuilds exactly from its event log.
 - **RQ2:** tap to refreshed dashboard p95 of 97 ms on one machine. LAN and 4G runs are still to do.
 - **RQ4 (simulated):** alerts cut overdue hours by 45 % and raise on-time servicing from 25 % to 90 %. The direction holds under pessimistic assumptions.
 

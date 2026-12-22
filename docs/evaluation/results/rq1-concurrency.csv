@@ -1,9 +1,9 @@
 test,round,outcome,pass
 5 simultaneous check-outs of one asset,0,"1 accepted, 4 refused, 1 event(s)",true
-5 copies of one tap (same idempotency key) at once,0,HTTP 200/409/409/409/409; 1 event(s),true
+5 copies of one tap (same idempotency key) at once,0,HTTP 409/200/409/409/409; 1 event(s),true
 5 simultaneous check-outs of one asset,1,"1 accepted, 4 refused, 1 event(s)",true
 5 copies of one tap (same idempotency key) at once,1,HTTP 200/409/409/409/409; 1 event(s),true
 5 simultaneous check-outs of one asset,2,"1 accepted, 4 refused, 1 event(s)",true
-5 copies of one tap (same idempotency key) at once,2,HTTP 200/409/409/409/409; 1 event(s),true
+5 copies of one tap (same idempotency key) at once,2,HTTP 409/200/409/409/409; 1 event(s),true
 5 simultaneous check-outs of one asset,3,"1 accepted, 4 refused, 1 event(s)",true
 5 copies of one tap (same idempotency key) at once,3,HTTP 200/409/409/409/409; 1 event(s),true
