@@ -1,6 +1,13 @@
 import type { Db } from '@fyp/db';
-import type { AuditPage, DashboardSummary, RackView, ReferenceData } from '@fyp/shared';
+import {
+  AUDIT_EXPORT_COLUMNS,
+  type AuditPage,
+  type DashboardSummary,
+  type RackView,
+  type ReferenceData,
+} from '@fyp/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseCsv } from '../src/modules/transfer/csv';
 import type { App } from '../src/server';
 import { CARD, TAG, TEST_DATABASE_URL, createTestApp, readerAuth, tapKey } from './helpers';
 
@@ -92,5 +99,40 @@ describe.skipIf(!TEST_DATABASE_URL)('dashboard, rack, reference and audit', () =
       expect(e.type).toBe('CHECK_OUT');
       expect([e.toPerson?.id, e.fromPerson?.id]).toContain(detail.id);
     }
+  });
+
+  it('downloads the filtered audit log as CSV, oldest first, and as XLSX', async () => {
+    const detail = await db.person.findFirstOrThrow({ where: { displayName: 'Tharindu Gamage' } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/v1/events/export?personId=${detail.id}&type=CHECK_OUT`,
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toContain('text/csv');
+    expect(res.headers['content-disposition']).toMatch(/audit-log-\d{4}-\d{2}-\d{2}\.csv/);
+    const [header, ...rows] = parseCsv(res.body);
+    expect(header).toEqual([...AUDIT_EXPORT_COLUMNS]);
+    expect(rows.length).toBeGreaterThan(0);
+    const col = (name: (typeof AUDIT_EXPORT_COLUMNS)[number]) => header!.indexOf(name);
+    for (const r of rows) {
+      expect(r[col('type')]).toBe('CHECK_OUT');
+      expect(r[col('to_person')]).toBe('Tharindu Gamage');
+    }
+    const times = rows.map((r) => r[col('occurred_at')]!);
+    expect([...times].sort()).toEqual(times);
+    expect(rows.some((r) => r[col('equipment_code')] === 'STTPSBUF001')).toBe(true);
+
+    const xlsx = await app.inject({ method: 'GET', url: '/v1/events/export?format=xlsx' });
+    expect(xlsx.statusCode).toBe(200);
+    expect(xlsx.rawPayload.subarray(0, 2).toString()).toBe('PK');
+  });
+
+  it('refuses an export without a session', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/v1/events/export',
+      headers: { cookie: 'fyp_session=nope' },
+    });
+    expect(res.statusCode).toBe(401);
   });
 });

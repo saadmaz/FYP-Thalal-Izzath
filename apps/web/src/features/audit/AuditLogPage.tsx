@@ -1,6 +1,7 @@
 import { CustodyEventType } from '@fyp/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { qs } from '../../api/client';
 import { useAuditLog, useReference } from '../../api/queries';
 import {
   Button,
@@ -19,11 +20,16 @@ export function AuditLogPage() {
   const [type, setType] = useState<CustodyEventType | ''>('');
   const [personId, setPersonId] = useState('');
   const [businessId, setBusinessId] = useState('');
-  const log = useAuditLog({
+  const [fromDay, setFromDay] = useState('');
+  const [toDay, setToDay] = useState('');
+  const filters = {
     ...(type && { type }),
     ...(personId && { personId }),
     ...(businessId && { businessId }),
-  });
+    ...(fromDay && { from: startOfDay(fromDay) }),
+    ...(toDay && { to: startOfDay(toDay, 1) }),
+  };
+  const log = useAuditLog(filters);
   const events = log.data?.pages.flatMap((p) => p.events) ?? [];
 
   return (
@@ -72,6 +78,38 @@ export function AuditLogPage() {
             </option>
           ))}
         </select>
+        <label className="flex items-center gap-2 text-sm text-slate-500">
+          From
+          <input
+            type="date"
+            aria-label="From date"
+            className={`${inputClass} w-40`}
+            value={fromDay}
+            onChange={(e) => setFromDay(e.target.value)}
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-500">
+          To
+          <input
+            type="date"
+            aria-label="To date"
+            className={`${inputClass} w-40`}
+            value={toDay}
+            onChange={(e) => setToDay(e.target.value)}
+          />
+        </label>
+        <div className="ml-auto flex gap-2">
+          {(['csv', 'xlsx'] as const).map((format) => (
+            <a
+              key={format}
+              href={`/v1/events/export${qs({ ...filters, format })}`}
+              download
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-charcoal hover:bg-slate-50"
+            >
+              Export {format.toUpperCase()}
+            </a>
+          ))}
+        </div>
       </div>
       {log.error && <ErrorNote error={log.error} />}
       <Card className="overflow-x-auto">
@@ -128,4 +166,10 @@ export function AuditLogPage() {
       )}
     </section>
   );
+}
+
+/** Local midnight of a yyyy-mm-dd day (plus `addDays`) as an ISO time; "to" is exclusive. */
+function startOfDay(day: string, addDays = 0): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y!, m! - 1, d! + addDays).toISOString();
 }
