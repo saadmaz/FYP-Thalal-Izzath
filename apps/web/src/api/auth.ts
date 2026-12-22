@@ -1,6 +1,11 @@
 import {
+  LoginResponse,
   Me,
+  RecoveryCodesResponse,
+  TotpSetupResponse,
   can,
+  type Me as MeT,
+  type TotpLoginRequest,
   type LoginRequest,
   type PasswordResetConfirm,
   type PasswordResetRequest,
@@ -31,11 +36,43 @@ export const useMe = () =>
 export const useLogin = () => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: LoginRequest) => apiPost(Me, '/v1/auth/login', body),
-    onSuccess: (me) => {
-      client.removeQueries({ predicate: (q) => q.queryKey[0] !== meKey[0] });
-      client.setQueryData(meKey, me);
+    mutationFn: (body: LoginRequest) => apiPost(LoginResponse, '/v1/auth/login', body),
+    onSuccess: (res) => {
+      if (!('mfaRequired' in res)) signedIn(client, res);
     },
+  });
+};
+
+/** Second sign-in step, when the password step asked for a code. */
+export const useTotpLogin = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TotpLoginRequest) => apiPost(Me, '/v1/auth/login/totp', body),
+    onSuccess: (me) => signedIn(client, me),
+  });
+};
+
+function signedIn(client: ReturnType<typeof useQueryClient>, me: MeT) {
+  client.removeQueries({ predicate: (q) => q.queryKey[0] !== meKey[0] });
+  client.setQueryData(meKey, me);
+}
+
+export const useTotpSetup = () =>
+  useMutation({ mutationFn: () => apiPost(TotpSetupResponse, '/v1/auth/totp/setup', {}) });
+
+export const useTotpEnable = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => apiPost(RecoveryCodesResponse, '/v1/auth/totp/enable', { code }),
+    onSuccess: () => client.invalidateQueries({ queryKey: meKey }),
+  });
+};
+
+export const useTotpDisable = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (password: string) => apiPost(z.null(), '/v1/auth/totp/disable', { password }),
+    onSuccess: () => client.invalidateQueries({ queryKey: meKey }),
   });
 };
 
