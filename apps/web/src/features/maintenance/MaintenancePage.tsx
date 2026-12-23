@@ -14,6 +14,7 @@ import {
   inputClass,
   PageHeader,
   TableCard,
+  EqCode,
 } from '../../components/ui';
 import { dateTime, relativeTime, type Tone } from '../../lib/format';
 
@@ -60,9 +61,7 @@ export function MaintenancePage() {
                       >
                         {row.asset.name}
                       </Link>
-                      <div className="font-mono text-xs text-slate-500">
-                        {row.asset.equipmentCode}
-                      </div>
+                      <EqCode code={row.asset.equipmentCode} className="block text-xs" />
                     </td>
                     <td className="min-w-48 whitespace-normal">
                       {row.plan.name}

@@ -10,6 +10,7 @@ import {
   PageHeader,
   TableCard,
   MobileList,
+  EqCode,
 } from '../../components/ui';
 import { STATUS_LABEL, STATUS_TONE, relativeTime } from '../../lib/format';
 
@@ -41,7 +42,7 @@ export function AssetsPage() {
   return (
     <section className="space-y-4">
       <PageHeader
-        title="Assets"
+        title="Equipment"
         description="Every tracked piece of equipment and where it is now"
       />
       <div className="flex flex-wrap gap-3">
@@ -116,7 +117,7 @@ export function AssetsPage() {
                     >
                       {a.name}
                     </Link>
-                    <div className="font-mono text-xs text-slate-500">{a.equipmentCode}</div>
+                    <EqCode code={a.equipmentCode} className="block text-xs" />
                   </td>
                   <td>
                     <Badge tone={a.overdue ? 'rose' : STATUS_TONE[a.status]}>
@@ -143,7 +144,7 @@ export function AssetsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium text-charcoal">{a.name}</p>
-                  <p className="font-mono text-xs text-slate-500">{a.equipmentCode}</p>
+                  <EqCode code={a.equipmentCode} className="block text-xs" />
                 </div>
                 <Badge tone={a.overdue ? 'rose' : STATUS_TONE[a.status]}>
                   {a.overdue ? 'Overdue' : STATUS_LABEL[a.status]}
