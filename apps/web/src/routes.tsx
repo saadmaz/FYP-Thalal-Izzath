@@ -1,4 +1,5 @@
-import { createBrowserRouter } from 'react-router';
+import { Navigate, createBrowserRouter } from 'react-router';
+import { IS_DEMO } from './api/client';
 import { AdminPage } from './features/admin/AdminPage';
 import { AlertsPage } from './features/alerts/AlertsPage';
 import { AssetDetailPage } from './features/assets/AssetDetailPage';
@@ -18,9 +19,16 @@ import { MobileTapPage } from './features/tap/MobileTapPage';
 import { Layout } from './layout/Layout';
 
 export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/reset-password', element: <ResetPasswordPage /> },
+  // The demo build has no sign-in, so its sign-in pages lead straight into the app.
+  { path: '/login', element: IS_DEMO ? <Navigate to="/" replace /> : <LoginPage /> },
+  {
+    path: '/forgot-password',
+    element: IS_DEMO ? <Navigate to="/" replace /> : <ForgotPasswordPage />,
+  },
+  {
+    path: '/reset-password',
+    element: IS_DEMO ? <Navigate to="/" replace /> : <ResetPasswordPage />,
+  },
   {
     path: '/',
     element: (

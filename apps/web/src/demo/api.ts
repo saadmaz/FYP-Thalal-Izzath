@@ -3,7 +3,6 @@
 import snapshot from './snapshot.json';
 
 const data = snapshot as Record<string, unknown>;
-const SIGNED_OUT = 'fyp-demo-signed-out';
 
 export const DEMO_READ_ONLY =
   'This is a demo with sample data, so changes are not saved. Run the app locally to try it.';
@@ -54,9 +53,6 @@ function filterAudit(params: URLSearchParams): unknown {
 }
 
 function read(url: URL): Response {
-  if (url.pathname === '/v1/auth/me' && sessionStorage.getItem(SIGNED_OUT)) {
-    return error(401, 'AUTH_REQUIRED', 'Sign in to continue');
-  }
   if (url.pathname === '/v1/assets') return json(200, filterAssets(url.searchParams));
   if (url.pathname === '/v1/events') return json(200, filterAudit(url.searchParams));
   if (url.pathname === '/v1/events/export') {
@@ -72,14 +68,7 @@ export function demoFetch(path: string, init?: RequestInit): Promise<Response> {
   const method = (init?.method ?? 'GET').toUpperCase();
   if (method === 'GET') return Promise.resolve(read(url));
 
-  // Signing in and out works with any email and password, so every page can be seen.
-  if (url.pathname === '/v1/auth/login') {
-    sessionStorage.removeItem(SIGNED_OUT);
-    return Promise.resolve(json(200, data['/v1/auth/me']));
-  }
-  if (url.pathname === '/v1/auth/logout') {
-    sessionStorage.setItem(SIGNED_OUT, '1');
-    return Promise.resolve(json(200, null));
-  }
+  // The demo has no sign-in: everyone is the sample owner, so every page can be seen.
+  if (url.pathname === '/v1/auth/login') return Promise.resolve(json(200, data['/v1/auth/me']));
   return Promise.resolve(error(403, 'DEMO_READ_ONLY', DEMO_READ_ONLY));
 }
