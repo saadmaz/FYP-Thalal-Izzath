@@ -1,34 +1,23 @@
 @import 'tailwindcss';
 
 /*
- * One neutral scale (slate), one brand colour (a deep teal) and muted status colours.
- * The token names are kept from the first prototype so every page picks the palette up.
+ * The palette of the INVC prototype (docs/reference/INVCv1.0.html): slate neutrals, an
+ * emerald brand and a near-black ink for primary actions, with softer, layered shadows.
  */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* Slate, made more neutral: the stock scale reads blue at small sizes. */
-  --color-slate-50: #f8f9fa;
-  --color-slate-100: #f1f2f4;
-  --color-slate-200: #e4e6ea;
-  --color-slate-300: #d0d4da;
-  --color-slate-400: #9ba1ab;
-  --color-slate-500: #6a707b;
-  --color-slate-600: #4f5560;
-  --color-slate-700: #3a3f48;
-  --color-slate-800: #262a31;
-  --color-slate-900: #16191e;
+  --color-canvas: #f4f6f9;
+  --color-charcoal: #0f172a;
+  --color-mint-light: #ecfdf5;
+  --color-mint: #10b981;
+  --color-mint-dark: #047857;
+  --color-coral: #e11d48;
 
-  --color-canvas: #f6f7f8;
-  --color-charcoal: #12161c;
-  --color-mint-light: #eaf4f2;
-  --color-mint: #0f766e;
-  --color-mint-dark: #0b5953;
-  --color-coral: #b42318;
-
-  --shadow-card: 0 1px 2px 0 rgb(14 23 38 / 0.04);
-  --shadow-pop: 0 12px 32px -8px rgb(14 23 38 / 0.18), 0 2px 6px -2px rgb(14 23 38 / 0.08);
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.03);
+  --shadow-card-hover: 0 8px 20px -6px rgb(15 23 42 / 0.1), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+  --shadow-pop: 0 24px 64px -16px rgb(15 23 42 / 0.28), 0 4px 12px -4px rgb(15 23 42 / 0.08);
 }
 
 @layer base {
@@ -40,12 +29,12 @@
   }
 
   body {
-    @apply bg-canvas font-sans text-[14px] leading-6 text-slate-700;
+    @apply bg-canvas font-sans text-[14px] leading-6 text-slate-600;
     font-feature-settings: 'cv11', 'ss01', 'ss03';
   }
 
   ::selection {
-    @apply bg-mint/15 text-charcoal;
+    @apply bg-mint/20 text-charcoal;
   }
 
   :focus-visible {
@@ -54,54 +43,62 @@
 
   input[type='checkbox'],
   input[type='radio'] {
-    @apply h-4 w-4 accent-mint;
+    @apply h-4 w-4 accent-emerald-600;
   }
 }
 
 /* Components sit below utilities, so a page can still set a field's width. */
 @layer components {
   .field-input {
-    @apply block h-9 w-full rounded-lg border border-slate-300/80 bg-white px-3 text-sm text-charcoal shadow-card transition-colors placeholder:text-slate-400 hover:border-slate-400/80 focus:border-mint focus:ring-3 focus:ring-mint/15 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400;
+    @apply block h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-charcoal shadow-card transition placeholder:text-slate-400 hover:border-slate-300 focus:border-mint focus:ring-4 focus:ring-mint/15 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400;
   }
 
   textarea.field-input {
-    @apply h-auto py-2;
+    @apply h-auto py-2.5;
   }
 
   select.field-input {
-    @apply appearance-none bg-[length:16px] bg-[right_0.6rem_center] bg-no-repeat pr-8;
+    @apply appearance-none bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath fill-rule='evenodd' d='M5.2 7.2a.75.75 0 0 1 1.06.02L10 11.1l3.74-3.88a.75.75 0 1 1 1.08 1.04l-4.28 4.44a.75.75 0 0 1-1.08 0L5.18 8.26a.75.75 0 0 1 .02-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
   }
 
-  /* Every data table: quiet header, even padding, row dividers. */
+  /* Every data table: small caps header, even padding, row dividers. */
   .data-table {
     @apply w-full text-left text-sm;
   }
   .data-table thead {
-    @apply border-b border-slate-200/80 bg-slate-50/70;
+    @apply border-b border-slate-100 bg-slate-50/80;
   }
   .data-table th {
-    @apply px-4 py-2.5 text-xs font-medium whitespace-nowrap text-slate-500;
+    @apply px-4 py-3 text-[11px] font-semibold tracking-wider whitespace-nowrap text-slate-500 uppercase;
   }
   .data-table td {
-    @apply px-4 py-3 align-middle whitespace-nowrap;
+    @apply px-4 py-3.5 align-middle whitespace-nowrap;
   }
   .data-table .field-input {
-    @apply min-w-40;
+    @apply h-9 min-w-40;
   }
   .data-table th:first-child,
   .data-table td:first-child {
-    @apply pl-4 sm:pl-5;
+    @apply pl-5 sm:pl-6;
   }
   .data-table th:last-child,
   .data-table td:last-child {
-    @apply pr-4 sm:pr-5;
+    @apply pr-5 sm:pr-6;
   }
   .data-table tbody tr {
-    @apply border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/60;
+    @apply border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70;
   }
 
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Steel uprights and beams of the rack drawing. */
+  .rack-steel {
+    background: linear-gradient(90deg, #94a3b8 0%, #cbd5e1 45%, #94a3b8 100%);
+  }
+  .rack-steel-h {
+    background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
   }
 }

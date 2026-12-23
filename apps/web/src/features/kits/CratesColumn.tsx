@@ -49,14 +49,14 @@ export function CratesColumn() {
           )
         }
       />
-      <div className="space-y-3 p-3">
+      <div className="space-y-3 bg-slate-50/50 p-4 sm:p-6">
         {addLine.error && <ErrorNote error={addLine.error} />}
         {kits.isPending ? (
           <Loading />
         ) : kits.data?.length === 0 ? (
           <Empty>No crates yet.</Empty>
         ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
             {kits.data?.map((kit) => (
               <CrateCard
                 key={kit.id}
@@ -117,23 +117,18 @@ function CrateCard({
           onDrop(item);
         }
       }}
-      className={`block w-full rounded-lg border text-left transition-colors ${
+      className={`block w-full overflow-hidden rounded-2xl border text-left transition hover:-translate-y-0.5 hover:shadow-card-hover ${
         over
-          ? 'border-mint bg-mint-light ring-2 ring-mint/20'
+          ? 'border-emerald-400 bg-emerald-50 ring-4 ring-emerald-500/15'
           : ready
-            ? 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-            : 'border-amber-200 bg-amber-50/50'
+            ? 'border-slate-200/70 bg-white shadow-card'
+            : 'border-amber-200 bg-amber-50/40 shadow-card'
       }`}
     >
-      <div className="space-y-2 p-3">
+      <div className="h-1.5" style={{ background: kit.colour ?? '#94a3b8' }} />
+      <div className="space-y-2.5 p-4">
         <div className="flex items-start justify-between gap-2">
-          <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-charcoal">
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-sm"
-              style={{ background: kit.colour ?? '#94a3b8' }}
-            />
-            <span className="truncate">{kit.name}</span>
-          </p>
+          <p className="min-w-0 truncate text-sm font-bold text-charcoal">{kit.name}</p>
           {kit.overdue ? (
             <Badge tone="rose">Overdue</Badge>
           ) : (
@@ -141,7 +136,9 @@ function CrateCard({
           )}
         </div>
         {kit.lines.length === 0 ? (
-          <p className="text-xs text-slate-500">Empty</p>
+          <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-3 py-3 text-center text-xs text-slate-400">
+            {ready ? 'Empty. Drop items here.' : 'Empty'}
+          </p>
         ) : (
           <ul className="space-y-0.5 text-xs text-slate-600">
             {kit.lines.slice(0, 4).map((line) => (

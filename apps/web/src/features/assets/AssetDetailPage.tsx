@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { ACTION_PERMISSION, can } from '@fyp/shared';
 import { useMe } from '../../api/auth';
 import { useAsset, useAssetHistory, useReference } from '../../api/queries';
-import { Badge, Button, Card, ErrorNote, Loading } from '../../components/ui';
+import { Badge, Button, Card, ErrorNote, Loading, EqCode } from '../../components/ui';
 import { STATUS_LABEL, STATUS_TONE, dateTime, relativeTime } from '../../lib/format';
 import { ACTION_LABEL, ActionDialog, type WebAction } from './ActionDialog';
 import { HistoryTimeline } from './HistoryTimeline';
@@ -46,7 +46,7 @@ export function AssetDetailPage() {
         <Card className="space-y-6 p-6">
           <header className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-xs text-slate-500">{a.equipmentCode}</p>
+              <EqCode code={a.equipmentCode} className="text-xs" />
               <h1 className="text-2xl font-semibold text-charcoal">{a.name}</h1>
               {a.description && <p className="text-sm text-slate-500">{a.description}</p>}
             </div>

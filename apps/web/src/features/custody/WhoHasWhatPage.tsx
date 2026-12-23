@@ -10,6 +10,7 @@ import {
   Loading,
   inputClass,
   PageHeader,
+  EqCode,
 } from '../../components/ui';
 import { relativeTime } from '../../lib/format';
 
@@ -67,31 +68,50 @@ export function WhoHasWhatPage() {
   );
 }
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+
 const overdueCount = (items: AssetSummary[]) => items.filter((a) => a.overdue).length;
 
 function HolderCard({ items }: { items: AssetSummary[] }) {
   const first = items[0]!;
   const overdue = overdueCount(items);
   return (
-    <Card className="p-5">
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <p className="font-semibold text-charcoal">{first.holder?.name ?? 'No holder'}</p>
-          <p className="text-xs text-slate-500">
+    <Card className="overflow-hidden transition-shadow hover:shadow-card-hover">
+      <header className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
+        <span
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xs font-bold ring-1 ${
+            overdue
+              ? 'bg-rose-50 text-rose-700 ring-rose-200'
+              : 'bg-mint-light text-mint-dark ring-mint/20'
+          }`}
+        >
+          {initials(first.holder?.name ?? '?')}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold text-charcoal">
+            {first.holder?.name ?? 'No holder'}
+          </p>
+          <p className="truncate text-xs text-slate-500">
             {items.length} item{items.length === 1 ? '' : 's'} ·{' '}
             {first.site?.name ?? 'unknown site'}
           </p>
         </div>
         {overdue > 0 && <Badge tone="rose">{overdue} overdue</Badge>}
       </header>
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-slate-100 px-5">
         {items.map((a) => (
-          <li key={a.id} className="py-2 text-sm">
-            <Link to={`/assets/${a.id}`} className="font-medium text-charcoal hover:underline">
+          <li key={a.id} className="py-3 text-sm">
+            <Link to={`/assets/${a.id}`} className="font-semibold text-charcoal hover:underline">
               {a.name}
             </Link>
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="font-mono">{a.equipmentCode}</span>
+              <EqCode code={a.equipmentCode} />
               {a.usingBusiness && a.usingBusiness.id !== a.owner.id && (
                 <Badge tone="blue">
                   {a.owner.name} → {a.usingBusiness.name}
