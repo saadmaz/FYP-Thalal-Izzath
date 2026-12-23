@@ -35,7 +35,7 @@ export function KitDialog({ kit, onClose }: { kit: KitView; onClose: () => void 
         <ul className="divide-y divide-slate-100 rounded-lg border border-slate-100">
           {kit.lines.length === 0 && (
             <li className="p-3 text-sm text-slate-500">
-              Empty. Drag items from a shelf onto the crate.
+              Empty. Add an item below, or drag one from a shelf on a computer.
             </li>
           )}
           {kit.lines.map((line) => (
