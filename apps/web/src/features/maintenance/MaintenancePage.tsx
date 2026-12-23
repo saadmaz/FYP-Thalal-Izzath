@@ -14,6 +14,7 @@ import {
   inputClass,
   PageHeader,
   TableCard,
+  MobileList,
   EqCode,
 } from '../../components/ui';
 import { dateTime, relativeTime, type Tone } from '../../lib/format';
@@ -32,7 +33,7 @@ export function MaintenancePage() {
     <section className="space-y-4">
       <PageHeader title="Maintenance" description="Service plans for every asset, overdue first" />
       {due.error && <ErrorNote error={due.error} />}
-      <TableCard>
+      <TableCard className="hidden sm:block">
         {due.isPending ? (
           <Loading />
         ) : due.data?.length === 0 ? (
@@ -93,6 +94,40 @@ export function MaintenancePage() {
           </table>
         )}
       </TableCard>
+      {due.data && due.data.length > 0 && (
+        <MobileList>
+          {due.data.map((row) => {
+            const [tone, label] = STATE[row.state];
+            return (
+              <div key={`${row.asset.id}-${row.plan.id}`} className="space-y-2 px-4 py-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <Link to={`/assets/${row.asset.id}`} className="min-w-0">
+                    <p className="font-medium text-charcoal">{row.asset.name}</p>
+                    <EqCode code={row.asset.equipmentCode} className="block text-xs" />
+                  </Link>
+                  <Badge tone={tone}>{label}</Badge>
+                </div>
+                <p className="text-xs text-slate-500">
+                  {row.plan.name}
+                  {row.plan.intervalDays && ` · every ${row.plan.intervalDays} days`}
+                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p
+                    className={`text-xs ${row.state === 'OVERDUE' ? 'font-semibold text-coral' : 'text-slate-600'}`}
+                  >
+                    {row.nextDueAt ? `Due ${relativeTime(row.nextDueAt)}` : 'No due date'}
+                  </p>
+                  {canRecord && (
+                    <Button size="sm" onClick={() => setSelected(row)}>
+                      Record service
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </MobileList>
+      )}
       {selected && <RecordServiceDialog row={selected} onClose={() => setSelected(undefined)} />}
     </section>
   );

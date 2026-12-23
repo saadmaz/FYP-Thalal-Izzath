@@ -10,7 +10,17 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type ChangeEvent } from 'react';
 import { useCan } from '../../api/auth';
 import { apiPost } from '../../api/client';
-import { Badge, Button, Card, ErrorNote, PageHeader, Tabs, buttonClass } from '../../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  ErrorNote,
+  IconChip,
+  PageHeader,
+  Tabs,
+  buttonClass,
+} from '../../components/ui';
 import type { Tone } from '../../lib/format';
 
 const ENTITIES: { id: TransferEntity; label: string; key: string }[] = [
@@ -34,6 +44,26 @@ const ACTION_TONE: Record<ImportAction, Tone> = {
   error: 'rose',
 };
 
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+const DOWNLOAD = 'M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2';
+const UPLOAD = 'M12 21V9m0 0-4 4m4-4 4 4M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2';
+
 /** Reads a file as base64 for the JSON import request. */
 async function toBase64(file: File): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -55,40 +85,65 @@ export function DataPage() {
         description="Download a sheet, edit it in Excel or Sheets, and import it back"
       />
       <Tabs items={ENTITIES} value={entity} onChange={setEntity} />
-      <Card className="space-y-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm text-slate-600">
-            <p>{info.key}</p>
-            <p className="font-mono text-xs text-slate-500">
-              {TRANSFER_COLUMNS[entity].join(', ')}
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title={
+              <span className="flex items-center gap-3">
+                <IconChip size="sm">
+                  <Glyph d={DOWNLOAD} />
+                </IconChip>
+                Export
+              </span>
+            }
+          />
+          <div className="space-y-4 p-5 sm:p-6">
+            <p className="text-sm text-slate-600">{info.key}</p>
+            <div>
+              <p className="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                Columns
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {TRANSFER_COLUMNS[entity].map((c) => (
+                  <span
+                    key={c}
+                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-600"
+                  >
+                    {c}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(['xlsx', 'csv'] as const).map((f) =>
+                IS_DEMO ? (
+                  <Button key={f} disabled>
+                    Export {f.toUpperCase()}
+                  </Button>
+                ) : (
+                  <a
+                    key={f}
+                    href={`/v1/export/${entity}?format=${f}`}
+                    download
+                    className={buttonClass(f === 'xlsx' ? 'primary' : 'secondary')}
+                  >
+                    Export {f.toUpperCase()}
+                  </a>
+                ),
+              )}
+              {IS_DEMO && (
+                <span className="text-xs text-slate-500">Exports need the live server.</span>
+              )}
+            </div>
+            <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+              Prefer XLSX when editing in Excel: CSV opened in Excel can lose the leading zeros of
+              UIDs. Lists of tags or cards are separated by “;”. A blank tags or cards cell leaves
+              them as they are.
             </p>
           </div>
-          <div className="flex gap-2">
-            {(['xlsx', 'csv'] as const).map((f) =>
-              IS_DEMO ? (
-                <Button key={f} disabled title="Not available in the demo">
-                  Export {f.toUpperCase()}
-                </Button>
-              ) : (
-                <a
-                  key={f}
-                  href={`/v1/export/${entity}?format=${f}`}
-                  download
-                  className={buttonClass()}
-                >
-                  Export {f.toUpperCase()}
-                </a>
-              ),
-            )}
-          </div>
-        </div>
-        <p className="text-xs text-slate-500">
-          Prefer XLSX when editing in Excel: CSV opened in Excel can lose the leading zeros of UIDs.
-          Lists of tags or cards are separated by “;”. A blank tags or cards cell leaves them as
-          they are.
-        </p>
-      </Card>
-      <ImportPanel key={entity} entity={entity} />
+        </Card>
+        <ImportPanel key={entity} entity={entity} />
+      </div>
     </section>
   );
 }
@@ -110,11 +165,27 @@ function ImportPanel({ entity }: { entity: TransferEntity }) {
     },
   });
 
+  const header = (
+    <CardHeader
+      title={
+        <span className="flex items-center gap-3">
+          <IconChip size="sm" color="blue">
+            <Glyph d={UPLOAD} />
+          </IconChip>
+          Import
+        </span>
+      }
+    />
+  );
+
   if (!canImport) {
     return (
-      <p className="text-sm text-slate-500">
-        Importing {entity} needs {entity === 'people' ? 'the owner' : 'an owner or manager'}.
-      </p>
+      <Card>
+        {header}
+        <p className="p-5 text-sm text-slate-500 sm:p-6">
+          Importing {entity} needs {entity === 'people' ? 'the owner' : 'an owner or manager'}.
+        </p>
+      </Card>
     );
   }
 
@@ -132,10 +203,19 @@ function ImportPanel({ entity }: { entity: TransferEntity }) {
   const rows = result?.rows.filter((r) => !onlyChanges || r.action !== 'unchanged') ?? [];
 
   return (
-    <Card className="space-y-4 p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="cursor-pointer rounded-lg bg-charcoal px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-800">
-          Choose file…
+    <Card>
+      {header}
+      <div className="space-y-4 p-5 sm:p-6">
+        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center transition-colors hover:border-mint hover:bg-mint-light/40">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-slate-500 shadow-card">
+            <Glyph d={UPLOAD} />
+          </span>
+          <span className="text-sm font-semibold text-charcoal">
+            {file ? file.name : 'Choose a spreadsheet'}
+          </span>
+          <span className="text-xs text-slate-500">
+            {file ? 'Choose another file to replace it' : '.xlsx or .csv, as exported'}
+          </span>
           <input
             type="file"
             accept=".csv,.xlsx"
@@ -143,96 +223,97 @@ function ImportPanel({ entity }: { entity: TransferEntity }) {
             onChange={(e) => void choose(e)}
           />
         </label>
-        {file && <span className="text-sm text-slate-600">{file.name}</span>}
-        {file && (
-          <Button onClick={() => run.mutate(false)} disabled={run.isPending}>
-            {run.isPending && !result ? 'Checking…' : 'Preview'}
-          </Button>
-        )}
-        {result && !result.committed && (
-          <Button
-            variant="primary"
-            disabled={run.isPending || result.summary.error > 0 || pending === 0}
-            onClick={() => run.mutate(true)}
-          >
-            {result.summary.error > 0
-              ? 'Fix the errors to import'
-              : pending === 0
-                ? 'Nothing to change'
-                : `Apply ${pending} change${pending === 1 ? '' : 's'}`}
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {file && (
+            <Button onClick={() => run.mutate(false)} disabled={run.isPending}>
+              {run.isPending && !result ? 'Checking…' : 'Preview'}
+            </Button>
+          )}
+          {result && !result.committed && (
+            <Button
+              variant="primary"
+              disabled={run.isPending || result.summary.error > 0 || pending === 0}
+              onClick={() => run.mutate(true)}
+            >
+              {result.summary.error > 0
+                ? 'Fix the errors to import'
+                : pending === 0
+                  ? 'Nothing to change'
+                  : `Apply ${pending} change${pending === 1 ? '' : 's'}`}
+            </Button>
+          )}
+        </div>
+        {run.error && <ErrorNote error={run.error} />}
+        {result && (
+          <>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              {result.committed && <Badge tone="green">Imported</Badge>}
+              {(['create', 'update', 'unchanged', 'error'] as const).map((a) => (
+                <Badge key={a} tone={ACTION_TONE[a]}>
+                  {result.summary[a]} {a}
+                </Badge>
+              ))}
+              <label className="ml-auto flex items-center gap-1 text-xs text-slate-500">
+                <input
+                  type="checkbox"
+                  checked={onlyChanges}
+                  onChange={(e) => setOnlyChanges(e.target.checked)}
+                />
+                Hide unchanged rows
+              </label>
+            </div>
+            {result.warnings.map((w) => (
+              <p key={w} className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
+                {w}
+              </p>
+            ))}
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Row</th>
+                    <th>Key</th>
+                    <th>Result</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.line} className="align-top">
+                      <td className="text-slate-500">{r.line}</td>
+                      <td className="font-mono text-xs">{r.key}</td>
+                      <td>
+                        <Badge tone={ACTION_TONE[r.action]}>{r.action}</Badge>
+                      </td>
+                      <td className="space-y-0.5 px-3 py-2 text-xs">
+                        {r.errors.map((e) => (
+                          <p key={e} className="text-rose-700">
+                            {e}
+                          </p>
+                        ))}
+                        {r.changes.map((c) => (
+                          <p key={c.field}>
+                            <span className="font-semibold">{c.field}</span>:{' '}
+                            <span className="text-slate-500 line-through">{c.from || '—'}</span> →{' '}
+                            {c.to || '—'}
+                          </p>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="p-4 text-center text-slate-500">
+                        Every row matches what is recorded.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
-      {run.error && <ErrorNote error={run.error} />}
-      {result && (
-        <>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            {result.committed && <Badge tone="green">Imported</Badge>}
-            {(['create', 'update', 'unchanged', 'error'] as const).map((a) => (
-              <Badge key={a} tone={ACTION_TONE[a]}>
-                {result.summary[a]} {a}
-              </Badge>
-            ))}
-            <label className="ml-auto flex items-center gap-1 text-xs text-slate-500">
-              <input
-                type="checkbox"
-                checked={onlyChanges}
-                onChange={(e) => setOnlyChanges(e.target.checked)}
-              />
-              Hide unchanged rows
-            </label>
-          </div>
-          {result.warnings.map((w) => (
-            <p key={w} className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
-              {w}
-            </p>
-          ))}
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Row</th>
-                  <th>Key</th>
-                  <th>Result</th>
-                  <th>Details</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.line} className="align-top">
-                    <td className="text-slate-500">{r.line}</td>
-                    <td className="font-mono text-xs">{r.key}</td>
-                    <td>
-                      <Badge tone={ACTION_TONE[r.action]}>{r.action}</Badge>
-                    </td>
-                    <td className="space-y-0.5 px-3 py-2 text-xs">
-                      {r.errors.map((e) => (
-                        <p key={e} className="text-rose-700">
-                          {e}
-                        </p>
-                      ))}
-                      {r.changes.map((c) => (
-                        <p key={c.field}>
-                          <span className="font-semibold">{c.field}</span>:{' '}
-                          <span className="text-slate-500 line-through">{c.from || '—'}</span> →{' '}
-                          {c.to || '—'}
-                        </p>
-                      ))}
-                    </td>
-                  </tr>
-                ))}
-                {rows.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="p-4 text-center text-slate-500">
-                      Every row matches what is recorded.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
     </Card>
   );
 }
