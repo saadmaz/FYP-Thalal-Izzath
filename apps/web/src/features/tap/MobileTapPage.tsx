@@ -1,9 +1,17 @@
 import { NfcUid, type TapResponse } from '@fyp/shared';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { useMe } from '../../api/auth';
+import { useCan, useMe } from '../../api/auth';
 import { useMobileTap, useReference } from '../../api/queries';
-import { Button, Card, ErrorNote, Field, inputClass, PageHeader } from '../../components/ui';
+import {
+  Button,
+  Card,
+  ErrorNote,
+  Field,
+  IconChip,
+  inputClass,
+  PageHeader,
+} from '../../components/ui';
 import { useNfcScan } from '../../lib/webnfc';
 
 const SITE_KEY = 'fyp.tap.siteId';
@@ -32,6 +40,7 @@ const OUTCOME_STYLE: Record<TapResponse['outcome'], string> = {
  */
 export function MobileTapPage() {
   const me = useMe().data;
+  const isAdmin = useCan('admin');
   const reference = useReference();
   const tap = useMobileTap();
   const [siteId, setSiteId] = useState(() => localStorage.getItem(SITE_KEY) ?? '');
@@ -86,13 +95,38 @@ export function MobileTapPage() {
         }
       />
       {me && !me.person ? (
-        <ErrorNote
-          error={
-            new Error(
-              'Your login is not linked to a member of staff, so taps have nobody to record. Ask an owner to link it in Admin.',
-            )
-          }
-        />
+        <Card className="flex items-start gap-4 p-5 sm:p-6">
+          <IconChip color="amber">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6" />
+            </svg>
+          </IconChip>
+          <div className="space-y-1">
+            <p className="font-semibold text-charcoal">Link this login to a member of staff</p>
+            <p className="text-sm text-slate-500">
+              A tap records a person taking or returning equipment, and this login has no person
+              linked to it yet.{' '}
+              {isAdmin ? 'Link one under Admin, then come back.' : 'Ask an owner to link one.'}
+            </p>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="inline-block pt-2 text-sm font-semibold text-mint-dark hover:underline"
+              >
+                Open Admin →
+              </Link>
+            )}
+          </div>
+        </Card>
       ) : (
         <>
           <Card className="space-y-4 p-4">
